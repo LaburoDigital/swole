@@ -11,11 +11,8 @@ const { g } = appConPerfil(), MK = g('MK'), MKD = g('MKD'), EX = g('EX'), MUSC =
 const ejs = EX.filter(e => MKD[e.id]);
 
 /* principales que no se ven en la vista elegida, con su motivo */
-const EXCEPCION = {
-  chinup: ['biceps', 'de atrás (SW-10, Juan: se lee el agarre y los codos); el bíceps es la cara de adelante del brazo'],
-  oapull: ['biceps', 'de atrás, como las dominadas; el dorsal (principal) sí se pinta'],
-  negpull: ['biceps', 'de atrás, como las dominadas; el dorsal (principal) sí se pinta']
-};
+/* SW-12: las tres dominadas que tenían el bíceps como principal y se veían de atrás pasaron a verse de frente: ya no hay excepciones */
+const EXCEPCION = {};
 
 test('músculos: cada músculo de EX tiene su forma en las vistas donde se ve', () => {
   const vistas = Object.keys(MK.MVIS);
@@ -131,35 +128,20 @@ test('cara (A): de costado la cabeza tiene nariz, del lado hacia donde mira el c
    recorrido. Si no llega, va en esta lista con su motivo (y la hoja de los 154 lo marca "(no se ve)") */
 const { visiblesPrincipales } = require('./raster.js');
 const AREA_MIN = 20;   /* unidades² del dibujo: ~23 px² a 130 px (la ficha) y ~140 px² en el visor */
-const TRAPECIO_COSTADO = 'de costado el trapecio queda detrás del hombro y de la cabeza: asoma poco';
-const NO_SE_VE = {
-  'row trapecio': TRAPECIO_COSTADO, 'cablerow trapecio': TRAPECIO_COSTADO, 'facepull trapecio': TRAPECIO_COSTADO, 'shrug trapecio': TRAPECIO_COSTADO,
-  'machrow trapecio': TRAPECIO_COSTADO, 'uprightrow trapecio': TRAPECIO_COSTADO, 'farmer trapecio': TRAPECIO_COSTADO, 'neckiso trapecio': TRAPECIO_COSTADO,
-  'chinup biceps': 'de atrás (SW-10, Juan: se lee el agarre y los codos); el bíceps es la cara de adelante del brazo',
-  'oapull biceps': 'de atrás, como las dominadas', 'negpull biceps': 'de atrás, como las dominadas',
-  'ohtri triceps': 'con el brazo arriba de la cabeza, el tríceps queda detrás de la cabeza',
-  'diamond triceps': 'vista 3/4 de frente: el tríceps es la cara de atrás del brazo y asoma por el borde',
-  'oapush triceps': 'vista 3/4 de frente: el tríceps es la cara de atrás del brazo y asoma por el borde',
-  'lsit oblicuos': 'con las piernas al frente, los muslos tapan los costados del abdomen',
-  'straddlefl dorsales': 'de frente y horizontal, el torso se ve de canto', 'straddlefl abs': 'de frente y horizontal, el torso se ve de canto',
-  'straddlebl dorsales': 'de frente y horizontal, el torso se ve de canto',
-  'jumprope gemelos': 'de frente el gemelo es la cara de atrás de la pierna',
-  'fullbl pecho': 'back lever completo: el pecho mira al piso y los brazos, estirados hacia atrás, pasan por delante'
-};
-test('músculos (B): cada principal se ve (área visible mínima en algún momento) o tiene su motivo', () => {
-  const mal = [], sobran = new Set(Object.keys(NO_SE_VE));
+/* SW-12 (jefe): primero que se entienda la posición, después el músculo. Cada ejercicio muestra AL MENOS UN principal; si ninguno se ve
+   y la cámara que lo mostraría rompe la lectura, va acá con su motivo (los aprueba el jefe; aprobados: los 3 levers de la v102) */
+const NO_SE_VE = {};
+const APROBADOS_JEFE = ['straddlefl', 'straddlebl', 'fullbl'];
+test('músculos (B): cada ejercicio muestra al menos un músculo principal (área visible mínima en algún momento) o tiene su motivo', () => {
+  const mal = [];
   for (const e of ejs) {
-    const v = visiblesPrincipales(MK, MKD[e.id]);
-    for (const m of e.p) {
-      const k = e.id + ' ' + m, a = v[m] || 0;
-      if (a >= AREA_MIN) { if (NO_SE_VE[k]) mal.push(k + ': ya se ve (' + a + '), sacalo de NO_SE_VE'); }
-      else if (!NO_SE_VE[k]) mal.push(k + ': se ven ' + a + ' unidades² (mínimo ' + AREA_MIN + ')');
-      sobran.delete(k);
-    }
+    const v = visiblesPrincipales(MK, MKD[e.id]), mx = Math.max(0, ...e.p.map(m => v[m] || 0));
+    if (mx >= AREA_MIN) { if (NO_SE_VE[e.id]) mal.push(e.id + ': ya se ve un principal (' + mx + '), sacalo de NO_SE_VE'); }
+    else if (!NO_SE_VE[e.id]) mal.push(e.id + ': ningún principal llega a ' + AREA_MIN + ' unidades² (' + JSON.stringify(v) + ')');
   }
   assert.deepEqual(mal, []);
-  assert.deepEqual([...sobran], [], 'excepciones de ejercicios o músculos que ya no son principales');
-  for (const id of ['hipabd', 'hipadd', 'copenhagen']) assert.ok(!Object.keys(NO_SE_VE).some(k => k.startsWith(id + ' ')), id + ' tiene que verse (jefe)');
+  for (const id of Object.keys(NO_SE_VE)) assert.ok(APROBADOS_JEFE.includes(id), id + ': la excepción la tiene que aprobar el jefe');
+  for (const id of ['hipabd', 'hipadd', 'copenhagen']) assert.ok(!NO_SE_VE[id], id + ' tiene que verse (jefe)');
 });
 
 /* C. el dibujo de las manos queda dentro del marco del cuadradito */
@@ -230,4 +212,12 @@ test('miniaturas quietas (qa fase 2, B1; jefe): sin músculos, sin pelo ni nariz
   let antes = 0, ahora = 0;
   for (const e of ejs) { antes += MK.svg(MKD[e.id], { stat: 1, lite: 0 }).length; ahora += MK.svg(MKD[e.id], { stat: 1 }).length; }
   assert.ok(ahora < antes * .6, 'las miniaturas pesan menos (' + Math.round(ahora / 1024) + ' KB contra ' + Math.round(antes / 1024) + ' KB)');
+});
+
+/* SW-12 (diseno M1): en el giro ruso, la pelota y los brazos no tapan el oblicuo a mitad del giro */
+test('giro ruso: el oblicuo se ve a mitad del giro (u = .5) y en las dos puntas', () => {
+  const { areasVisibles } = require('./raster.js');
+  const a = u => areasVisibles(MK.svg(MKD.russian, { u, noGrip: 1, id: 'russian' }), /mk-m mk-mp m-(\w+)/).oblicuos || 0;
+  assert.ok(a(.5) >= AREA_MIN, 'a mitad del giro: ' + a(.5));
+  assert.ok(a(0) >= AREA_MIN && a(1) >= 10, 'en las puntas: ' + a(0) + ' y ' + a(1));
 });

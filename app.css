@@ -1956,3 +1956,55 @@ button.tech-grip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text
 .mk .tq-j{fill:var(--mk-borde)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bm g[style*="--mk-mp"] polygon{stroke:color-mix(in srgb,#fff 55%,transparent);stroke-width:1}}
 :root[data-theme="dark"] .bm g[style*="--mk-mp"] polygon{stroke:color-mix(in srgb,#fff 55%,transparent);stroke-width:1}
+
+/* SW-12 parte C (comida): buscador arriba con íconos, toques de 44, "+ Agregar" de texto, vasos parejos, aviso arriba del dock */
+.fd-buscar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.fd-q{flex:1;min-width:0;margin:0}.fd-q input{min-height:44px}
+.fd-ib{flex:none;width:44px;height:44px;border-radius:12px;background:var(--raise);border:1px solid var(--line);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.fd-todos{margin-top:8px}
+.fd-own{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.fd-own .mut{flex:1 1 100%}.fd-own .btn{min-height:44px}
+.fd-units .chip,.fd-meals .chip{min-height:44px;display:inline-flex;align-items:center}
+.fd-amt .ib{width:44px;height:44px}
+.fd-day .ib{width:44px;height:44px}
+.fd-add{min-height:44px;padding:0 6px;background:none;border:0;color:var(--acc);font:700 14px var(--f-b);display:inline-flex;align-items:center;gap:4px}
+.wgt-row .ib,[data-a="editW"],[data-a="delW"]{min-width:44px;min-height:44px}
+.card .seg button[data-a="goal"]{min-height:44px}
+[data-a="water"]{min-height:44px}
+[data-a="remind"],[data-a="remindTime"]{min-height:44px}
+.day[data-a="creaToggle"]{min-height:44px}.day:disabled{opacity:.35}
+/* B2 (diseno): por debajo de 360 el selector del día va en su fila */
+@media (max-width:359px){.meals-card>.hd{flex-wrap:wrap}.meals-card>.hd .fd-day{flex:1 1 100%;justify-content:flex-end}}
+/* B4 (diseno): los vasos en filas parejas */
+.glasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));justify-items:center}
+/* B5 (diseno): el aviso va justo arriba de la barra de abajo (antes tapaba "+ Colación") */
+.toast{bottom:calc(var(--dockpad,96px) + 8px + var(--kb,0px))}
+
+/* SW-12 C1: Nutrición con agua y creatina juntas y el objetivo plegado */
+.ac-card .ac-h{align-items:center;gap:10px}.ac-card [data-a="creaToggle"].btn{min-height:44px;white-space:nowrap}
+.ac-mes{margin-top:10px;min-height:44px}
+.obj-line{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;color:var(--text);padding:0}
+.obj-line b{display:block;font:800 17px var(--f-d)}.obj-line .mut{display:block;margin-top:2px}
+.obj-ed{color:var(--acc);font-weight:700;font-size:14px;flex:none}
+.obj-card .seg{margin-top:12px}
+
+/* SW-12 C2: la fila de un alimento tiene el nombre (abre la cantidad) y el + que agrega directo (44 × 44) */
+.fd-row{padding:0;gap:4px}
+.fd-name{display:flex;align-items:center;flex:1;min-width:0;text-align:left;padding:10px 8px;color:var(--text);border-radius:12px;min-height:44px}
+.fd-name:active,.fd-name:hover{background:var(--raise)}
+.fd-mas{flex:none;width:44px;height:44px;border-radius:12px;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+/* el aviso con "Deshacer" no se angosta: el texto en una línea mientras entre */
+.toast.act{width:max-content;max-width:calc(100% - 32px)}
+
+/* SW-12 (diseno B8): en "Agua y creatina", los botones chicos también a 44 (.btn.sm pedía 38) */
+.ac-card .btn.sm{min-height:44px}
+/* B9: "Deshacer" de 44 */
+.toast.act{padding:4px 4px 4px 16px}.toast-u{min-height:44px;display:inline-flex;align-items:center}
+/* B10: la fila de lo que se acaba de agregar */
+.fd-mas.ok{background:var(--acc);color:var(--bg)}
+.fd-ya{color:var(--acc);font-weight:700}
+/* jefe: con una hoja abierta, el aviso va arriba, debajo de la zona del reloj (así no tapa el botón principal de la hoja) */
+.toast.arriba{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;transform:translate(-50%,-8px)}
+.toast.arriba.on{transform:translate(-50%,0)}
+/* diseno: con movimiento reducido, el aviso solo aparece con un fundido (sin moverse) */
+@media (prefers-reduced-motion:reduce){.toast,.toast.on,.toast.arriba,.toast.arriba.on{transform:translateX(-50%)!important;transition:opacity .2s!important}}

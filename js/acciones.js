@@ -138,7 +138,9 @@ const ACTIONS={
   delW(v){S.m2={t:'confirm',title:'Borrar peso',msg:'Se borra el peso del '+longDate(v)+'. El gráfico y tus calorías se recalculan.',act:'delWGo',arg:v,ok:'Borrar'};render();},
   delWGo(v){db.weights=db.weights.filter(w=>w.date!==v);syncProfileWeight();S.m2=null;save();render();toast('Peso borrado');},
   wAll(){S.wAll=!S.wAll;render();},
-  creaToggle(v){if(db.creatine[v])delete db.creatine[v];else db.creatine[v]=1;save();render();checkAch();},
+  crMes(){S.crOpen=!S.crOpen;render();},
+  objOpen(){S.objOpen=!S.objOpen;render();},
+  creaToggle(v){if(v>today())return;if(db.creatine[v])delete db.creatine[v];else db.creatine[v]=1;save();render();checkAch();},
   water(v){const t=today();db.water[t]=clamp((db.water[t]||0)+(+v),0,40);save();render();if(+v>0&&db.water[t]===waterGoal()){toast('¡Agua del día completa!');}checkAch();},
   remind(){
     const r=db.settings.remind;
@@ -217,34 +219,55 @@ const ACTIONS={
   foodOpen(v){S.m2={t:'food',d:{m:MEAL_N[v]?v:mealNow(),q:'',step:'list',date:S.tab==='nutri'&&S.fd?S.fd:today()}};render();setTimeout(()=>{const i=document.getElementById('foodQ');if(i&&matchMedia('(pointer:fine)').matches)i.focus();},300);},
   foodPick(v){const d=S.m2.d,f=foodById(v);if(!f)return;d.sel=v;d.step='amt';d.unit=f.u.length?0:-1;d.qty=f.u.length?1:100;renderModal();},
   foodStep(v){if(v!=='bar')barStop();const d=S.m2.d;d.step=v;delete d.edit;renderModal();},
-  foodUnit(v){const d=S.m2.d,g=foodGrams(d);d.unit=+v;d.qty=+v<0?Math.round(g)||100:1;renderModal();},
+  foodUnit(v){const d=S.m2.d,g=foodGrams(d),f=foodById(d.sel);d.unit=+v;d.qty=+v<0?Math.round(g)||100:f&&f.u[+v]&&g>0?Math.round(g/f.u[+v].g*100)/100:1;renderModal();},
   foodQty(v){const d=S.m2.d,q=+String(d.qty).replace(',','.')||0,st=d.unit<0?(q>=100?25:10):(q<1||(q===1&&+v<0)?.5:1);d.qty=Math.max(0,Math.round((q+st*(+v))*100)/100);renderModal();},
   foodMeal(v){S.m2.d.m=v;renderModal();},
   foodSave(){const d=S.m2.d,f=foodById(d.sel);if(!f)return;const g=foodGrams(d);if(!(g>0))return toast('Poné cuánto comiste');
+    /* SW-12 (qa B2): más de 3 kg o de 5000 kcal en una sola entrada es casi seguro un cero de más: se confirma tocando otra vez */
+    if((g>3000||foodCalc(f,g).k>5000)&&d.okMucho!==g){d.okMucho=g;return toast('Es mucho ('+nf(Math.round(g))+' g, '+nf(foodCalc(f,g).k)+' kcal). Si está bien, tocá Agregar otra vez');}
     const q=+String(d.qty).replace(',','.'),un=d.unit>=0&&f.u[d.unit]?f.u[d.unit].n.toLowerCase():'';
-    const e=Object.assign({id:d.edit||uid(),date:d.date,m:d.m,n:f.n,g:Math.round(g),fid:f.id,u:un?num(q,q%1?1:0)+' '+(q===1?un:plural(un)):''},foodCalc(f,g));
+    const e=Object.assign({id:d.edit||uid(),date:d.date,m:d.m,n:f.n,g:Math.round(g),fid:f.id,u:un?num(q,q%1?(Math.round(q*10)===q*10?1:2):0)+' '+(q===1?un:plural(un)):''},foodCalc(f,g));
     if(!e.u)delete e.u;
     if(d.edit){const i=db.meals.findIndex(x=>x.id===d.edit);if(i>=0)db.meals[i]=e;}else db.meals.push(e);
-    save();S.m2=null;render();toast((d.edit?'Guardado: ':'Anotado: ')+e.k+' kcal en '+MEAL_N[e.m].toLowerCase());},
+    save();S.m2=null;render();
+    toast((d.edit?'Guardado: ':'Anotado: ')+e.k+' kcal en '+MEAL_N[e.m].toLowerCase(),d.edit?null:()=>{const i=db.meals.findIndex(x=>x.id===e.id);if(i>=0){db.meals.splice(i,1);save();render();}});},
   foodEdit(v){const e=db.meals.find(x=>x.id===v);if(!e)return;
-    if(e.fid&&foodById(e.fid))S.m2={t:'food',d:{step:'amt',edit:v,sel:e.fid,unit:-1,qty:e.g,m:e.m,date:e.date}};
+    if(e.fid&&foodById(e.fid)){const f=foodById(e.fid),un=String(e.u||'').toLowerCase(),i=un?f.u.findIndex(x=>un.endsWith(' '+x.n.toLowerCase())||un.endsWith(' '+plural(x.n.toLowerCase()))):-1;
+      S.m2={t:'food',d:{step:'amt',edit:v,sel:e.fid,unit:i,qty:i>=0?Math.round(e.g/f.u[i].g*100)/100:e.g,m:e.m,date:e.date}};}
     else S.m2={t:'food',d:{step:'quick',edit:v,m:e.m,date:e.date,qk:{n:e.n,k:e.k,p:e.p||''}}};render();},
   foodDel(){const d=S.m2.d,i=db.meals.findIndex(x=>x.id===d.edit);if(i<0)return;const m=db.meals.splice(i,1)[0];save();S.m2=null;render();
     toast('Comida borrada',()=>{db.meals.splice(Math.min(i,db.meals.length),0,m);save();render();});},
-  foodNew(){const d=S.m2.d;d.nf={n:String(d.q||'').trim(),per:'100'};d.step='new';renderModal();},
+  foodNew(){const d=S.m2.d;d.nf={n:String(d.q||'').trim(),per:'100',code:d.step==='bar'&&d.bar&&d.bar.code||''};d.step='new';renderModal();},
+  /* SW-12 (qa M2): los alimentos propios y los escaneados se pueden corregir y borrar (las comidas ya anotadas guardan sus números) */
+  foodFEdit(){const d=S.m2.d,f=(db.foods||[]).find(x=>x.id===d.sel);if(!f)return;d.nf={n:f.n,per:'100',k:String(f.k),p:String(f.p),c:String(f.c),f:String(f.f),edit:f.id};d.back=d.step;d.step='new';renderModal();},
+  foodFDel(){const d=S.m2.d,i=(db.foods||[]).findIndex(x=>x.id===d.sel);if(i<0)return;const f=db.foods.splice(i,1)[0];save();d.sel=null;d.step='list';renderModal();
+    toast('Alimento borrado',()=>{db.foods.splice(Math.min(i,db.foods.length),0,f);save();if(S.m2&&S.m2.t==='food')renderModal();});},
   foodPer(v){S.m2.d.nf.per=v;renderModal();},
+  foodMas(v){const d=S.m2&&S.m2.d,f=foodById(v);if(!d||!f)return;const pr=d.mas&&d.mas[v];if(pr&&Date.now()-pr.t<400)return; /* qa: dos toques rápidos sin querer anotan una vez */const po=foodPorcion(f);
+    const e=Object.assign({id:uid(),date:d.date,m:d.m,n:f.n,g:Math.round(po.g),fid:f.id},po.u?{u:po.u}:{},foodCalc(f,po.g));db.meals.push(e);save();
+    /* SW-12 (diseno B10): la fila muestra ✓ 1,5 s y "anotado" (×2 si se repite) */
+    d.mas=d.mas||{};const ad=d.mas[f.id]=d.mas[f.id]||{n:0};ad.n++;ad.t=Date.now();
+    const lista=()=>{const l=$('#foodList');if(l&&S.m2&&S.m2.d===d)l.innerHTML=foodList(d);};
+    buzz(15);lista();render();clearTimeout(d._masT);d._masT=setTimeout(lista,1600);
+    toast('Anotado: '+e.k+' kcal en '+MEAL_N[e.m].toLowerCase(),()=>{const i=db.meals.findIndex(x=>x.id===e.id);if(i>=0){db.meals.splice(i,1);save();if(--ad.n<=0)delete d.mas[f.id];lista();render();}});},
+  foodTodos(){S.m2.d.todos=1;const l=$('#foodList');if(l)l.innerHTML=foodList(S.m2.d);},
   foodNewSave(){const d=S.m2.d,n=d.nf,num_=x=>Math.max(0,+String(x||'').replace(',','.')||0);
     if(!String(n.n||'').trim())return toast('Ponele un nombre');
     const k=num_(n.k);if(!k&&!num_(n.p)&&!num_(n.c))return toast('Poné al menos las calorías');
     let mul=1,u=[];if(n.per==='por'){const pg=num_(n.pg);if(!pg)return toast('Poné cuánto pesa la porción');mul=100/pg;u=[{n:'Porción',g:Math.round(pg)}];}
-    const f={id:'u'+uid(),n:String(n.n).trim().slice(0,40),k:r1(k*mul),p:r1(num_(n.p)*mul),c:r1(num_(n.c)*mul),f:r1(num_(n.f)*mul),u};
-    db.foods.push(f);save();d.sel=f.id;d.step='amt';d.unit=u.length?0:-1;d.qty=u.length?1:100;renderModal();toast('Alimento guardado');},
+    /* SW-12 (qa B2): cada 100 g no puede tener más de 900 kcal (la grasa pura) ni más de 100 g de un macro */
+    if(k*mul>900||[n.p,n.c,n.f].some(x=>num_(x)*mul>100))return toast('Revisá los números: cada 100 g no puede pasar de 900 kcal ni de 100 g de proteína, carbos o grasas');
+    const old=n.edit&&(db.foods||[]).find(x=>x.id===n.edit);if(old&&n.per!=='por')u=old.u||[];
+    const f={id:old?old.id:n.code?'b'+n.code:'u'+uid(),n:String(n.n).trim().slice(0,40),k:r1(k*mul),p:r1(num_(n.p)*mul),c:r1(num_(n.c)*mul),f:r1(num_(n.f)*mul),u};
+    if(old)db.foods[db.foods.indexOf(old)]=f;else{db.foods=db.foods.filter(x=>x.id!==f.id);db.foods.push(f);}
+    save();d.sel=f.id;d.step='amt';d.unit=f.u.length?0:-1;d.qty=f.u.length?1:100;renderModal();toast(old?'Alimento corregido':'Alimento guardado');},
   foodQuick(){const d=S.m2.d;d.qk={n:String(d.q||'').trim()};d.step='quick';renderModal();},
-  foodQuickSave(){const d=S.m2.d,k=Math.round(+String(d.qk.k||'').replace(',','.')||0),p=r1(+String(d.qk.p||'').replace(',','.')||0);
+  foodQuickSave(){const d=S.m2.d,k=Math.round(+String(d.qk.k||'').replace(',','.')||0),p=Math.max(0,r1(+String(d.qk.p||'').replace(',','.')||0));
     if(!(k>0))return toast('Poné las calorías');
+    if((k>5000||p>500)&&d.okMucho!==k+'|'+p){d.okMucho=k+'|'+p;return toast('Es mucho ('+nf(k)+' kcal). Si está bien, tocá Agregar otra vez');}
     const o=d.edit&&db.meals.find(x=>x.id===d.edit),sc=o&&o.k>0?k/o.k:1,e=Object.assign({},o||{},{id:d.edit||uid(),date:d.date,m:d.m,n:String(d.qk.n||'').trim().slice(0,40)||MEAL_N[d.m],g:o?r1((+o.g||0)*sc):0,k,p,c:o?r1((+o.c||0)*sc):0,f:o?r1((+o.f||0)*sc):0});
     if(d.edit){const i=db.meals.findIndex(x=>x.id===d.edit);if(i>=0)db.meals[i]=e;}else db.meals.push(e);
-    save();S.m2=null;render();toast('Anotado: '+k+' kcal');},
+    save();S.m2=null;render();toast((d.edit?'Guardado: ':'Anotado: ')+k+' kcal',d.edit?null:()=>{const i=db.meals.findIndex(x=>x.id===e.id);if(i>=0){db.meals.splice(i,1);save();render();}});},
   phOpt(v){const[i,j]=v.split('|').map(Number),it=S.m2.d.ph.items[i];it.sel=j;it.other=null;renderModal();},
   phOther(v){const it=S.m2.d.ph.items[+v];it.other=it.other?null:{q:'',f:null};renderModal();if(it.other)setTimeout(()=>{const x=document.querySelector('#modal2 [data-i=pho][data-e="'+v+'"]');if(x)x.focus();},50);},
   phPick(v){const[i,id]=v.split('|'),it=S.m2.d.ph.items[+i],f=foodById(id);if(!f)return;it.other={q:f.n,f:{n:f.n,id:f.id,k:f.k,p:f.p,c:f.c,f:f.f}};renderModal();},
@@ -721,7 +744,7 @@ document.addEventListener('input',e=>{
     S.m2.d[f]=el.value;const p=$('#markPrev');if(p)p.innerHTML=markPrev(S.m2.d);}
   else if(i==='onb'){S.modal.d[f]=el.value;}
   else if(i==='foodPhoto'){const file=el.files&&el.files[0];el.value='';if(file)foodPhotoGo(file);}
-  else if(i==='pho'){const d=S.m2.d,it=d.ph.items[+el.dataset.e];it.other=it.other||{};it.other.q=el.value;it.other.f=el.value.trim()?{n:el.value.trim().slice(0,40),id:'',k:it.opts[0].k,p:it.opts[0].p,c:it.opts[0].c,f:it.opts[0].f}:null;
+  else if(i==='pho'){const d=S.m2.d,it=d.ph.items[+el.dataset.e];it.other=it.other||{};it.other.q=el.value;/* SW-12 (qa M1): si lo escrito está en la lista ("huevos" → Huevo), toma las calorías de ese alimento y no las de lo que se había adivinado */const q_=el.value.trim(),m_=q_&&foodSearch(q_)[0];it.other.f=!q_?null:m_?{n:m_.n,id:m_.id,k:m_.k,p:m_.p,c:m_.c,f:m_.f}:{n:q_.slice(0,40),id:'',k:it.opts[0].k,p:it.opts[0].p,c:it.opts[0].c,f:it.opts[0].f};
     const s=$('#phs'+el.dataset.e);if(s)s.innerHTML=phSug(it,+el.dataset.e);const k=$('#phk'+el.dataset.e);if(k)k.textContent=phItemKcal(it)+' kcal';const t=$('#phTot');if(t)t.innerHTML=phTotHTML(d);}
   else if(i==='phg'){const d=S.m2.d,it=d.ph.items[+el.dataset.e];it.g=Math.max(0,Math.round(+el.value.replace(',','.')||0));const k=$('#phk'+el.dataset.e);if(k)k.textContent=phItemKcal(it)+' kcal';const t=$('#phTot');if(t)t.innerHTML=phTotHTML(d);}
   else if(i==='vid'){const f=el.files&&el.files[0],id=el.dataset.e;el.value='';if(!f)return;if(f.size>120e6)return toast('El video es muy largo: grabá una sola serie (hasta ~1 minuto)');

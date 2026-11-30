@@ -267,12 +267,30 @@ S.crM=new Date(S.crM.getFullYear(),S.crM.getMonth(),1);
 const TABS=[{id:'inicio',i:'home',l:'Inicio'},{id:'entrenar',i:'dumb',l:'Entrenar'},{id:'niveles',i:'rank',l:'Nivel'},{id:'nutri',i:'flame',l:'Nutrición'}];
 const ETABS=[{id:'rutinas',l:'Rutinas'},{id:'cal',l:'Calendario'}];
 /* las secciones viejas (hoy, rutinas, cal) ahora viven dentro de Entrenar */
-function goTab(v){const t0=S.tab;if(v==='hoy')v='inicio';if(['rutinas','cal'].includes(v)){S.tab='entrenar';S.etab=v;}else S.tab=v;if(S.tab!=='perfil'&&S.pf){/* cambios del perfil sin guardar: quedan esperando y se avisa, no se pierden */if(pfDirty()){if(t0==='perfil')setTimeout(()=>toast('Tu perfil quedó con cambios sin guardar'),60);}else S.pf=null;}/* pestaña nueva: al cerrarse la ventana abierta no vuelve al scroll de la pestaña anterior */if(S.tab!==t0)S.lockY=0;}
+function goTab(v){const t0=S.tab;if(v==='hoy')v='inicio';if(['rutinas','cal'].includes(v)){S.tab='entrenar';S.etab=v;}else S.tab=v;if(S.tab==='nutri'&&t0!=='nutri')S.fd=null; /* SW-12 (qa B5): al volver a Nutrición, el día vuelve a hoy */if(S.tab!=='perfil'&&S.pf){/* cambios del perfil sin guardar: quedan esperando y se avisa, no se pierden */if(pfDirty()){if(t0==='perfil')setTimeout(()=>toast('Tu perfil quedó con cambios sin guardar'),60);}else S.pf=null;}/* pestaña nueva: al cerrarse la ventana abierta no vuelve al scroll de la pestaña anterior */if(S.tab!==t0)S.lockY=0;}
 let toastT=null;
 /* aviso abajo; si trae "undo", muestra Deshacer unos segundos (en vez de pedir confirmación antes de borrar) */
 function toast(msg,undo){const t=$('#toast');S.undo=undo||null;t.textContent=msg;
   if(undo){const b=document.createElement('button');b.className='toast-u';b.dataset.a='undo';b.textContent='Deshacer';t.appendChild(b);}
-  t.classList.toggle('act',!!undo);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('on','act');S.undo=null;},undo?5500:2800);}
+  t.classList.toggle('act',!!undo);t.classList.toggle('arriba',!!(S.m2||S.modal));toastPos(t);t.classList.add('on');
+  /* diseno: mientras el dedo está encima del aviso, no se cierra */
+  if(!t._ini){t._ini=1;const sigue=()=>{clearTimeout(toastT);toastT=setTimeout(toastFin,2000);};
+    t.addEventListener('pointerdown',()=>clearTimeout(toastT));t.addEventListener('pointerup',sigue);t.addEventListener('pointercancel',sigue);t.addEventListener('pointerleave',sigue);}
+  clearTimeout(toastT);toastT=setTimeout(toastFin,undo?5500:2800);}
+function toastFin(){const t=$('#toast');t.classList.remove('on','act');S.undo=null;}
+/* SW-12: dónde va el aviso.
+   - Sin hoja abierta (qa B2): justo arriba de lo más alto que flota abajo (la barra de pestañas con su botón +, la píldora del entreno o la barra de
+     descanso), medido en pantalla; antes se usaba --dockpad, que se mide desde el final del contenido y no contaba la barra.
+   - Con una hoja abierta (jefe, diseno): arriba, debajo de la zona del reloj. Si la hoja llega hasta ahí (pantallas bajas o de pantalla
+     completa), debajo de la cabecera de la hoja: nunca encima de la X ni del botón principal */
+function toastPos(t){if(!t.style||typeof innerHeight!=='number'||!t.getBoundingClientRect)return;t.style.top='';t.style.bottom='';
+  const h=t.offsetHeight||48;
+  if(t.classList.contains('arriba')){const ds=[...document.querySelectorAll('.mback:not(.leaving) [role=dialog]')],d=ds[ds.length-1];if(!d)return;
+    const r=d.getBoundingClientRect(),top0=parseFloat(getComputedStyle(t).top)||8;
+    if(r.top<top0+h+8){const hb=d.querySelector('.mh-bar');t.style.top=Math.round((hb?hb.getBoundingClientRect().bottom:r.top)+8)+'px';}
+    return;}
+  const ob=[document.getElementById('nav'),document.querySelector('#nav .fab'),...[...(document.getElementById('dock')||{children:[]}).children].filter(c=>c.childElementCount)].filter(e=>e&&e.getBoundingClientRect&&e.getBoundingClientRect().height>0);
+  if(ob.length)t.style.bottom=Math.round(innerHeight-Math.min(...ob.map(e=>e.getBoundingClientRect().top))+8)+'px';}
 /* vibración corta; se apaga en Perfil → Preferencias */
 function buzz(p){if(db.settings&&db.settings.haptics===false)return;try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
 function effTheme(){const t=document.documentElement.dataset.theme;if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}

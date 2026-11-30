@@ -69,6 +69,8 @@ const MK=(()=>{
         /* piso en perspectiva (vistas 3/4 o desde arriba): el paralelogramo del piso proyectado; sombra: la de contacto de una mano, un pie o la cola, achatada por la altura de la cámara */
         case 'piso':h+='<polygon class="tq-piso" points="'+e.p.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"/>';break;
         case 'sombra':{const g=k=>R=>f1(R.eq[i].at[k]),R0=F[0];if(!R0.eq[i].at)break;h+='<ellipse class="tq-sombra" cx="'+g(0)(R0)+'" cy="'+g(1)(R0)+'" rx="'+(e.r||5)+'" ry="'+f1((e.r||5)*(e.k||.4))+'">'+(one?'':anim(F,'cx',g(0))+anim(F,'cy',g(1)))+'</ellipse>';break;}
+        /* poli: un plano en perspectiva (la tapa o el costado de un banco en las vistas 3/4: SW-12, aperturas) */
+        case 'poli':h+='<polygon class="'+(e.cls||'tq-eq')+'" points="'+e.p.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"/>';break;
         case 'block':h+='<rect class="tq-eq" x="'+e.r[0]+'" y="'+e.r[1]+'" width="'+e.r[2]+'" height="'+e.r[3]+'" rx="2.5"/>';break;
         case 'wall':h+='<rect class="tq-wall" x="'+e.r[0]+'" y="'+e.r[1]+'" width="'+e.r[2]+'" height="'+e.r[3]+'" rx="2"/>';break;
         case 'post':h+='<line class="tq-'+(e.pad?'pad':'eq')+'" x1="'+e.p[0]+'" y1="'+e.p[1]+'" x2="'+e.p[2]+'" y2="'+e.p[3]+'"/>';break;
@@ -99,7 +101,7 @@ const MK=(()=>{
   function shapes(D,R){const P=R.P,fr=R.v==='front',S=[],sg=(a,b,w)=>{if(a&&b)S.push({s:[a,b],r:w/2+1});},ci=(c,rr)=>{if(c)S.push({c,r:rr+1});};
     const SD=fr?['L','R']:['n','f'];SD.forEach(sd=>{sg(P[(fr?'H':'Hp')+sd],P['K'+sd],6.5);sg(P['K'+sd],P['A'+sd],5.5);sg(P['L'+sd],P['T'+sd],3.5);sg(P['S'+sd],P['E'+sd],5.5);sg(P['E'+sd],P['W'+sd],4.8);sg(P['W'+sd],P['G'+sd],4.2);});
     sg(P.P,P.N,11);ci(P.H,HEAD);
-    (D.eq||[]).forEach((e,i)=>{const at=R.eq[i].at;switch(e.t){case 'floor':sg([4,FLOOR],[116,FLOOR],2);break;case 'block':case 'wall':S.push({q:e.r});break;case 'post':sg([e.p[0],e.p[1]],[e.p[2],e.p[3]],3);break;
+    (D.eq||[]).forEach((e,i)=>{const at=R.eq[i].at;switch(e.t){case 'floor':sg([4,FLOOR],[116,FLOOR],2);break;case 'block':case 'wall':S.push({q:e.r});break;case 'poli':{const xs=e.p.map(q=>q[0]),ys=e.p.map(q=>q[1]);S.push({q:[Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]});break;}case 'post':sg([e.p[0],e.p[1]],[e.p[2],e.p[3]],3);break;
       case 'pullbar':if(e.mount==='v'){ci(e.p,2.6);}else if(e.mount==='d'){sg(e.p,strut(e.p),3);ci(e.p,2.6);}else if(e.mount==='h'){sg([4,e.p[1]],e.p,3);ci(e.p,2.6);}else if(e.front)sg([e.p[0],e.p[1]],[e.p[2],e.p[1]],3);else{sg([e.p[0],2],[e.p[0],e.p[1]],3);ci(e.p,2.6);}break;case 'roll':ci(e.p,4.6);break;
       case 'pulley':ci(e.p,3.2);sg(e.p,P[e.to],1.6);break;case 'lever':sg(e.pv,P[e.to],4);ci(e.pv,3.5);if(e.stand)sg(e.pv,[e.stand,110],3);break;
       case 'plat':ci(P[e.to],e.len||9);break;case 'tbench':sg(P.N,P.P,24);break;case 'rope':sg(P.GL,[60,(e.y[0]+e.y[1])/2],2);sg(P.GR,[60,(e.y[0]+e.y[1])/2],2);sg([60,e.y[0]],[60,e.y[1]],2);break;
@@ -175,7 +177,7 @@ const MK=(()=>{
       {"m":"abs","g":"torso","puntos":[["P","N",0.1,1.5,"torso"],["P","N",0.11,5.2,"torso"],["P","N",0.3,5.7,"torso"],["P","N",0.46,5.6,"torso"],["P","N",0.5,4.5,"torso"],["P","N",0.48,2,"torso"],["P","N",0.3,1.4,"torso"]],"lineas":[[["P","N",0.26,3,"torso"],["P","N",0.26,5.5,"torso"]],[["P","N",0.42,2.9,"torso"],["P","N",0.42,5.5,"torso"]]]},
       {"m":"dorsales","g":"torso","puntos":[["P","N",0.32,-2.5,"torso"],["P","N",0.5,-5.4,"torso"],["P","N",0.7,-6.7,"torso"],["P","N",0.86,-6.1,"torso"],["P","N",0.9,-3,"torso"],["P","N",0.72,-1.5,"torso"],["P","N",0.5,-1.5,"torso"]]},
       {"m":"pecho","g":"torso","puntos":[["P","N",0.56,2.5,"torso"],["P","N",0.6,6.4,"torso"],["P","N",0.7,7.4,"torso"],["P","N",0.82,7.2,"torso"],["P","N",0.92,5.8,"torso"],["P","N",0.98,3,"torso"],["P","N",0.84,1.5,"torso"],["P","N",0.66,1.6,"torso"]]},
-      {"m":"trapecio","g":"torso","puntos":[["P","N",0.82,-2.25,"torso"],["P","N",0.88,-5.6,"torso"],["P","N",1,-5.4,"torso"],["P","N",1.1,-2.5,"torso"],["P","N",1.06,-0.5,"torso"],["P","N",0.94,-0.9,"torso"]]},
+      {"m":"trapecio","g":"torso","puntos":[["P","N",0.6,-3.2,"torso"],["P","N",0.7,-5.4,"torso"],["P","N",0.88,-5.9,"torso"],["P","N",1,-5.4,"torso"],["P","N",1.1,-2.5,"torso"],["P","N",1.06,-0.5,"torso"],["P","N",0.9,-1.2,"torso"],["P","N",0.72,-2.4,"torso"]]},
       {"m":"gluteos","g":"torso","puntos":[["Hpn","Kn",-0.16,-0.97,"adel"],["Hpn","Kn",-0.2,-4.23,"adel"],["Hpn","Kn",-0.12,-6.83,"adel"],["Hpn","Kn",0.06,-7.8,"adel"],["Hpn","Kn",0.24,-6.66,"adel"],["Hpn","Kn",0.36,-4.06,"adel"],["Hpn","Kn",0.34,-0.97,"adel"],["Hpn","Kn",0.1,0.33,"adel"]]},
       {"m":"triceps","g":"brazo","puntos":[["S#","E#",0.22,-0.28,"adel"],["S#","E#",0.34,-3.16,"adel"],["S#","E#",0.5,-3.85,"adel"],["S#","E#",0.68,-3.16,"adel"],["S#","E#",0.88,-1.04,"adel"],["S#","E#",0.9,-0.14,"adel"],["S#","E#",0.5,-0.28,"adel"]]},
       {"m":"biceps","g":"brazo","puntos":[["S#","E#",0.3,0.28,"adel"],["S#","E#",0.42,3.03,"adel"],["S#","E#",0.58,3.91,"adel"],["S#","E#",0.74,3.08,"adel"],["S#","E#",0.9,0.88,"adel"],["S#","E#",0.88,-0.11,"adel"],["S#","E#",0.5,0,"adel"]]},
@@ -219,10 +221,14 @@ const MK=(()=>{
   const TOPE={hombros:1.2,biceps:1.15,triceps:1.15},MEDIO_BRAZO=2.75;
   function topeVolumen(e,pts){const k=TOPE[e.m];if(!k||e.g!=='brazo')return pts;const o=k*MEDIO_BRAZO*.9;
     return pts.map(p=>/^[SE]#$/.test(p[0])&&/^[EW]#$/.test(p[1])?[p[0],p[1],Math.min(.94,Math.max(-.06,p[2])),Math.max(-o,Math.min(o,p[3])),p[4]]:p);}
+  /* SW-12: en las 3/4 de frente (yaw) se ve la cara de afuera y de atrás del brazo: el tríceps ocupa la mitad de afuera (de frente puro solo asoma por el borde) */
+  const TRICEPS_3Q={m:'triceps',g:'brazo',puntos:[[.3,.4],[.45,2.6],[.68,2.8],[.82,1.4],[.62,.3]].map(([t,o])=>['S#','E#',t,o,'afuera'])};
+  /* SW-12: en las 3/4 el torso está girado y el dorsal se ve más ancho a los costados (de frente puro solo asoma bajo el sobaco) */
+  const DORSALES_3Q={m:'dorsales',g:'torso',bil:1,puntos:[[.34,5.3],[.42,7.4],[.6,9.2],[.8,9.6],[.88,8],[.8,6.2],[.55,5.3]].map(([t,o])=>['P','N',t,o,'lat'])};
   /* las formas de una definición, ya con el lado y el grupo de dibujo (lejos / lejosP / torso / piernaN / brazoN) */
   const FCACHE=new WeakMap();
   function formas(D){if(FCACHE.has(D))return FCACHE.get(D);const v=vistaDe(D),fr=v!=='costado',out=[];
-    for(const e of FORMAS[v]){const base=topeVolumen(e,e.puntos||perfilApuntos(e.A,e.B,e.perfil,e.n));
+    for(const e0 of FORMAS[v]){const e=fr&&D.yaw&&!D.back&&e0.m==='triceps'?TRICEPS_3Q:fr&&D.yaw&&!D.back&&e0.m==='dorsales'?DORSALES_3Q:e0,base=topeVolumen(e,e.puntos||perfilApuntos(e.A,e.B,e.perfil,e.n));
       if(e.g==='torso'){for(const s of e.bil?[-1,1]:[e.s||1])out.push({m:e.m,g:'torso',sd:null,s,pts:base,lineas:e.lineas});continue;}
       for(const sd of fr?['L','R']:['n','f']){if(e.solo&&e.solo!==sd)continue;const cerca=fr?sd==='R':sd==='n';
         const g=cerca?(e.g==='brazo'?'brazoN':'piernaN'):(fr&&e.g==='pierna'?'lejosP':'lejos');
@@ -366,10 +372,10 @@ const MKD={
     ik:{Gn:{A:[58.4,29.8],B:[58.5,61]},An:{to:[72,107.45],flat:1},Af:{to:[69,107.45],flat:1}}},
   /* sentadilla con barra: la barra apoyada atrás en los trapecios, pies planos; cadera atrás y rodillas adelante */
   squat:{d:1,lock:[{u:0,j:'k'}],grip:{t:'prono',w:'medio'},feet:{n:'floor',f:'floor'},
-    eq:[{t:'floor'},{t:'bar',behind:1,at:{rel:'N',bo:[-5,-3]}}],
+    eq:[{t:'floor'},{t:'bar',behind:1,at:{rel:'N',bo:[-5,-6]}}],
     root:{j:'Tn',p:[68,109.25]},
     A:{t:180,nk:0,n:{s:0,e:0,w:-60,ab:50,abf:50,h:0,k:2,a:2}},B:{t:140,nk:-10,n:{s:0,e:0,w:-60,ab:50,abf:50,h:122,k:118,a:30}},
-    ik:{Gn:{rel:'N',bo:[-5,-3],elbow:'down'},Gf:{rel:'N',bo:[-5,-3],elbow:'down'}}},
+    ik:{Gn:{rel:'N',bo:[-5,-6],elbow:'down'},Gf:{rel:'N',bo:[-5,-6],elbow:'down'}}},
   /* dominadas (SW-10, Juan: vista de atrás, para que se lean el ancho del agarre y los codos): abajo colgado con los brazos estirados; arriba el mentón pasa la barra y los codos bajan a los costados del torso; piernas cruzadas */
   pullup:{v:'front',back:1,bentKnees:1,grip:{t:'prono',w:'pocoabierto'},eq:[{t:'pullbar',front:1,p:[26,26,94]}],root:{j:'N',p:{A:[60,53],B:[60,25]}},A:{t:180,tk:1,L:{a:170,e:0,h:4,k:-22},R:{a:170,e:0,h:4,k:-22},ls:{shL:0.55,shR:0.55}},B:{t:180,tk:1,L:{a:30,e:140,h:4,k:-22},R:{a:30,e:140,h:4,k:-22},ls:{shL:0.55,shR:0.55,uaL:0.86,uaR:0.86,faL:0.83,faR:0.83}},ik:{GL:{to:[43,26],elbow:'down'},GR:{to:[77,26],elbow:'down'}},lock:[{u:0,j:'e',sd:['L','R']}]}
 };

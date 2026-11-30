@@ -285,8 +285,8 @@ function viewNutri(){
   if(!p)return h+'<div class="card empty">'+emptyArt()+'<b>Completá tu perfil</b>Con tus datos calculo tus calorías y proteína.<button class="btn pri e-cta" data-a="tab" data-v="perfil">Completar perfil</button></div>';
   const n=nutri(p),t=today();
   h+=mealsCard(n);
-  h+='<div class="card"><div class="hd"><h3>Tu objetivo</h3></div><div class="seg">'+Object.keys(GOALS).map(k=>'<button class="'+(p.goal===k?'on':'')+'" data-a="goal" data-v="'+k+'">'+GOALS[k]+'</button>').join('')+'</div>'+
-   '<div class="field" style="margin-top:12px"><span>Actividad física</span><select data-a="act" aria-label="Actividad física"><option value="auto"'+(n.af.auto?' selected':'')+'>Automática: según lo que entrenás y tus deportes</option>'+ACT.map((a,i)=>'<option value="'+i+'"'+(!n.af.auto&&p.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></div>'+
+  const objH='<div class="seg">'+Object.keys(GOALS).map(k=>'<button class="'+(p.goal===k?'on':'')+'" data-a="goal" data-v="'+k+'">'+GOALS[k]+'</button>').join('')+'</div>'+
+   '<div class="field" style="margin-top:12px"><span>Actividad física</span><select data-a="act" aria-label="Actividad física"><option value="auto"'+(n.af.auto?' selected':'')+'>Automática (según lo que entrenás)</option>'+ACT.map((a,i)=>'<option value="'+i+'"'+(!n.af.auto&&p.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></div>'+
    (n.af.auto?(()=>{const wl=weeklyLoad();return '<p class="mut sm-t" style="margin-top:6px">Esta semana cuento '+num(wl.gym,1)+' de entreno, '+wl.prac+' práctica'+(wl.prac===1?'':'s')+' y '+wl.match+' partido'+(wl.match===1?'':'s')+'.</p>';})():'')+
    '<div class="div"></div><div class="big-n">'+nf(n.kcal)+'<span class="mut" style="font:700 18px var(--f-b);letter-spacing:0"> kcal al día</span></div>'+
    '<p class="mut sm-t" style="margin:6px 0 16px">Mantenimiento estimado: '+nf(n.tdee)+' kcal</p>'+
@@ -304,24 +304,29 @@ function viewNutri(){
    '<p>Es una guía, no una dieta médica.</p></div></details></div>';
   /* peso */
   const ws=db.weights.slice().sort((a,b)=>a.date<b.date?-1:1),last=ws[ws.length-1],first=ws.length>1?ws[0]:null;
-  h+='<div class="card"><div class="hd"><h3>Peso corporal</h3><span class="mut sm-t">'+(last?num(last.kg,1)+' kg':num(p.weight,1)+' kg')+(first?', '+(last.kg-first.kg>=0?'+':'')+num(last.kg-first.kg,1)+' kg total':'')+'</span></div>'+
+  const pesoH='<div class="card"><div class="hd"><h3>Peso corporal</h3><span class="mut sm-t">'+(last?num(last.kg,1)+' kg':num(p.weight,1)+' kg')+(first?', '+(last.kg-first.kg>=0?'+':'')+num(last.kg-first.kg,1)+' kg total':'')+'</span></div>'+
    chart(ws.map(w=>({t:parseK(w.date).getTime(),y:w.kg})),'kg',wTrend(ws))+(()=>{const tr=wTrend(ws);if(tr.length<2)return '';const a=tr[0],b=tr[tr.length-1],wk=(b.t-a.t)/(7*864e5);if(wk<1)return '';const r=(b.y-a.y)/wk;
      return '<p class="w-trend">'+ic(r<-.05?'down':r>.05?'up':'right',14)+' Tendencia: <b>'+(r>0?'+':'')+num(r,2)+' kg por semana</b> <span class="mut sm-t">(promedio que suaviza los días de más o menos agua)</span></p>';})()+
    '<div class="w-row"><div class="field" style="margin:0"><input id="wIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="Peso en kg" aria-label="Peso"></div>'+
    '<div class="field" style="margin:0"><input id="wDate" type="date" max="'+t+'" value="'+t+'" aria-label="Fecha del peso"></div><button class="btn pri" data-a="addW">Guardar</button></div>'+
-   (ws.length?'<div class="wlist">'+ws.slice().reverse().slice(0,S.wAll?999:6).map(w=>'<div class="rowline"><span>'+esc(longDate(w.date))+'</span><span class="row" style="gap:6px"><b>'+num(w.kg,1)+' kg</b><button class="ib flat" style="width:32px;height:32px" data-a="editW" data-v="'+w.date+'" aria-label="Corregir">'+ic('edit',15)+'</button><button class="ib flat" style="width:32px;height:32px" data-a="delW" data-v="'+w.date+'" aria-label="Borrar">'+ic('trash',15)+'</button></span></div>').join('')+'</div>'+
+   (ws.length?'<div class="wlist">'+ws.slice().reverse().slice(0,S.wAll?999:6).map(w=>'<div class="rowline"><span>'+esc(longDate(w.date))+'</span><span class="row" style="gap:6px"><b>'+num(w.kg,1)+' kg</b><button class="ib flat" data-a="editW" data-v="'+w.date+'" aria-label="Corregir">'+ic('edit',15)+'</button><button class="ib flat" data-a="delW" data-v="'+w.date+'" aria-label="Borrar">'+ic('trash',15)+'</button></span></div>').join('')+'</div>'+
    (ws.length>6?'<button class="btn sm line wide" style="margin-top:8px" data-a="wAll">'+(S.wAll?'Ver menos':'Ver los '+ws.length+' registros')+'</button>':''):'')+'</div>';
-  h+=measCard()+photoCard();
-  /* creatina */
-  const cm=S.crM,cnt=Object.keys(db.creatine).filter(k=>k.startsWith(cm.getFullYear()+'-'+pad(cm.getMonth()+1))).length;
-  const rm=db.settings.remind;
-  h+='<div class="card"><div class="hd"><h3>Creatina</h3><span class="mut sm-t">'+cnt+' '+(cnt===1?'día':'días')+' este mes</span></div>'+monthNav(cm,'crMove')+
-   monthGrid(cm,(dk,d)=>'<button class="day'+(db.creatine[dk]?' ck':'')+(dk===t?' td':'')+'" data-a="creaToggle" data-v="'+dk+'" aria-pressed="'+(!!db.creatine[dk])+'" aria-label="'+esc(longDate(dk))+'">'+d+'</button>')+
-   '<div class="div"></div><div class="row"><div class="grow"><b>Recordatorio diario</b><br><span class="mut sm-t">Funciona mientras Swole esté abierta</span></div><button class="chip '+(rm.on?'on':'')+'" data-a="remind" aria-pressed="'+rm.on+'">'+(rm.on?'Activado':'Desactivado')+'</button></div>'+
-   '<div class="row" style="margin-top:10px"><div class="field grow" style="margin:0"><input id="rTime" type="time" value="'+rm.time+'" aria-label="Hora del recordatorio"></div><button class="btn sm" data-a="remindTime">Guardar hora</button></div></div>';
-  /* agua */
+  const cuerpoH=measCard()+photoCard();
+  /* agua y creatina: lo que se anota todos los días, en una tarjeta chica (el mes de la creatina y el recordatorio, plegados) */
+  const cm=S.crM,cnt=Object.keys(db.creatine).filter(k=>k.startsWith(cm.getFullYear()+'-'+pad(cm.getMonth()+1))).length,rm=db.settings.remind,tomo=!!db.creatine[t];
   const wa=db.water[t]||0,wg=waterGoal();
-  h+='<div class="card"><div class="hd"><h3>Agua de hoy</h3><span class="mut sm-t">'+wa+' de '+wg+' vasos de 250 ml</span></div><div class="glasses" style="margin-bottom:12px">'+Array.from({length:Math.max(wg,wa)},(_,i)=>'<span class="glass'+(i<wa?' f':'')+'"></span>').join('')+'</div><div class="row"><button class="btn sm grow" data-a="water" data-v="-1" aria-label="Quitar un vaso">'+ic('minus',18)+'</button><button class="btn pri sm grow" data-a="water" data-v="1">'+ic('plus',18)+' Vaso</button></div></div>';
+  const aguaH='<div class="card ac-card"><div class="hd"><h3>Agua y creatina</h3></div>'+
+   '<div class="row ac-h"><b class="grow">Agua</b><span class="mut sm-t">'+wa+' de '+wg+' vasos de 250 ml</span></div><div class="glasses" style="margin:8px 0 10px;grid-template-columns:repeat('+(Math.max(wg,wa)>8?Math.ceil(Math.max(wg,wa)/2):Math.max(wg,wa))+',1fr)">'+Array.from({length:Math.max(wg,wa)},(_,i)=>'<span class="glass'+(i<wa?' f':'')+'"></span>').join('')+'</div>'+
+   '<div class="row"><button class="btn sm grow" data-a="water" data-v="-1" aria-label="Quitar un vaso">'+ic('minus',18)+'</button><button class="btn pri sm grow" data-a="water" data-v="1">'+ic('plus',18)+' Vaso</button></div>'+
+   '<div class="div"></div><div class="row ac-h"><div class="grow"><b>Creatina</b><br><span class="mut sm-t">'+cnt+' '+(cnt===1?'día':'días')+' este mes</span></div>'+
+   '<button class="btn sm '+(tomo?'':'pri')+'" data-a="creaToggle" data-v="'+t+'" aria-pressed="'+tomo+'">'+ic(tomo?'check':'plus',16)+(tomo?' Tomada hoy':' Tomé creatina hoy')+'</button></div>'+
+   '<button class="btn line sm wide ac-mes" data-a="crMes" aria-expanded="'+!!S.crOpen+'">'+(S.crOpen?'Ocultar el mes':'Ver el mes y el recordatorio')+'</button>'+
+   (S.crOpen?monthNav(cm,'crMove')+monthGrid(cm,(dk,d)=>'<button class="day'+(db.creatine[dk]?' ck':'')+(dk===t?' td':'')+'"'+(dk>t?' disabled':'')+' data-a="creaToggle" data-v="'+dk+'" aria-pressed="'+(!!db.creatine[dk])+'" aria-label="'+esc(longDate(dk))+'">'+d+'</button>')+
+    '<div class="div"></div><div class="row"><div class="grow"><b>Recordatorio diario</b><br><span class="mut sm-t">Funciona mientras Swole esté abierta</span></div><button class="chip '+(rm.on?'on':'')+'" data-a="remind" aria-pressed="'+rm.on+'">'+(rm.on?'Activado':'Desactivado')+'</button></div>'+
+    '<div class="row" style="margin-top:10px"><div class="field grow" style="margin:0"><input id="rTime" type="time" value="'+rm.time+'" aria-label="Hora del recordatorio"></div><button class="btn sm" data-a="remindTime">Guardar hora</button></div>':'')+'</div>';
+  /* tu objetivo, plegado en una línea: se abre para cambiarlo */
+  const objCard='<div class="card obj-card"><button class="obj-line" data-a="objOpen" aria-expanded="'+!!S.objOpen+'"><span class="grow"><b>Tu objetivo</b><span class="mut sm-t">'+nf(n.kcal)+' kcal · '+esc(GOALS[p.goal]||'')+'</span></span><span class="obj-ed">'+(S.objOpen?'Cerrar':'Editar')+'</span></button>'+(S.objOpen?objH:'</div>');
+  h+=aguaH+pesoH+objCard+cuerpoH;
   return h;
 }
 function macro(name,g,_,kcal,total){
@@ -838,7 +843,7 @@ function modalBody(m,l2){
      '<p class="mut sm-t tc" style="margin-top:10px">FUE es tu fuerza en los básicos con barra; el resto, tu mejor ejercicio de cada zona. Suben a medida que subís de rango.</p></div></div>';
     case 'recap':return recapHTML(m);
     case 'quick':return sheet('¿Qué hacemos?',quickHTML());
-    case 'food':return sheet(m.d.step==='photo'?'Tu plato':m.d.step==='bar'?'Código de barras':m.d.step==='new'?'Alimento propio':m.d.step==='quick'?'Anotar calorías':m.d.edit?'Editar':'Agregar a '+MEAL_N[m.d.m].toLowerCase(),foodHTML(m.d),{l2:true});
+    case 'food':return sheet(m.d.step==='photo'?'Tu plato':m.d.step==='bar'?'Código de barras':m.d.step==='new'?(m.d.nf&&m.d.nf.edit?'Corregir alimento':'Alimento propio'):m.d.step==='quick'?'Anotar calorías':m.d.edit?'Editar':'Agregar a '+MEAL_N[m.d.m].toLowerCase(),foodHTML(m.d),{l2:true});
     case 'onb':return onbHTML(m);
     case 'plates':return sheet('Calculadora de discos',platesHTML(m.d),{l2:true});
     case 'gen':return sheet('Armame una rutina',genHTML(m.d),{l2:true});

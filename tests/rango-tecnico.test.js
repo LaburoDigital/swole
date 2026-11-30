@@ -159,13 +159,15 @@ test('muscle-up: fases separadas y en orden (primero tira hasta el pecho, despu�
   assert.ok(D.fases && D.fases.length >= 2, 'las fases van declaradas (tirón y transición)');
 });
 
-test('dominadas: todas vistas de atrás (pedido de Juan)', () => {
+test('dominadas: de atrás las de dorsal; de frente las que también trabajan el bíceps (SW-10 y SW-12, pedidos de Juan)', () => {
   /* la dominada en L va de costado, como excepción (decisión del jefe en jefe-154.md: la L es lo que define el ejercicio) */
   assert.ok(!MKD.lpullup.back && MKD.lpullup.v !== 'front', 'la dominada en L va de costado');
-  for (const id of ['pullup', 'chinup', 'assistpull', 'negpull', 'archerpull', 'oapull']) {
+  for (const id of ['pullup', 'assistpull', 'archerpull']) {
     assert.ok(MKD[id].v === 'front' && MKD[id].back, id + ' tiene que verse de atrás');
     assert.match(MK.svg(MKD[id], { stat: 1 }), /vista de atrás/);
   }
+  /* SW-12 (Juan: "dominadas supinas… fijate cosas así"): con el bíceps como principal, de atrás no se ve; van de frente */
+  for (const id of ['chinup', 'negpull', 'oapull']) assert.ok(MKD[id].v === 'front' && !MKD[id].back && !MKD[id].yaw, id + ' va de frente (se ve el bíceps)');
 });
 
 /* SW-10, parte 2: el dibujo hace lo que dice la ficha */

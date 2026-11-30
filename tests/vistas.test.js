@@ -29,16 +29,13 @@ const VISTAS = {
     'curlup biering cmj broadjump pogo burpee bearcrawl highknees sprint'
   ].join(' '),
   'frente': [
-    'cablefly lateral hipabd hipadd vflag tuckflag straddleflag flag copenhagen sidepl extrot wallslide skater jumprope'
+    'cablefly lateral hipabd hipadd vflag tuckflag straddleflag flag copenhagen sidepl extrot wallslide skater chinup negpull oapull'
   ].join(' '),
   'atrás': [
-    'pullup chinup assistpull archerpull oapull negpull deadhang'
+    'pullup assistpull archerpull deadhang jumprope'
   ].join(' '),
   '3/4': [
-    'pecdeck reardelt russian diamond archerpush oapush dragon straddlefl straddlebl straddlepl pallof'
-  ].join(' '),
-  'pies del banco': [
-    'dbfly'
+    'pecdeck reardelt russian diamond archerpush oapush dragon straddlefl straddlebl straddlepl pallof dbfly'
   ].join(' ')
 };
 
@@ -140,7 +137,8 @@ test('variante igual a su base: cada variante se distingue de su ejercicio base'
 
 /* SW-10 v100 (jefe-v100.md, punto 1): en 3/4 o desde arriba, lo que se apoya en el piso se dibuja sobre el piso en perspectiva.
    Sin ese plano, la figura se lee flotando (como un salto). */
-const EN_EL_PISO_3Q = ['diamond', 'archerpush', 'oapush', 'straddlepl', 'russian'];
+/* SW-12 (Juan: la posición tiene que leerse): todas las 3/4 que no cuelgan de una barra tienen el piso en perspectiva */
+const EN_EL_PISO_3Q = Object.keys(MKD).filter(id => MKD[id].yaw && !(MKD[id].eq || []).some(e => e.t === 'pullbar' || e.t === 'ring' || e.t === 'post' && !MKD[id].apoyo));
 function dentro(q, poly, tol) {
   /* adentro del paralelogramo o a menos de tol de su borde */
   let inside = false;

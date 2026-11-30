@@ -673,10 +673,32 @@ const mealNow=()=>{const h=new Date().getHours();return h<11?'des':h<16?'alm':h<
 const allFoods=()=>(db.foods||[]).map(f=>Object.assign({mine:1},f)).concat(FOODS);
 const foodById=id=>allFoods().find(f=>f.id===id);
 const fnorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+/* SW-12 (qa M1): la búsqueda entiende plurales (huevos, milanesas, tomates, nueces), sinónimos de otros países (plátano, aguacate,
+   fresa, yogurt, frijoles…) y no le importan las tildes ni las mayúsculas. Cada palabra buscada tiene que empezar una palabra del
+   nombre (así "mate" no trae "Tomate"). */
+const fsing=w=>w.length>3&&/ces$/.test(w)?w.slice(0,-3)+'z':w.length>4&&/[^aeiou]es$/.test(w)&&!/[lnrd]es$/.test(w.slice(-3))?w.slice(0,-2):w.length>3&&/[lnrd]es$/.test(w)?w.slice(0,-2):w.length>2&&/[aeiou]s$/.test(w)?w.slice(0,-1):w;
+const FSIN={platano:['banana'],aguacate:['palta'],fresa:['frutilla'],yogurt:['yogur'],yoghurt:['yogur'],frijol:['poroto'],judia:['poroto'],alubia:['poroto'],
+  boniato:['batata'],camote:['batata'],refresco:['gaseosa'],coca:['gaseosa'],cola:['gaseosa'],soda:['gaseosa'],mantequilla:['manteca'],cacahuate:['mani'],cacahuete:['mani'],
+  jitomate:['tomate'],elote:['choclo'],mazorca:['choclo'],patata:['papa'],zumo:['jugo'],bistec:['bife'],filete:['bife'],res:['vacuna'],ternera:['vacuna'],
+  salchicha:['pancho'],hotdog:['pancho'],perrito:['pancho'],galleta:['galletita'],bizcocho:['galletita'],cereal:['copo','granola'],calabacin:['zapallo'],auyama:['zapallo'],
+  pasta:['fideo'],spaghetti:['fideo'],espagueti:['fideo'],tallarin:['fideo'],gnocchi:['noqui'],queso:['queso','muzzarella'],mozzarella:['muzzarella'],mozarella:['muzzarella'],
+  pollo:['pollo','pechuga'],pechuga:['pechuga'],protein:['proteina'],batido:['proteina'],chocolatada:['chocolate'],birra:['cerveza'],lechuga:['ensalada','lechuga'],
+  croissant:['medialuna'],factura:['medialuna','factura'],panecillo:['pan'],baguette:['pan'],bocadillo:['sandwich'],sanguche:['sandwich'],emparedado:['sandwich'],
+  hamburguesa:['hamburguesa'],burger:['hamburguesa'],pescado:['merluza','salmon','atun'],melocoton:['durazno'],tostada:['pan'],zapallito:['zapallo'],naranjada:['jugo'],cafe:['cafe'],aceituna:['aceite']};
+const fwords=s=>fnorm(s).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(Boolean);
 function foodSearch(q){
-  const w=fnorm(q).split(/\s+/).filter(Boolean);
-  if(!w.length)return allFoods();
-  return allFoods().filter(f=>{const n=fnorm(f.n);return w.every(x=>n.includes(x));}).sort((a,b)=>fnorm(a.n).indexOf(w[0])-fnorm(b.n).indexOf(w[0]));
+  const w=fwords(q).map(fsing).filter(x=>!['de','con','y','la','el','al','a','en'].includes(x));
+  if(!w.length)return fwords(q).length?[]:allFoods();
+  /* el agua se anota aparte (no son las galletitas de agua) */
+  if(w.length===1&&w[0]==='agua')return [];
+  /* cómo está hecho (duro, hervido, a la plancha…) no hace falta que esté en el nombre */
+  const OPC=['duro','hervido','hervida','cocido','cocida','frito','frita','plancha','casero','casera','grande','chico','chica','mediano','mediana','porcion','unidad','horno','revuelto','revuelta','asado','asada','vapor'];
+  const req=w.filter(x=>!OPC.includes(x)),op=(req.length?req:w).map(x=>[x].concat(FSIN[x]||[]));
+  const hit=f=>{const ns=fwords(f.n).map(fsing);let pos=0;for(const alts of op){const i=ns.findIndex(n=>alts.some(a=>n.startsWith(a)));if(i<0)return -1;if(alts===op[0])pos=i+(alts.includes(ns[i])?0:.5)+(ns[i].startsWith(alts[0])?0:.25);}return pos;}; /* la palabra entera antes que el comienzo (pan antes que pancho) */
+  /* SW-12 (qa B1): con el + directo importa el primero. Cada palabra buscada (también las opcionales, como "fritas") que no está tal cual
+     en el nombre suma: 1 si está por un sinónimo, 2 si no está. Así "papas fritas" trae primero Papas fritas, no Papa hervida */
+  const tx=f=>{const ns=fwords(f.n).map(fsing);let p=0;for(const x of w)if(!ns.some(n=>n.startsWith(x)))p+=(FSIN[x]||[]).some(a=>ns.some(n=>n.startsWith(a)))?1:2;return p;};
+  return allFoods().map(f=>{const h=hit(f);return [f,h<0?h:h+tx(f)];}).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]||a[0].n.length-b[0].n.length).map(x=>x[0]);
 }
 /* lo que más comés (últimos 60 días) */
 function foodFreq(){
@@ -692,14 +714,23 @@ const plural=w=>/ón$/.test(w)?w.slice(0,-2)+"ones":/[aeiou]$/.test(w)?w+"s":w+"
 function foodGrams(d){const f=foodById(d.sel);if(!f)return 0;const q=Math.max(0,+String(d.qty).replace(',','.')||0);return d.unit<0||!f.u[d.unit]?q:q*f.u[d.unit].g;}
 function foodCalc(f,g){const x=g/100;return{k:Math.round(f.k*x),p:r1(f.p*x),c:r1(f.c*x),f:r1(f.f*x)};}
 const unitTxt=(g,u)=>u?u:Math.round(g)+' g';
-function foodRow(f,act){
-  return '<button class="fd-row" data-a="'+(act||'foodPick')+'" data-v="'+f.id+'"><span class="grow"><b>'+esc(f.n)+'</b><span class="mut sm-t">'+(f.u[0]?'1 '+esc(f.u[0].n.toLowerCase())+' ('+f.u[0].g+' g): '+Math.round(f.k*f.u[0].g/100)+' kcal':Math.round(f.k)+' kcal cada 100 g')+(f.mine?' · tuyo':'')+'</span></span>'+ic('plus',18)+'</button>';
+/* la porción que agrega el +: la de la última vez que lo anotaste; si no, una unidad; si no tiene unidades, 100 g */
+function foodPorcion(f){const e=(db.meals||[]).filter(x=>x.fid===f.id&&x.g>0).sort((a,b)=>a.date<b.date?1:-1)[0];
+  if(e)return {g:e.g,u:e.u||'',txt:e.u||Math.round(e.g)+' g'};if(f.u[0])return {g:f.u[0].g,u:'1 '+f.u[0].n.toLowerCase(),txt:'1 '+f.u[0].n.toLowerCase()};return {g:100,u:'',txt:'100 g'};}
+function foodRow(f,act){const po=foodPorcion(f),k=Math.round(f.k*po.g/100),ad=S.m2&&S.m2.d&&S.m2.d.mas&&S.m2.d.mas[f.id],ok=ad&&Date.now()-ad.t<1500;
+  return '<div class="fd-row'+(ad?' fd-added':'')+'"><button class="fd-name" data-a="'+(act||'foodPick')+'" data-v="'+f.id+'"><span class="grow"><b>'+esc(f.n)+'</b><span class="mut sm-t">'+esc(po.txt)+(po.u&&!/ g$/.test(po.txt)?' ('+Math.round(po.g)+' g)':'')+': '+k+' kcal'+(f.mine?' · tuyo':'')+(ad?'<span class="fd-ya"> · anotado'+(ad.n>1?' ×'+ad.n:'')+'</span>':'')+'</span></span></button>'+
+   '<button class="ib fd-mas'+(ok?' ok':'')+'" data-a="foodMas" data-v="'+f.id+'" aria-label="Agregar '+esc(po.txt)+' de '+esc(f.n)+' ('+k+' kcal)'+(ad?', ya anotado'+(ad.n>1?' '+ad.n+' veces':''):'')+'">'+ic(ok?'check':'plus',20)+'</button></div>';
 }
+/* sin historial, los típicos en lugar del abecedario completo (diseno M3) */
+const FOOD_COMUNES=['huevo','pech','arroz','banana','yogur','pan','leche','bife','avena','manzana'];
 function foodList(d){
   const q=String(d.q||'').trim();
   if(!q){const fr=foodFreq();
-    return (fr.length?'<p class="fd-sec">Lo que más comés</p>'+fr.map(f=>foodRow(f)).join(''):'')+foodAlt()+'<p class="fd-sec">Todos</p>'+allFoods().slice().sort((a,b)=>a.n.localeCompare(b.n,'es')).map(f=>foodRow(f)).join('');}
+    const com=fr.length?[]:FOOD_COMUNES.map(foodById).filter(Boolean);
+    return (fr.length?'<p class="fd-sec">Lo que más comés</p>'+fr.map(f=>foodRow(f)).join(''):'<p class="fd-sec">Comunes</p>'+com.map(f=>foodRow(f)).join(''))+
+      (d.todos?'<p class="fd-sec">Todos</p>'+allFoods().slice().sort((a,b)=>a.n.localeCompare(b.n,'es')).map(f=>foodRow(f)).join(''):'<button class="btn line wide fd-todos" data-a="foodTodos">Ver todos ('+allFoods().length+')</button>')+foodAlt();}
   const l=foodSearch(q);
+  if(!l.length&&fwords(q).join(' ')==='agua')return '<p class="mut tc" style="padding:14px 8px 0">El agua se anota aparte, en <b>Agua y creatina</b> (o con el + de abajo: "+1 vaso").</p>'+foodAlt();
   return (l.length?l.slice(0,40).map(f=>foodRow(f)).join(''):'<p class="mut tc" style="padding:14px 8px 0">No encontré "'+esc(q)+'".</p>')+foodAlt();
 }
 function foodPrev(d){
@@ -714,22 +745,23 @@ function foodHTML(d){
     const us=f.u.map((u,i)=>[i,u.n]).concat([[-1,'Gramos']]);
     return '<div class="fd-head"><b>'+esc(f.n)+'</b><span class="mut sm-t">'+Math.round(f.k)+' kcal · '+num(f.p,1)+' g de proteína cada 100 g</span></div>'+
      '<div class="field"><span>¿Cuánto?</span><div class="fd-amt"><button class="ib" data-a="foodQty" data-v="-1" aria-label="Menos">'+ic('minus',18)+'</button><input class="num" type="text" inputmode="decimal" value="'+esc(d.qty)+'" data-i="fa" aria-label="Cantidad"><button class="ib" data-a="foodQty" data-v="1" aria-label="Más">'+ic('plus',18)+'</button></div>'+
-     '<div class="chips" style="margin-top:8px">'+us.map(u=>'<button class="chip sm '+(d.unit===u[0]?'on':'')+'" data-a="foodUnit" data-v="'+u[0]+'">'+esc(u[1])+(u[0]>=0?' ('+f.u[u[0]].g+' g)':'')+'</button>').join('')+'</div></div>'+
+     '<div class="chips fd-units" style="margin-top:8px">'+us.map(u=>'<button class="chip sm '+(d.unit===u[0]?'on':'')+'" data-a="foodUnit" data-v="'+u[0]+'">'+esc(u[1])+(u[0]>=0?' ('+f.u[u[0]].g+' g)':'')+'</button>').join('')+'</div></div>'+
      '<div id="foodPrev">'+foodPrev(d)+'</div>'+
      '<div class="field"><span>Comida</span>'+mealChips(d)+'</div>'+
      '<button class="btn pri wide" data-a="foodSave">'+(d.edit?'Guardar cambios':'Agregar')+'</button>'+
-     (d.edit?'<button class="btn bad line wide" data-a="foodDel">Borrar</button>':'<button class="btn line wide" data-a="foodStep" data-v="list">Elegir otro</button>');
+     (d.edit?'<button class="btn bad line wide" data-a="foodDel">Borrar</button>':'<button class="btn line wide" data-a="foodStep" data-v="list">Elegir otro</button>')+
+     ((db.foods||[]).some(x=>x.id===f.id)?'<div class="fd-own"><span class="mut sm-t">Es un alimento tuyo'+(f.id[0]==='b'?' (escaneado)':'')+'</span><button class="btn line sm" data-a="foodFEdit">'+ic('edit',15)+' Corregir</button><button class="btn bad line sm" data-a="foodFDel">'+ic('trash',15)+' Borrar</button></div>':'');
   }
   if(d.step==='photo')return photoHTML(d);
   if(d.step==='bar')return barHTML(d);
   if(d.step==='new'){const n=d.nf;
     const fld=(f,l,ph)=>'<label class="field">'+l+'<input type="text" inputmode="decimal" value="'+esc(n[f]||'')+'" data-i="fn" data-f="'+f+'" placeholder="'+ph+'"></label>';
-    return '<p class="mut sm-t">Copiá los valores de la etiqueta del paquete. Queda guardado para la próxima.</p>'+
+    return '<p class="mut sm-t">'+(n.edit?'Corregí los valores. Lo que ya anotaste queda con los números de antes.':'Copiá los valores de la etiqueta del paquete. Queda guardado para la próxima.')+'</p>'+
      '<label class="field">Nombre<input type="text" maxlength="40" value="'+esc(n.n||'')+'" data-i="fn" data-f="n" placeholder="Ej: Barrita de la marca X"></label>'+
      '<div class="field"><span>Los valores son</span><div class="seg"><button class="'+(n.per==='100'?'on':'')+'" data-a="foodPer" data-v="100">Cada 100 g</button><button class="'+(n.per==='por'?'on':'')+'" data-a="foodPer" data-v="por">Por porción</button></div></div>'+
      (n.per==='por'?fld('pg','La porción pesa (g)','Ej: 30'):'')+
      '<div class="g2">'+fld('k','Calorías (kcal)','0')+fld('p','Proteína (g)','0')+fld('c','Carbohidratos (g)','0')+fld('f','Grasas (g)','0')+'</div>'+
-     '<button class="btn pri wide" data-a="foodNewSave">Guardar alimento</button><button class="btn line wide" data-a="foodStep" data-v="list">Volver</button>';
+     '<button class="btn pri wide" data-a="foodNewSave">'+(n.edit?'Guardar cambios':'Guardar alimento')+'</button><button class="btn line wide" data-a="foodStep" data-v="'+(n.edit?'amt':'list')+'">Volver</button>';
   }
   if(d.step==='quick'){const k=d.qk;
     return '<p class="mut sm-t">Si no sabés qué tenía, poné aunque sea las calorías aproximadas.</p>'+
@@ -739,8 +771,11 @@ function foodHTML(d){
      '<button class="btn pri wide" data-a="foodQuickSave">'+(d.edit?'Guardar cambios':'Agregar')+'</button>'+
      (d.edit?'<button class="btn bad line wide" data-a="foodDel">Borrar</button>':'<button class="btn line wide" data-a="foodStep" data-v="list">Volver</button>');
   }
-  return '<div class="ph-cta">'+photoBtn('Foto del plato')+'<button class="btn wide" data-a="barOpen">'+ic('barcode',18)+' Escanear código de barras</button>'+'<p class="mut sm-t tc">Desde arriba y con el plato entero: así calculo mejor la porción.</p></div>'+
-   '<div class="field" style="margin-bottom:6px"><input id="foodQ" type="search" placeholder="Buscá: pollo, arroz, banana…" value="'+esc(d.q||'')+'" data-i="fq" autocomplete="off" aria-label="Buscar alimento"></div>'+
+  /* SW-12 (diseno M3): el buscador arriba de todo, con la foto y el código de barras como íconos al costado; después lo que más comés
+     (o los comunes) y "¿No está en la lista?" al final */
+  return '<div class="fd-buscar"><div class="field fd-q"><input id="foodQ" type="search" placeholder="Buscá: pollo, arroz, banana…" value="'+esc(d.q||'')+'" data-i="fq" autocomplete="off" aria-label="Buscar alimento"></div>'+
+   '<label class="ib fd-ib" aria-label="Foto del plato" title="Foto del plato (desde arriba y con el plato entero)">'+ic('camera',20)+'<input type="file" accept="image/*" data-i="foodPhoto" hidden></label>'+
+   '<button class="ib fd-ib" data-a="barOpen" aria-label="Escanear código de barras" title="Escanear código de barras">'+ic('barcode',20)+'</button></div>'+
    '<div class="fd-list" id="foodList">'+foodList(d)+'</div>';
 }
 function foodAlt(){
@@ -934,7 +969,8 @@ function phTotHTML(d){const its=d.ph.items.filter(x=>x.on),k=its.reduce((s,x)=>s
   return '<b>'+nf(k)+' kcal</b> · '+num(p,1)+' g de proteína';}
 function phSug(it,i){const q=String(it.other&&it.other.q||'').trim();if(!q)return '';
   const l=foodSearch(q).slice(0,4);
-  return l.map(f=>'<button class="chip sm" data-a="phPick" data-v="'+i+'|'+f.id+'">'+esc(f.n)+'</button>').join('')+
+  const cur=it.other&&it.other.f&&it.other.f.id;
+  return l.map(f=>'<button class="chip sm'+(cur===f.id?' on':'')+'" data-a="phPick" data-v="'+i+'|'+f.id+'" aria-pressed="'+(cur===f.id)+'">'+esc(f.n)+'</button>').join('')+
    (l.length?'':'<span class="mut sm-t">No lo tengo en la lista: lo anoto como "'+esc(q)+'" con los valores de '+esc(it.opts[0].n.toLowerCase())+'.</span>');}
 function photoHTML(d){
   const ph=d.ph||{};
@@ -973,13 +1009,13 @@ function mealsCard(n){
   const dayL=dk===t?'Hoy':dk===addDays(t,-1)?'Ayer':shortDate(parseK(dk).getTime());
   let h='<div class="card meals-card"><div class="hd"><div><h3>Comidas</h3><span class="mut sm-t">'+(list.length?(left>=0?'Te quedan '+nf(left)+' kcal':'Te pasaste '+nf(-left)+' kcal'):'Anotá lo que comés y te muestro cuánto te falta')+'</span></div>'+
    '<div class="row fd-day"><button class="ib flat" data-a="foodDay" data-v="-1" aria-label="Día anterior">'+ic('left',18)+'</button><b>'+esc(dayL)+'</b><button class="ib flat" data-a="foodDay" data-v="1" aria-label="Día siguiente"'+(dk>=t?' disabled':'')+'>'+ic('right',18)+'</button></div></div>'+
-   '<div class="fd-sum"><div class="fd-ring" style="--p:'+pct+'"><b>'+nf(tot.k)+'</b><span>de '+nf(n.kcal)+'</span></div><div class="grow gap" style="gap:9px">'+
+   '<div class="fd-sum"><div class="fd-ring" style="--p:'+pct+'"><b>'+nf(tot.k)+'</b><span>de '+nf(n.kcal)+' kcal</span></div><div class="grow gap" style="gap:9px">'+
    [['Proteína',tot.p,n.prot,'pro'],['Carbos',tot.c,n.carbs,''],['Grasas',tot.f,n.fat,'']].map(x=>'<div class="fd-mac '+x[3]+'"><div class="row"><span class="grow">'+x[0]+'</span><b>'+Math.round(x[1])+'</b><span class="mut"> / '+x[2]+' g</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(x[1]/Math.max(1,x[2])*100))+'%"></i></div></div>').join('')+'</div></div>'+
    (list.length&&pp>=100?'<p class="fd-ok">'+ic('check',15)+' Proteína del día completa</p>':'');
   MEALS.forEach(([k,nm])=>{
     const its=list.filter(e=>e.m===k),s=mealTot(its);
     if(k==='col'&&!its.length)return;
-    h+='<div class="fd-meal"><div class="row"><b class="grow">'+nm+'</b>'+(its.length?'<span class="mut sm-t">'+nf(s.k)+' kcal</span>':'')+'<button class="btn sm fd-add" data-a="foodOpen" data-v="'+k+'" aria-label="Agregar a '+nm.toLowerCase()+'">'+ic('plus',15)+' Agregar</button></div>'+
+    h+='<div class="fd-meal"><div class="row"><b class="grow">'+nm+'</b>'+(its.length?'<span class="mut sm-t">'+nf(s.k)+' kcal</span>':'')+'<button class="fd-add" data-a="foodOpen" data-v="'+k+'" aria-label="Agregar a '+nm.toLowerCase()+'">'+ic('plus',15)+' Agregar</button></div>'+
      its.map(e=>'<button class="fd-it" data-a="foodEdit" data-v="'+e.id+'"><span class="grow">'+esc(e.n)+'<span class="mut sm-t">'+(e.g?unitTxt(e.g,e.u):'')+(e.p?(e.g?' · ':'')+num(e.p,1)+' g prot.':'')+'</span></span><b>'+nf(e.k)+'</b></button>').join('')+'</div>';
   });
   if(!list.length&&mealsOn(addDays(dk,-1)).length)h+='<button class="btn line wide" style="margin-top:10px" data-a="foodRepeat">'+ic('swap',16)+' Repetir lo del día anterior</button>';
