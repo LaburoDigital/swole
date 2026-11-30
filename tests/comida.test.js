@@ -174,7 +174,8 @@ test('búsqueda de varias palabras: el primero es el que tiene todas las palabra
   const primero = q => (foodSearch(q)[0] || {}).id, CASOS = [['papas fritas', 'fritas'], ['papa frita', 'fritas'], ['lechuga', 'ensalada'],
     ['ensalada de lechuga', 'ensalada'], ['pechuga de pollo', 'pech'], ['arroz integral', 'arrozi'], ['leche descremada', 'lechedes'],
     ['huevo duro', 'huevo'], ['huevos revueltos', 'huevo'], ['pan integral', 'panint'], ['yogur griego', 'griego'], ['dulce de leche', 'ddl'],
-    ['jugo de naranja', 'jugo'], ['carne picada', 'picada'], ['batata al horno', 'batata'], ['milanesa de pollo', 'milp']];
+    ['jugo de naranja', 'jugo'], ['carne picada', 'picada'], ['batata al horno', 'batata'], ['milanesa de pollo', 'milp'],
+    ['pollo al horno', 'pech'], ['pollo a la plancha', 'pech'], ['pescado al horno', 'merluza'], ['pescado', 'merluza'], ['coca zero', 'zero'], ['coca light', 'zero']];
   const mal = CASOS.filter(([q, id]) => primero(q) !== id).map(([q, id]) => q + ' → ' + primero(q) + ' (esperaba ' + id + ')');
   assert.deepEqual(mal, []);
 });

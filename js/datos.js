@@ -684,7 +684,8 @@ const FSIN={platano:['banana'],aguacate:['palta'],fresa:['frutilla'],yogurt:['yo
   pasta:['fideo'],spaghetti:['fideo'],espagueti:['fideo'],tallarin:['fideo'],gnocchi:['noqui'],queso:['queso','muzzarella'],mozzarella:['muzzarella'],mozarella:['muzzarella'],
   pollo:['pollo','pechuga'],pechuga:['pechuga'],protein:['proteina'],batido:['proteina'],chocolatada:['chocolate'],birra:['cerveza'],lechuga:['ensalada','lechuga'],
   croissant:['medialuna'],factura:['medialuna','factura'],panecillo:['pan'],baguette:['pan'],bocadillo:['sandwich'],sanguche:['sandwich'],emparedado:['sandwich'],
-  hamburguesa:['hamburguesa'],burger:['hamburguesa'],pescado:['merluza','salmon','atun'],melocoton:['durazno'],tostada:['pan'],zapallito:['zapallo'],naranjada:['jugo'],cafe:['cafe'],aceituna:['aceite']};
+  hamburguesa:['hamburguesa'],burger:['hamburguesa'],pescado:['merluza','salmon','atun'],melocoton:['durazno'],tostada:['pan'],zapallito:['zapallo'],naranjada:['jugo'],cafe:['cafe'],aceituna:['aceite'],
+  zero:['sin'],light:['sin'],diet:['sin'],cero:['sin']};
 const fwords=s=>fnorm(s).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(Boolean);
 function foodSearch(q){
   const w=fwords(q).map(fsing).filter(x=>!['de','con','y','la','el','al','a','en'].includes(x));
@@ -694,11 +695,15 @@ function foodSearch(q){
   /* cómo está hecho (duro, hervido, a la plancha…) no hace falta que esté en el nombre */
   const OPC=['duro','hervido','hervida','cocido','cocida','frito','frita','plancha','casero','casera','grande','chico','chica','mediano','mediana','porcion','unidad','horno','revuelto','revuelta','asado','asada','vapor'];
   const req=w.filter(x=>!OPC.includes(x)),op=(req.length?req:w).map(x=>[x].concat(FSIN[x]||[]));
-  const hit=f=>{const ns=fwords(f.n).map(fsing);let pos=0;for(const alts of op){const i=ns.findIndex(n=>alts.some(a=>n.startsWith(a)));if(i<0)return -1;if(alts===op[0])pos=i+(alts.includes(ns[i])?0:.5)+(ns[i].startsWith(alts[0])?0:.25);}return pos;}; /* la palabra entera antes que el comienzo (pan antes que pancho) */
+  const hit=f=>{const ns=fwords(f.n).map(fsing);let pos=0;for(const alts of op){const i=ns.findIndex(n=>alts.some(a=>n.startsWith(a)));if(i<0)return -1;if(alts===op[0]){const k=alts.findIndex(a=>ns[i].startsWith(a));pos=i+(alts.includes(ns[i])?0:.5)+(k>0?.25+k*.01:0);}}return pos;}; /* entre sinónimos, el orden de FSIN (pescado: merluza primero) */ /* la palabra entera antes que el comienzo (pan antes que pancho) */
   /* SW-12 (qa B1): con el + directo importa el primero. Cada palabra buscada (también las opcionales, como "fritas") que no está tal cual
      en el nombre suma: 1 si está por un sinónimo, 2 si no está. Así "papas fritas" trae primero Papas fritas, no Papa hervida */
-  const tx=f=>{const ns=fwords(f.n).map(fsing);let p=0;for(const x of w)if(!ns.some(n=>n.startsWith(x)))p+=(FSIN[x]||[]).some(a=>ns.some(n=>n.startsWith(a)))?1:2;return p;};
-  return allFoods().map(f=>{const h=hit(f);return [f,h<0?h:h+tx(f)];}).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]||a[0].n.length-b[0].n.length).map(x=>x[0]);
+  /* las de cómo está hecho ("fritas", "horno") suman 1 y solo valen en el nombre, no entre paréntesis: "pollo al horno" no trae primero la
+     Milanesa de pollo (al horno) (qa) */
+  const tx=f=>{const ns=fwords(f.n).map(fsing),nm=fwords(f.n.split('(')[0]).map(fsing);let p=0;for(const x of w){if(OPC.includes(x)){if(!nm.some(n=>n.startsWith(x)))p+=1;continue;}
+    if(!ns.some(n=>n.startsWith(x)))p+=(FSIN[x]||[]).some(a=>ns.some(n=>n.startsWith(a)))?1:2;}return p;};
+  const r=allFoods().map(f=>{const h=hit(f);return [f,h<0?h:h+tx(f)];}).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]||a[0].n.length-b[0].n.length).map(x=>x[0]);
+  return r;
 }
 /* lo que más comés (últimos 60 días) */
 function foodFreq(){
