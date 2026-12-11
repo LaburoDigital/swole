@@ -19,9 +19,9 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
   - **CPU 4×, después de una pasada para calentar:** media 6,9 ms por cuadro y el peor 10,8 (farmer). Supera los ~4 ms que se pedían, pero entra en los 16 ms de un cuadro a 60 por segundo.
 - `node tools/version.js 105` hecho.
 
-## Sigue
-1. `npm test` en verde, commit "SW-13 v105", push a main, que el CI "Pruebas" quede verde y la fila de la v105 en PLAN.md.
-2. Para la tanda siguiente:
+- **v105 publicada:** commit 58856e7, push a main, CI "Pruebas" en verde.
+
+## Sigue (tanda siguiente; la v105 ya está cerrada)
    - M2: figuras chicas en la ficha.
    - B1: la sombra de los ejercicios colgados.
    - B2: el recuadro del agarre roza el banco en declbench.
