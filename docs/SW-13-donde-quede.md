@@ -50,6 +50,16 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - La barra "redonda y después cuadrada" y la transición fea: venían de las View Transitions (la foto de la barra no lleva el desenfoque y la de la página se estiraba). Se sacaron: ahora entra solo el contenido, en una pieza, en 0,26 s.
 - Sin verificar en un iPhone real: Chrome no emula el modo instalado. Si sigue el hueco, pedirle a Juan que abra la app instalada y anote cuánto mide la franja, o agregar un diagnóstico en Perfil (innerHeight, screen.height y el área segura).
 
+## v110 (11/12): la v109 cortaba la barra por la mitad en el iPhone instalado
+- Lo que se vio (iPhone de 2532 px = 844 de alto): la ventana de la app mide 797, 47 menos que la pantalla, que es el alto de la zona segura de arriba. Debajo de la ventana la página no puede pintar: iOS pone ahí un color plano. Por eso en la v109, al estirar la app 47 px (`--falta`), la barra quedaba cortada en recto.
+- Arreglo:
+  - la app entra en la ventana (`#app` fijo, alto 100 %);
+  - con la ventana corta (iPhone instalado, vertical, 20 a 90 px menos que la pantalla) va `html.ios-corto`: la barra se apoya a 6 px del borde, sin la sombra de abajo, y la franja hace de zona segura;
+  - los últimos 120 px de la app se funden al color liso del fondo;
+  - las meta theme-color siguen al tema elegido en la app (`ajustaAlto()` en cada render).
+- Probado en Chrome simulando la ventana de 797 en una pantalla de 844, con la franja pintada debajo: la barra entra entera y no se ve el corte, en los dos temas. **Falta verlo en el iPhone real.**
+- Si sigue mal, la otra salida sería lograr que iOS dé la ventana entera (por ejemplo, otro estilo de barra de estado): probarlo solo con el iPhone en la mano.
+
 ## Swole en pausa (desde el 11/12/2026). Para retomar
 Leer esta nota. Pendiente, en orden:
 1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.

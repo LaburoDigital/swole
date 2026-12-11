@@ -134,7 +134,11 @@ test('v109 (Juan en el iPhone instalado): sin View Transitions al cambiar de pes
   assert.doesNotMatch(ext.slice(i, j), /startViewTransition\(/, 'la foto de la barra perdía el desenfoque y cambiaba de forma');
   const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /#view,\.nav\{view-transition-name:none\}/);
-  assert.match(css, /#app\{position:fixed;top:0;left:0;right:0;height:calc\(100% \+ var\(--falta,0px\)\)\}/, 'la app llega al borde de abajo');
+  /* v110: la app entra en la ventana (estirarla más allá cortaba la barra en el iPhone instalado); con la ventana corta, la barra se apoya en el borde */
+  assert.match(css, /#app\{position:fixed;top:0;left:0;right:0;height:100%\}/, 'la app ocupa la ventana, sin estirarse');
+  assert.doesNotMatch(css, /--falta/, 'sin estirar la app más allá de la ventana');
+  assert.match(css, /html\.ios-corto \.nav\{margin-bottom:6px/, 'con la ventana corta, la barra se apoya en el borde');
+  assert.match(css, /linear-gradient\(to bottom,transparent calc\(100% - 120px\),var\(--bg\)\)/, 'el borde de abajo se funde al color de la franja');
   assert.match(css, /html\{background-color:var\(--bg\);background-image:/, 'el fondo con auroras llega hasta los bordes');
   assert.match(ext, /function ajustaAlto\(\)/);
 });

@@ -15,10 +15,14 @@ function ajustaDock(){const sc=SC(),d=document.getElementById('dock'),rt=documen
   const top=Math.min(...it.map(c=>c.getBoundingClientRect().top)),pad=Math.ceil(sc.getBoundingClientRect().bottom-top+16);
   rt.classList.add('dock-on');rt.style.setProperty('--dockpad',Math.max(0,pad)+'px');}
 addEventListener('resize',()=>ajustaDock());
-/* v109: en el iPhone instalado, si la ventana mide menos que la pantalla (la franja lisa de abajo), el contenedor suma lo que falta */
-function ajustaAlto(){const rt=document.documentElement;if(!rt||!rt.style)return;const st=(typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  const ios=/iPhone|iPod/.test(navigator.userAgent||''),port=innerHeight>innerWidth,sc=typeof screen!=='undefined'?screen:null,sh=sc&&Math.max(sc.height,sc.width);
-  const f=st&&ios&&port&&sh?Math.max(0,Math.min(60,sh-innerHeight)):0;rt.style.setProperty('--falta',f+'px');}
+/* v110: en el iPhone instalado la ventana puede medir menos que la pantalla (Juan: 797 de 844, la franja lisa de abajo). Debajo de la ventana
+   la página no puede pintar (en la v109 estirar la app cortaba la barra): la app entra en la ventana, la barra se apoya en su borde
+   (html.ios-corto) y la franja hace de zona segura, del mismo color que el borde de abajo de la app y que el color del sistema */
+function ajustaAlto(){const rt=document.documentElement;if(!rt||!rt.style||!rt.classList)return;const st=(typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const ios=/iPhone|iPod/.test(navigator.userAgent||''),port=innerHeight>innerWidth,sc=typeof screen!=='undefined'?screen:null,sh=sc&&Math.max(sc.height,sc.width),g=sh?sh-innerHeight:0;
+  rt.classList.toggle('ios-corto',!!(st&&ios&&port&&g>20&&g<90));
+  /* el color del sistema (lo que pinta iOS fuera de la página) = el fondo del tema elegido en la app, no solo el del celu */
+  if(typeof getComputedStyle==='function'&&document.querySelectorAll){const bg=getComputedStyle(rt).getPropertyValue('--bg').trim();if(bg&&bg!==ajustaAlto.bg){ajustaAlto.bg=bg;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',bg));}}}
 ajustaAlto();addEventListener('resize',ajustaAlto);addEventListener('orientationchange',()=>setTimeout(ajustaAlto,300));
 {const d=document.getElementById('dock');if(d&&d.addEventListener)d.addEventListener('transitionend',()=>ajustaDock());} /* el dock se mueve con una transición (entreno abierto, rotar): se vuelve a medir cuando llega */
 function scArriba(){const s=SC();if(!s)return;const st=s.style;if(st)st.overflowY='hidden';s.scrollTop=0;if(st)setTimeout(()=>{st.overflowY='';},0);}
