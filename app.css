@@ -1835,11 +1835,11 @@ html.dock-on #scroller{padding-bottom:max(72px,var(--dockpad,104px))}
    título → segmento → contenido desde el primer momento. El segundo segmento de Entrenar (Mis rutinas / Ejercicios) se ve como
    subpestañas de texto con subrayado, un nivel más abajo que el de la cabecera. */
 .pg-cab{position:absolute!important;width:1px;height:1px;margin:0!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-html.conseg .top-t{opacity:1;transform:translate(-50%,0)}
-@media (max-width:440px){html.conseg .top-t{transform:none}html.conseg .top .mark{opacity:0!important;visibility:hidden;pointer-events:none}}
-html.conseg .subview>.seg{background:none;border-radius:0;padding:0;gap:22px;justify-content:flex-start;border-bottom:1px solid var(--line)}
-html.conseg .subview>.seg button{flex:0 0 auto;min-height:44px;padding:0 2px;border-radius:0;background:none!important;border:0;box-shadow:none;color:var(--mut)}
-html.conseg .subview>.seg button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--acc)}
+/* v106 (Juan: "desde la última está feo, el menú está más arriba"): vuelve el diseño de antes de la v99 dentro de la cabecera fija:
+   el logo, el título grande como en Inicio y Nutrición y debajo el segmento; el segundo segmento de Entrenar, con botones como el primero */
+.top-seg .top-pg{margin:12px 0 16px}
+/* con el título grande fijo, al bajar el logo queda y el título chico de la barra no aparece */
+html.conseg .top-t{display:none}html.conseg body.scrolled .top .mark{opacity:1!important;visibility:visible;pointer-events:auto}
 /* B1: el contenido ya no pasa por debajo de la cabecera, así que va transparente sobre el fondo (sin corte de golpe);
    al bajar, solo una línea y una sombra suave */
 .cab{background:transparent}

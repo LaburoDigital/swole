@@ -994,12 +994,14 @@ function render(){RC={};try{render0();}finally{RC=null;}}
 /* el segmento de la pantalla (Rutinas/Calendario en Entrenar, las pestañas de Nivel) va adentro del bloque de cabecera: queda
    pegado al encabezado por construcción, sin un segundo sticky ni un alto medido (temblor-raiz.md, causa A) */
 function syncTopSeg(v){const slot=document.getElementById('topSeg');if(!slot)return;const seg=v&&v.querySelector('.zone-seg,.nv-seg');
-  const want=S.tab==='entrenar'?'zone-seg':S.tab==='niveles'?'nv-seg':null,had=slot.firstElementChild;
+  const want=S.tab==='entrenar'?'zone-seg':S.tab==='niveles'?'nv-seg':null,had=slot.querySelector('.zone-seg,.nv-seg');
   /* se puede llamar más de una vez: si la vista ya no lo trae pero la cabecera tiene el de esta pantalla, queda */
   if(!seg&&had&&want&&had.classList.contains(want))return;
-  slot.textContent='';if(seg){seg.removeAttribute('style');slot.appendChild(seg);
-    /* el título de la pantalla pasa a la cabecera (fijo, arriba del segmento); el h1 queda oculto a la vista pero sigue para lectores de pantalla */
-    const pg=v.querySelector('.pg'),tt=document.getElementById('topT');if(pg){pg.classList.add('pg-cab');if(tt)tt.textContent=pg.textContent;}}
+  slot.textContent='';if(seg){seg.removeAttribute('style');
+    /* el título de la pantalla pasa a la cabecera, grande como en Inicio y Nutrición (Juan, v106: "el menú quedó más arriba"), arriba del
+       segmento; el h1 queda oculto a la vista pero sigue para lectores de pantalla */
+    const pg=v.querySelector('.pg');if(pg){pg.classList.add('pg-cab');const t=document.createElement('div');t.className='pg top-pg';t.setAttribute('aria-hidden','true');t.textContent=pg.textContent;slot.appendChild(t);}
+    slot.appendChild(seg);}
   document.documentElement.classList.toggle('conseg',!!slot.firstElementChild);}
 function render0(){
   const tb=t=>'<button class="'+(S.tab===t.id?'on':'')+'" data-a="tab" data-v="'+t.id+'" '+(S.tab===t.id?'aria-current="page"':'')+'>'+ic(t.i,22)+'<span>'+t.l+'</span></button>';

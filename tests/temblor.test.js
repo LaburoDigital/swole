@@ -120,3 +120,11 @@ test('temblor: "scrolled" tiene margen respecto del borde de la cabecera (no va 
     assert.deepEqual(cambios, [-9, 9], 'cerca del borde (±8) no va y viene');
   }
 });
+
+test('v106 (Juan: "el menú quedó más arriba"): en Entrenar y Nivel la cabecera lleva el logo y el título grande arriba del segmento', () => {
+  const pant = JS.find(([f]) => f === 'js/pantallas.js')[1], i = pant.indexOf('function syncTopSeg('), j = pant.indexOf('\nfunction ', i + 1);
+  assert.match(pant.slice(i, j), /className='pg top-pg'/, 'el título grande va en la cabecera');
+  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(css, /html\.conseg \.top \.mark\{opacity:0/, 'con segmento no se esconde el logo');
+  assert.doesNotMatch(css, /html\.conseg \.subview>\.seg\{background:none/, 'el segundo segmento de Entrenar va con botones');
+});

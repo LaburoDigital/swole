@@ -29,3 +29,9 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
    - Puntas de los pies debajo del piso todavía en glutekick (−4,2), lunge (−3,7), cablecrunch y abwheel (−1,2).
    - Rendimiento: bajar a ~4 ms con CPU 4×.
    - Probar en un iPhone real el giro con el dedo.
+
+## v106 (en curso): "desde la última está feo, el menú está más arriba" (Juan, 11/12)
+- Causa: desde la v99, en Entrenar y Nivel el título grande se escondía (quedaba chico en la barra de arriba, sin el logo) y el menú subía pegado arriba. El segundo menú de Entrenar era texto subrayado. Inicio y Nutrición seguían con el título grande.
+- Arreglo (js/pantallas.js syncTopSeg y app.css): dentro de la cabecera fija van el logo, el título grande (.top-pg) y el menú con botones, como en la v98. La cabecera sigue siendo un bloque fijo, así que el temblor de la v99 no vuelve.
+- Capturas para comparar: scratchpad `capturas.js` (Chrome a 390×844, con perfil de prueba). Las versiones viejas se sacan con `git archive`.
+- Hecho: 510/510, la captura bajando (el logo queda), versión 106, commit y push.
