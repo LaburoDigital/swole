@@ -2024,3 +2024,24 @@ button.tech-grip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text
 .vis-3dbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;position:relative;z-index:2}.vis-3dbar .mut{display:inline-flex;align-items:center;gap:5px}
 .vis-3dbar .chip{min-height:44px}.vis-3dbar .chip:disabled{opacity:.45}
 .mk .mk-oreja{fill:var(--mk-piel);stroke:var(--mk-borde);stroke-width:.8}
+/* ===== v109 (Juan en el iPhone instalado: la barra de abajo con un hueco y un fondo liso cortado en recto; la barra cambiaba de forma;
+   la transición entre pestañas, fea) ===== */
+/* el contenedor ocupa la pantalla entera: fijo, y si el iPhone instalado da un alto menor que la pantalla, ajustaAlto() suma lo que falta */
+#app{position:fixed;top:0;left:0;right:0;height:calc(100% + var(--falta,0px))}
+/* el fondo con las auroras va en la página entera (el lienzo llega hasta los bordes) y se pasa de los bordes: nunca queda una franja lisa */
+:root{--aur-k:1}
+:root[data-theme="light"]{--aur-k:.55}
+html{background-color:var(--bg);background-image:
+  radial-gradient(40% 35% at 18% 8%,color-mix(in srgb,var(--acc) calc(42% * var(--aur-k)),transparent),transparent 70%),
+  radial-gradient(35% 30% at 88% 22%,color-mix(in srgb,var(--acc2) calc(30% * var(--aur-k)),transparent),transparent 70%),
+  radial-gradient(45% 35% at 70% 95%,color-mix(in srgb,var(--glow) calc(24% * var(--aur-k)),transparent),transparent 70%);
+  background-repeat:no-repeat;background-size:140% 140%;background-position:50% 50%}
+.bgfx::before{background:none!important}
+/* sin View Transitions: nada lleva nombre de transición */
+#view,.nav{view-transition-name:none}
+/* el contenido entra en una sola pieza, corto y suave (antes cada tarjeta en cascada, medio segundo) */
+#view.enter>*,#view.enter.fwd>*,#view.enter.back>*{animation-duration:.26s!important;animation-delay:0s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}
+@keyframes riseR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes riseL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+

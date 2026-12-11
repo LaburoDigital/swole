@@ -128,3 +128,13 @@ test('v106 (Juan: "el menú quedó más arriba"): en Entrenar y Nivel la cabecer
   assert.doesNotMatch(css, /html\.conseg \.top \.mark\{opacity:0/, 'con segmento no se esconde el logo');
   assert.doesNotMatch(css, /html\.conseg \.subview>\.seg\{background:none/, 'el segundo segmento de Entrenar va con botones');
 });
+
+test('v109 (Juan en el iPhone instalado): sin View Transitions al cambiar de pestaña, la app ocupa la pantalla entera y el fondo va en la página', () => {
+  const ext = JS.find(([f]) => f === 'js/extras.js')[1], i = ext.indexOf('function navTo('), j = ext.indexOf('\n}', i);
+  assert.doesNotMatch(ext.slice(i, j), /startViewTransition\(/, 'la foto de la barra perdía el desenfoque y cambiaba de forma');
+  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /#view,\.nav\{view-transition-name:none\}/);
+  assert.match(css, /#app\{position:fixed;top:0;left:0;right:0;height:calc\(100% \+ var\(--falta,0px\)\)\}/, 'la app llega al borde de abajo');
+  assert.match(css, /html\{background-color:var\(--bg\);background-image:/, 'el fondo con auroras llega hasta los bordes');
+  assert.match(ext, /function ajustaAlto\(\)/);
+});

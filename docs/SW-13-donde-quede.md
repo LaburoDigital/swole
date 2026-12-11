@@ -45,6 +45,11 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - Tests en tests/tres-d.test.js ("v107…"). Scripts de revisión en el scratchpad: `negros.js` (busca figuras negras o transparentes en todos los cuadros) y `giro.js` (arrastra en el visor).
 - Hecho: 511/511, versión 107, publicada.
 
+## v109 (11/12): lo que siguió viendo Juan en el iPhone instalado
+- Hueco abajo con un fondo liso cortado en recto: el contenedor medía `100dvh` y en el iPhone instalado puede no llegar al borde. Ahora `#app` es fijo y `ajustaAlto()` (js/extras.js) suma `--falta`, lo que la ventana mide menos que la pantalla, solo en iPhone instalado y vertical. El degradé del fondo pasó al `html`, con `background-size` 140 %, así llega hasta los bordes.
+- La barra "redonda y después cuadrada" y la transición fea: venían de las View Transitions (la foto de la barra no lleva el desenfoque y la de la página se estiraba). Se sacaron: ahora entra solo el contenido, en una pieza, en 0,26 s.
+- Sin verificar en un iPhone real: Chrome no emula el modo instalado. Si sigue el hueco, pedirle a Juan que abra la app instalada y anote cuánto mide la franja, o agregar un diagnóstico en Perfil (innerHeight, screen.height y el área segura).
+
 ## Swole en pausa (desde el 11/12/2026). Para retomar
 Leer esta nota. Pendiente, en orden:
 1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.

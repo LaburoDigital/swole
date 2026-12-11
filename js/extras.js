@@ -15,20 +15,22 @@ function ajustaDock(){const sc=SC(),d=document.getElementById('dock'),rt=documen
   const top=Math.min(...it.map(c=>c.getBoundingClientRect().top)),pad=Math.ceil(sc.getBoundingClientRect().bottom-top+16);
   rt.classList.add('dock-on');rt.style.setProperty('--dockpad',Math.max(0,pad)+'px');}
 addEventListener('resize',()=>ajustaDock());
+/* v109: en el iPhone instalado, si la ventana mide menos que la pantalla (la franja lisa de abajo), el contenedor suma lo que falta */
+function ajustaAlto(){const rt=document.documentElement;if(!rt||!rt.style)return;const st=(typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const ios=/iPhone|iPod/.test(navigator.userAgent||''),port=innerHeight>innerWidth,sc=typeof screen!=='undefined'?screen:null,sh=sc&&Math.max(sc.height,sc.width);
+  const f=st&&ios&&port&&sh?Math.max(0,Math.min(60,sh-innerHeight)):0;rt.style.setProperty('--falta',f+'px');}
+ajustaAlto();addEventListener('resize',ajustaAlto);addEventListener('orientationchange',()=>setTimeout(ajustaAlto,300));
 {const d=document.getElementById('dock');if(d&&d.addEventListener)d.addEventListener('transitionend',()=>ajustaDock());} /* el dock se mueve con una transición (entreno abierto, rotar): se vuelve a medir cuando llega */
 function scArriba(){const s=SC();if(!s)return;const st=s.style;if(st)st.overflowY='hidden';s.scrollTop=0;if(st)setTimeout(()=>{st.overflowY='';},0);}
-/* cambio de pestaña con transición nativa del navegador (View Transitions); si no hay soporte, la animación de siempre */
+/* cambio de pestaña: el contenido entra con su animación (#view.enter, en render); sin View Transitions desde la v109 */
 function navTo(v,dir){
   const go=()=>{goTab(v);scArriba();render();};
   const cur=TAB_ORDER.indexOf(S.tab),nx=TAB_ORDER.indexOf(v==='hoy'?'inicio':['rutinas','cal'].includes(v)?'entrenar':v);
   if(cur===nx&&!['rutinas','cal'].includes(v)){if(SC().scrollTop>40)SC().scrollTo({top:0,behavior:'smooth'});else go();return;}
   buzz(8);
-  if(!document.startViewTransition||reducedMotion()||document.visibilityState!=='visible'){go();return;}
-  const back=dir?dir<0:nx>=0&&cur>=0&&nx<cur;
-  document.documentElement.classList.toggle('vt-back',back);
-  S.vt=true;
-  const t=document.startViewTransition(()=>{go();});
-  t.finished.finally(()=>{S.vt=false;document.documentElement.classList.remove('vt-back');});
+  /* v109 (Juan: "la transición entre menús está fea"): sin View Transitions. La foto de la barra perdía el desenfoque (se veía cuadrada) y la
+     de la página se estiraba cuando la cabecera cambiaba de alto. Ahora entra solo el contenido (#view.enter), la barra y la cabecera quedan quietas */
+  go();
 }
 /* barra de abajo: responde al levantar el dedo, aunque la página venga deslizándose (en iPhone ese toque solo la frenaba) */
 (()=>{let b=null,x0=0,y0=0;
