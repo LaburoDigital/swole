@@ -35,3 +35,24 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - Arreglo (js/pantallas.js syncTopSeg y app.css): dentro de la cabecera fija van el logo, el título grande (.top-pg) y el menú con botones, como en la v98. La cabecera sigue siendo un bloque fijo, así que el temblor de la v99 no vuelve.
 - Capturas para comparar: scratchpad `capturas.js` (Chrome a 390×844, con perfil de prueba). Las versiones viejas se sacan con `git archive`.
 - Hecho: 510/510, la captura bajando (el logo queda), versión 106, commit y push.
+
+## v107 (en curso): lo que vio Juan en el iPhone (11/12)
+1. **La barra de abajo quedaba muy arriba:** se sumaba el área segura entera más 10 px, y quedaban 44 px vacíos. Ahora el margen es `max(10px, área segura − 20px)`: 14 px en el iPhone. La píldora/descanso (.dock) baja lo mismo.
+2. **"Cosas se transparentan y se ponen negras":**
+   - el centro del disco de la barra (`.tq-hub`) no tenía color y se pintaba negro: 18 ejercicios con barra;
+   - el lado lejano del cuerpo se aclaraba de golpe al 80 % (sí o no): ahora es gradual, con un estilo de opacidad en js/macaco3d.js (`lejos`).
+3. **El giro con el dedo:** sigue al dedo suavizado, de a 1°, con un dibujo por cuadro de pantalla e inercia al soltar. "Vista recomendada" corta la inercia.
+- Tests en tests/tres-d.test.js ("v107…"). Scripts de revisión en el scratchpad: `negros.js` (busca figuras negras o transparentes en todos los cuadros) y `giro.js` (arrastra en el visor).
+- Hecho: 511/511, versión 107, publicada.
+
+## Swole en pausa (desde el 11/12/2026). Para retomar
+Leer esta nota. Pendiente, en orden:
+1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.
+2. Diseño del 3D:
+   - M2: figuras chicas en la ficha (muscle-up, levers, flexiones);
+   - B1: la sombra de los colgados;
+   - B2: el recuadro "Prono" roza el banco en declbench;
+   - B3: zoom con dos dedos o doble toque en el visor.
+3. Puntas de los pies debajo del piso en glutekick, lunge, cablecrunch y abwheel.
+4. Rendimiento: ~7 ms por cuadro con CPU 4× (la meta era ~4). El test `rendimiento3d.serie.js` falla en la compu de Juan cuando Jarvis está corriendo, y en el CI pasa.
+5. Juan preguntó si hay otras "cosas feas": falta que diga cuáles. Visto en las capturas: desde la v103, los "Agregar" de Nutrición son texto violeta y no botones.

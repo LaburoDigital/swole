@@ -188,7 +188,10 @@ const M3=(()=>{
     const linea=(a,b,cls,w,key,extra)=>{const A=pr(a),B=pr(b);out.push({p3:mix(a,b,.5),k:key!=null?key:(A[2]+B[2])/2,h:'<line class="mk-hl"'+(extra||'')+' stroke-width="'+f1((w+2.2)*s)+'" x1="'+f1(A[0])+'" y1="'+f1(A[1])+'" x2="'+f1(B[0])+'" y2="'+f1(B[1])+'"/><line class="'+cls+'"'+(extra||'')+' stroke-width="'+f1(w*s)+'" x1="'+f1(A[0])+'" y1="'+f1(A[1])+'" x2="'+f1(B[0])+'" y2="'+f1(B[1])+'"/>'});const p=out[out.length-1];if(out.length>1)ordenar(p);return p.k;};
     const keys={};
     /* el lado que queda lejos de la cámara va un poco más tenue (como mk-far en el motor de frente) */
-    const lejos=sd=>dot(mul(J.leftC,sd==='L'?1:-1),tc)<-.25?' mk-far':'';
+    /* v107 (Juan: "cosas se transparentan de la nada"): antes era sí o no (al cruzar el umbral el brazo o la pierna se aclaraba de golpe, al
+       girar o en el movimiento); ahora se aclara de a poco entre -0,1 y -0,5, hasta el 80 %. Va como estilo (gana sobre .mk-far del css) */
+    const lejos=sd=>{const d=dot(mul(J.leftC,sd==='L'?1:-1),tc),t=Math.min(1,Math.max(0,(-.1-d)/.4));if(t<.03)return '';
+      return (t>.5?' mk-far':' mk-lejos')+'" style="opacity:'+(1-.2*t).toFixed(2);};
     /* el torso: la columna en 2 tramos (lumbar y dorsal) como un solo trazo, con su borde abajo (así no se ve la unión) */
     {/* la espalda: la dorsal redondeada (o arqueada) se dibuja como una curva que se abomba hacia la espalda, un poco exagerada (×3) para que
          se lea en un trazo de 11 de ancho: es lo que pidió Juan ("en la planche la espalda no está recta"). La medida no cambia */

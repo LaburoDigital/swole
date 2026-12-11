@@ -186,3 +186,19 @@ test('3D: movimiento invisible medido en la cámara recomendada (recorrido en pa
   }
   assert.deepEqual(mal, []);
 });
+
+test('v107 (Juan: "cosas se transparentan y se ponen negras de la nada"): el lado lejano se aclara de a poco al girar, y el centro del disco tiene color', () => {
+  /* girando de 2 en 2 grados, la opacidad del muslo de cada lado no salta más de 0,05 entre un cuadro y el siguiente (antes, de 1 a 0,8 de golpe) */
+  for (const id of ['squat', 'bench', 'russian']) {
+    let prev = null;
+    for (let yaw = 0; yaw <= 360; yaw += 2) {
+      const s = MK.svg(MKD[id], { u: .5, noGrip: 1, raw: 1, cam: { yaw, pitch: 15 } });
+      /* sin estilo, la clase mk-far del css lo deja al 80 % */
+      const ops = [...s.matchAll(/class="mk-th([^"]*)"(?: style="opacity:([\d.]+)")?/g)].map(m => m[2] ? +m[2] : /mk-far/.test(m[1]) ? .8 : 1);
+      if (prev && ops.length === prev.length) ops.forEach((o, i) => assert.ok(Math.abs(o - prev[i]) <= .05 + 1e-9, id + ' yaw ' + yaw + ': el muslo pasa de ' + prev[i] + ' a ' + o));
+      prev = ops;
+    }
+  }
+  const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
+  assert.match(css, /\.tq-hub\{fill:/, 'el centro del disco tiene color (sin clase se pinta negro)');
+});

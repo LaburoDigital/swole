@@ -996,6 +996,8 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .tq-b2 line{stroke:var(--mut);stroke-width:4.5;opacity:.55}
 .tq-h{fill:var(--text)}
 .tq-plate{fill:var(--acc);stroke:color-mix(in srgb,var(--acc) 60%,#000);stroke-width:1.5}
+/* v107: el centro del disco no tenía color y se pintaba negro (Juan: "cosas se ponen negras") */
+.tq-hub{fill:color-mix(in srgb,var(--acc) 55%,var(--bg));stroke:none}
 .tq-eq{stroke:var(--mut);stroke-width:3;fill:color-mix(in srgb,var(--mut) 35%,transparent)}
 rect.tq-eq{stroke-width:1.5}
 .tq-floor{stroke:var(--line);stroke-width:2}
@@ -1819,7 +1821,10 @@ html.locked #scroller{overflow:hidden}
 html.dock-on #scroller{padding-bottom:max(72px,var(--dockpad,104px))}
 .nav{position:relative;flex:none;left:auto;right:auto;top:auto;bottom:auto}
 @media (max-width:899px){
-  .nav{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  /* v107 (Juan, iPhone: "la barra está muy arriba"): con el área segura sumada entera quedaban 44 px vacíos abajo. La píldora baja hasta
+     14 px del borde (los botones quedan arriba de la rayita de inicio); sin área segura, 10 px como antes */
+  .nav{margin:0 12px max(10px,calc(env(safe-area-inset-bottom,0px) - 20px))}
+  .dock{bottom:calc(86px + max(10px,calc(env(safe-area-inset-bottom,0px) - 20px)))}
 }
 @media (min-width:900px){
   #app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr}

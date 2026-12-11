@@ -391,12 +391,27 @@ if(typeof document!=='undefined'&&document.addEventListener)(()=>{
   document.addEventListener('pointermove',e=>{const d=VIS.drag;if(!d)return;if(!d.moved&&Math.abs(e.clientX-d.x0)<6)return;const x=pos(e);if(x==null)return;d.moved=true;if(VIS.play)visSetPlay(false);VIS.t=visTfromX(VIS.tl,x);visPaint();});
   const fin=()=>{const d=VIS.drag;VIS.drag=null;if(d&&d.moved){VIS.noClick=performance.now();visPaint();}};
   /* SW-13: girar el macaco 3D con el dedo. De costado gira alrededor del cuerpo (yaw); de arriba abajo, la altura de la cámara (pitch, de 0 a 60°) */
+  /* v107 (Juan: "el movimiento con el dedo se puede mejorar"): el dedo marca el destino y la cámara lo sigue suavizada, de a 1°, con un dibujo
+     por cuadro de pantalla (antes, saltos de 3° y un dibujo por cada movimiento del dedo); al soltar sigue un poco por inercia y frena sola */
+  const ROT={yaw:0,pitch:0,ty:0,tp:0,vy:0,vp:0,raf:0,hist:[]},rotK=(y,p)=>':'+(((Math.round(y)%360)+540)%360-180)+','+Math.round(p);
+  const rotPaso=()=>{ROT.raf=0;if(!VIS.id){VIS.rot=null;return;}
+    if(!VIS.rot&&!VIS.cam){ROT.vy=ROT.vp=0;return;} /* tocaron "Vista recomendada" (o se cerró): la inercia no la pisa */
+    if(!VIS.rot){ROT.ty+=ROT.vy;ROT.tp=Math.max(0,Math.min(60,ROT.tp+ROT.vp));ROT.vy*=.92;ROT.vp*=.92;}
+    ROT.yaw+=(ROT.ty-ROT.yaw)*.35;ROT.pitch+=(ROT.tp-ROT.pitch)*.35;
+    const k=rotK(ROT.yaw,ROT.pitch);if(k!==VIS.camK){VIS.cam={yaw:Math.round(ROT.yaw),pitch:Math.round(ROT.pitch)};VIS.camK=k;visCamBtn();visPaint();}
+    const sigue=VIS.rot||Math.abs(ROT.vy)>.15||Math.abs(ROT.vp)>.15||Math.abs(ROT.ty-ROT.yaw)>.5||Math.abs(ROT.tp-ROT.pitch)>.5;
+    if(sigue)ROT.raf=requestAnimationFrame(rotPaso);};
+  const rotPedir=()=>{if(!ROT.raf)ROT.raf=requestAnimationFrame(rotPaso);};
   document.addEventListener('pointerdown',e=>{const st=e.target.closest&&e.target.closest('.vis-3d .vis-fig');if(!st||!VIS.id)return;const D=MKD[VIS.id],d3=typeof M3!=='undefined'&&M3.de(D);if(!d3)return;
-    const c=VIS.cam||d3.cam;VIS.rot={x0:e.clientX,y0:e.clientY,yaw:c.yaw,pitch:c.pitch,moved:false};});
+    const c=VIS.cam||d3.cam;if(!ROT.raf){ROT.yaw=ROT.ty=c.yaw;ROT.pitch=ROT.tp=c.pitch;}ROT.vy=ROT.vp=0;ROT.hist=[];
+    VIS.rot={x0:e.clientX,y0:e.clientY,yaw:ROT.ty,pitch:ROT.tp,moved:false};try{st.setPointerCapture(e.pointerId);}catch(x){}});
   document.addEventListener('pointermove',e=>{const r=VIS.rot;if(!r)return;const dx=e.clientX-r.x0,dy=e.clientY-r.y0;if(!r.moved&&Math.hypot(dx,dy)<5)return;r.moved=true;
-    const yaw=Math.round((r.yaw+dx*.6)/3)*3,pitch=Math.max(0,Math.min(60,Math.round((r.pitch+dy*.35)/3)*3)),k=':'+(((yaw%360)+540)%360-180)+','+pitch;
-    if(k!==VIS.camK){VIS.cam={yaw,pitch};VIS.camK=k;visCamBtn();visPaint();}});
-  const finRot=()=>{const r=VIS.rot;VIS.rot=null;if(r&&r.moved)VIS.noClick=performance.now();};document.addEventListener('pointerup',finRot);document.addEventListener('pointercancel',finRot);
+    ROT.ty=r.yaw+dx*.6;ROT.tp=Math.max(0,Math.min(60,r.pitch+dy*.35));
+    const t=performance.now();ROT.hist.push([t,ROT.ty,ROT.tp]);while(ROT.hist.length>2&&t-ROT.hist[0][0]>100)ROT.hist.shift();rotPedir();});
+  const finRot=()=>{const r=VIS.rot;VIS.rot=null;if(!r||!r.moved)return;VIS.noClick=performance.now();
+    /* la inercia: la velocidad de los últimos ~100 ms, en grados por cuadro (60 por segundo), con tope */
+    const h=ROT.hist,a=h[0],b=h[h.length-1];if(a&&b&&b[0]-a[0]>10&&performance.now()-b[0]<80){const f=16.7/(b[0]-a[0]);ROT.vy=Math.max(-12,Math.min(12,(b[1]-a[1])*f));ROT.vp=Math.max(-6,Math.min(6,(b[2]-a[2])*f));}
+    rotPedir();};document.addEventListener('pointerup',finRot);document.addEventListener('pointercancel',finRot);
   document.addEventListener('pointerup',fin);document.addEventListener('pointercancel',fin);
   /* teclado: flechas para pasar de fase, espacio para pausar; Escape con el agarre abierto vuelve al visor */
   document.addEventListener('keydown',e=>{if(!S.m2||S.m2.t!=='visor'||!VIS.tl)return;if(e.key==='Escape'&&S.m2.d.grip){e.stopImmediatePropagation();ACTIONS.visGripX();return;}
