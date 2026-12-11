@@ -1973,7 +1973,8 @@ button.tech-grip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text
 .fd-units .chip,.fd-meals .chip{min-height:44px;display:inline-flex;align-items:center}
 .fd-amt .ib{width:44px;height:44px}
 .fd-day .ib{width:44px;height:44px}
-.fd-add{min-height:44px;padding:0 6px;background:none;border:0;color:var(--acc);font:700 14px var(--f-b);display:inline-flex;align-items:center;gap:4px}
+/* v108 (Juan: "volvé a botones"): el "+ Agregar" de cada comida vuelve a ser un botón con borde, como antes de la v103 */
+.fd-add{min-height:44px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
 .wgt-row .ib,[data-a="editW"],[data-a="delW"]{min-width:44px;min-height:44px}
 .card .seg button[data-a="goal"]{min-height:44px}
 [data-a="water"]{min-height:44px}

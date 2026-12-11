@@ -1020,7 +1020,7 @@ function mealsCard(n){
   MEALS.forEach(([k,nm])=>{
     const its=list.filter(e=>e.m===k),s=mealTot(its);
     if(k==='col'&&!its.length)return;
-    h+='<div class="fd-meal"><div class="row"><b class="grow">'+nm+'</b>'+(its.length?'<span class="mut sm-t">'+nf(s.k)+' kcal</span>':'')+'<button class="fd-add" data-a="foodOpen" data-v="'+k+'" aria-label="Agregar a '+nm.toLowerCase()+'">'+ic('plus',15)+' Agregar</button></div>'+
+    h+='<div class="fd-meal"><div class="row"><b class="grow">'+nm+'</b>'+(its.length?'<span class="mut sm-t">'+nf(s.k)+' kcal</span>':'')+'<button class="btn sm fd-add" data-a="foodOpen" data-v="'+k+'" aria-label="Agregar a '+nm.toLowerCase()+'">'+ic('plus',15)+' Agregar</button></div>'+
      its.map(e=>'<button class="fd-it" data-a="foodEdit" data-v="'+e.id+'"><span class="grow">'+esc(e.n)+'<span class="mut sm-t">'+(e.g?unitTxt(e.g,e.u):'')+(e.p?(e.g?' · ':'')+num(e.p,1)+' g prot.':'')+'</span></span><b>'+nf(e.k)+'</b></button>').join('')+'</div>';
   });
   if(!list.length&&mealsOn(addDays(dk,-1)).length)h+='<button class="btn line wide" style="margin-top:10px" data-a="foodRepeat">'+ic('swap',16)+' Repetir lo del día anterior</button>';

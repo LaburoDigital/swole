@@ -55,4 +55,4 @@ Leer esta nota. Pendiente, en orden:
    - B3: zoom con dos dedos o doble toque en el visor.
 3. Puntas de los pies debajo del piso en glutekick, lunge, cablecrunch y abwheel.
 4. Rendimiento: ~7 ms por cuadro con CPU 4× (la meta era ~4). El test `rendimiento3d.serie.js` falla en la compu de Juan cuando Jarvis está corriendo, y en el CI pasa.
-5. Juan preguntó si hay otras "cosas feas": falta que diga cuáles. Visto en las capturas: desde la v103, los "Agregar" de Nutrición son texto violeta y no botones.
+5. "Cosas feas": Juan pidió volver a botones los "Agregar" de Nutrición (hecho en la v108: `btn sm fd-add`, como antes de la v103). Si nombra otras, van acá.
