@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const { appConPerfil } = require('./cargar.js');
 
 const { g } = appConPerfil();
-const MK = g('MK'), MKD = g('MKD'), EX = g('EX');
+const MK = g('MK'), MKD = g('MKD'), EX = g('EX'), M3 = g('M3');
 
 /* vista de cada ejercicio: costado, frente, atrás, 3/4 (cámara girada, a veces desde arriba) o pies del banco */
 const vista = D => D.v !== 'front' ? 'costado' : D.back ? 'atrás' : D.yaw ? '3/4' : D.vista === 'pies' ? 'pies del banco' : 'frente';
@@ -89,6 +89,28 @@ const BASE = {
 const IGUAL_A_SU_BASE = {
   assistpull: 'dominada asistida: es la misma dominada; lo que cambia es la máquina (las rodillas en la almohadilla que empuja), que se dibuja'
 };
+/* SW-13 (jefe): en 3D se mide el dibujo con la cámara recomendada de cada uno. Las articulaciones en pantalla se centran y se llevan al
+   mismo tamaño (radio medio 30), así el encuadre no cuenta: cuenta la forma. En 3D siempre hay alguna articulación a 6 o más (la
+   perspectiva), así que la regla es solo la diferencia media ≥ 6; con eso saltaban la diamante (4,0) y la pseudo planche (4,6) a pitch 5–8,
+   que el jefe vio iguales a la común */
+/* aprobadas por el jefe (2026-12-05) */
+const IGUAL_A_SU_BASE_3D = {
+  dbpress: 'press con mancuernas: el cuerpo hace lo mismo que en la banca; lo distinguen las mancuernas (una en cada mano, sin barra), que se dibujan',
+  smithsquat: 'sentadilla en Smith: el cuerpo hace lo mismo que en la sentadilla; la distinguen los rieles de la máquina que guían la barra, que se dibujan'
+};
+function normal3(P) {
+  const ks = Object.keys(P); let cx = 0, cy = 0; for (const k of ks) { cx += P[k][0]; cy += P[k][1]; } cx /= ks.length; cy /= ks.length;
+  let r = 0; for (const k of ks) r += (P[k][0] - cx) ** 2 + (P[k][1] - cy) ** 2; r = Math.sqrt(r / ks.length) || 1;
+  const o = {}; for (const k of ks) o[k] = [(P[k][0] - cx) / r * 30, (P[k][1] - cy) / r * 30]; return o;
+}
+function diferencia3(a, b, camA) {
+  const A = M3.de(MKD[a]), B = M3.de(MKD[b]); let s = 0, n = 0;
+  for (const u of [0, .25, .5, .75, 1]) {
+    const P = normal3(M3.plano(A, u, camA)), Q = normal3(M3.plano(B, u));
+    for (const k of Object.keys(P)) if (Q[k]) { s += Math.hypot(P[k][0] - Q[k][0], P[k][1] - Q[k][1]); n++; }
+  }
+  return s / n;
+}
 function diferencia(A, B) {
   if (vista(A) !== vista(B)) return { media: Infinity, max: Infinity };
   let s = 0, n = 0, mx = 0;
@@ -133,6 +155,17 @@ test('variante igual a su base: cada variante se distingue de su ejercicio base'
     const d = diferencia(MKD[v], MKD[b]);
     assert.ok(d.media >= 3 || d.max >= 6, v + ': se dibuja casi igual que ' + b + ' (diferencia media ' + d.media.toFixed(1) + ', máxima ' + d.max.toFixed(1) + ')');
   }
+});
+
+test('variante igual a su base, en 3D: con la cámara recomendada de cada uno, la variante se distingue de su base', () => {
+  const pares = Object.entries(BASE).filter(([v, b]) => M3.ON.includes(v) && M3.ON.includes(b));
+  assert.ok(pares.length >= 15, 'las variantes en 3D se miden en 3D');
+  for (const [v, b] of pares) {
+    if (IGUAL_A_SU_BASE[v] || IGUAL_A_SU_BASE_3D[v]) continue;
+    const d = diferencia3(v, b);
+    assert.ok(d >= 6, v + ': en 3D se dibuja casi igual que ' + b + ' (diferencia media ' + d.toFixed(1) + '; subí la cámara o mostrá lo que la distingue)');
+  }
+  for (const id of Object.keys(IGUAL_A_SU_BASE_3D)) assert.ok(BASE[id] && IGUAL_A_SU_BASE_3D[id].length > 40, id + ': excepción sin base o sin motivo');
 });
 
 /* SW-10 v100 (jefe-v100.md, punto 1): en 3/4 o desde arriba, lo que se apoya en el piso se dibuja sobre el piso en perspectiva.
@@ -182,6 +215,8 @@ test('las tres reglas detectan lo que encontró el jefe (como estaba en la v97)'
   assert.ok(escorzo(pd).mx > .5);
   /* una variante armada igual que su base (como las flexiones de la v97) */
   assert.ok(diferencia(JSON.parse(JSON.stringify(MKD.pushup)), MKD.pushup).media < 3);
+  /* en 3D: la diamante con la cámara que tenía en el lote 4 (50/5) se leía como la común */
+  assert.ok(diferencia3('pushup', 'pushup') < 1 && diferencia3('diamond', 'pushup', { yaw: 50, pitch: 5 }) < 6);
   /* las aperturas pasadas de nuevo a costado: deja de ser la vista registrada */
   const F = JSON.parse(JSON.stringify(MKD.dbfly)); delete F.v; assert.notEqual(vista(F), 'pies del banco');
 });

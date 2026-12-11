@@ -131,3 +131,61 @@ rig.position.set(...pose.raiz.posM);
 - que estén los 17 huesos con su padre;
 - que macaco.js no repita la cinemática;
 - que `exportPose` de los 154, en 21 instantes cada uno, dé cuaterniones unitarios, que la local compuesta con la del padre dé la del mundo, y que los ángulos estén dentro de sus límites (salvo los proyectados).
+
+## El macaco en 3D (`js/macaco3d.js`, SW-13)
+
+Desde SW-13, los ejercicios de `M3.ON` se dibujan en 3D: la sentadilla, la banca, las dominadas, el peso muerto, los fondos y la planche (los demás, de a lotes). `MK.svg` los deriva solo; con `opt.d3 === false` vuelve el dibujo plano. Las poses están en `js/macaco3d-ej.js`.
+
+### Mundo y pose
+- **Ejes:** los mismos de glTF. X = izquierda de la figura, Y = arriba (el piso en 0), Z = adelante. Unidades del dibujo (1 ≈ 2 cm).
+- **Poses clave A, `fases` y B.** Los cuadros intermedios interpolan la pose (números y vectores) y vuelven a resolver la IK, así que los huesos no cambian de largo en ningún cuadro.
+- **Cada pose:**
+  - `P`: la pelvis, en el mundo.
+  - `up`: la **cuerda** cadera → base del cuello. Es el "tronco" de las fichas de técnica.
+  - `fwd`: hacia dónde mira la figura.
+  - `giro`: la rotación del pecho respecto de la pelvis, en grados.
+  - `columna: {lumbar, dorsal}`: flexión de cada tramo, en grados (+ redondea, − arquea). La lumbar mide 12 y la dorsal 18. Se resuelve para que la cuerda siga en `up`.
+  - `pelvis`: anteversión (+) o retroversión (−), en grados.
+  - `cuello`: flexión respecto de la dorsal, en grados. También se acepta `head` (una dirección en el mundo).
+  - `escapulas: {pro, elev, rot}`, o `L.esc` / `R.esc` por lado:
+    - `pro`: protracción (+) o retracción (−);
+    - `elev`: elevación (+) o depresión (−);
+    - `rot`: rotación hacia arriba (sube el acromion).
+- **Por lado (`L`, `R`):**
+  - `G`: la mano en el mundo, o `barra` (la distancia al centro de la barra).
+  - `mano`: dirección de la mano. Sirve para manos planas en el piso o el agarre falso.
+  - `palma`: dónde cae lo que se agarra, medido desde la muñeca. Por defecto 4; una barra en el talón de la mano, 1,5.
+  - `codo`: pista de hacia dónde apunta el codo.
+  - `A`: el tobillo, con `rodilla` (pista) y `pie` (dirección de la punta).
+- **Barra:**
+  - en el mundo: `bar: {c, ax}`;
+  - pegada al torso: `bar: {off}`;
+  - colgada de los brazos estirados: `bar: {colgada: z}`. Así va en el peso muerto: la altura sale del cuerpo.
+
+### Medidas (`M3.medir(D, u)`)
+Son las de las fichas de técnica (`.equipo/SW-13/tecnica/convenciones.md`):
+- **Del cuerpo:** `tronco`, `lumbar`, `dorsal`, `cuello`, `pelvis`, `giro`, `agarre` y `pies` / `piesH` (en anchos de cadera / de hombros).
+- **Por lado:** `codo`, `hombro`, `codoTorso`, `muneca`, `cadera`, `abdCadera`, `rodilla`, `tobillo`, `apertura`, `rodillaPie`, `pro`, `elev` y `rot`.
+
+`M3.check3` controla:
+- los largos;
+- los límites (`M3.LIM3`): codo y rodilla, hombro hacia atrás, cadera, cuello, columna, pelvis, escápulas y giro;
+- los apoyos: la mano que no llega, los pies en el piso y la espalda en el banco.
+
+### `M3.exportPose(id, u)`
+Como `ESQ.exportPose`, pero con la pose real en 3D y **19 huesos**: los 17 de la tabla de arriba más las clavículas, `shoulder.L` y `shoulder.R`.
+
+| Swole | Mixamo | Unity Humanoid | glTF (VRM) |
+|---|---|---|---|
+| `shoulder.L` / `.R` | `mixamorig:LeftShoulder` / `RightShoulder` | `LeftShoulder` / `RightShoulder` | `leftShoulder` / `rightShoulder` |
+
+- `spine` es la lumbar y `chest` es la dorsal.
+- Los brazos cuelgan de la clavícula, así que el padre de `upperArm.L` es `shoulder.L`.
+- La clavícula en reposo apunta hacia afuera: +X la izquierda, −X la derecha.
+- `hips` lleva la rotación completa de la pelvis (con hacia dónde mira). El resto va como en `ESQ`: el arco más corto desde la pose "I".
+- `ang` y `lim` vienen de `M3.medir`. En la clavícula, `ang` es la protracción y `elev` la elevación.
+- `raiz.pos` es la pelvis en el mundo; su `y` es la altura de la cadera.
+
+### Pruebas
+- `tests/tres-d.test.js`: la bandera, la cámara de cada ejercicio, los largos, los límites y los apoyos, la barra detrás de la nuca en la sentadilla, que se vea el principal, que nada se salga del dibujo al girar, el rendimiento y el visor.
+- `tests/tecnica3d.test.js`: cada ejercicio en 3D cumple los valores de su ficha (`tests/fichas3d.js`, ±10° o lo que diga la ficha). Además, la columna, las escápulas, los límites nuevos, la mano, la palma, la barra colgada y `exportPose` 3D.

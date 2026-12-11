@@ -296,28 +296,34 @@ function agarreHTML(id){const D=MKD[id],gr=D&&D.grip;if(!gr)return '<p class="mu
     '<p class="ag-ley mut">'+(gr.t==='apoyo'?'Vistas desde arriba, como si miraras tus manos en el piso. La flecha apunta hacia la cabeza.':'Vistas como las ves vos al agarrar. Claro: la palma; oscuro: el dorso. Las líneas punteadas son tus hombros.')+'</p></div>';}
 
 /* ---------- el visor ---------- */
-const VIS={id:null,t:0,play:true,vel:1,raf:0,last:0,cache:new Map(),tl:null,drag:null,noClick:0,wasPlay:false};
+const VIS={id:null,t:0,play:true,vel:1,raf:0,last:0,cache:new Map(),tl:null,drag:null,noClick:0,wasPlay:false,cam:null,camK:'',rot:null}; /* cam: la cámara girada con el dedo (SW-13, 3D); null = la recomendada */
 function visTL(id){const F=VFASES[id];if(!F)return null;
-  const segs=F.s.map(([n,u0,u1])=>({n,u0,u1,dur:u0===u1?.5:.55+1.1*Math.abs(u1-u0)}));let t=0;segs.forEach(s=>{s.t0=t;t+=s.dur;});
+  /* los que caminan (D.ciclo en 3D, SW-13 lote 7: A = B y el recorrido es una vuelta entera) van siempre para adelante: el tramo de vuelta
+     (1→0) se pasa 0→1, y sin la curva de cada tramo (a paso parejo, sin frenar en las puntas). Jefe: "que nunca camine marcha atrás" */
+  const ciclo=!!(typeof M3!=='undefined'&&M3.ON&&M3.ON.includes(id)&&(M3.de(MKD[id])||{}).ciclo);
+  const segs=F.s.map(([n,u0,u1])=>(ciclo&&u1<u0?[u0,u1]=[u1,u0]:0,{n,u0,u1,lin:ciclo,dur:u0===u1?.5:.55+1.1*Math.abs(u1-u0)}));let t=0;segs.forEach(s=>{s.t0=t;t+=s.dur;});
   /* en la barra, los tramos seguidos con el mismo nombre son una sola fase (isométricos: "Posición") */
   const G=[];segs.forEach((s,i)=>{const g=G[G.length-1];if(g&&g.n===s.n){g.i1=i;g.dur+=s.dur;}else G.push({n:s.n,i0:i,i1:i,t0:s.t0,dur:s.dur});});
   return {segs,G,T:t};}
 const smooth=p=>p*p*(3-2*p);
-function visU(tl,t){const s=tl.segs.find(x=>t<x.t0+x.dur)||tl.segs[tl.segs.length-1],p=Math.min(1,Math.max(0,(t-s.t0)/s.dur));return s.u0+(s.u1-s.u0)*smooth(p);}
+function visU(tl,t){const s=tl.segs.find(x=>t<x.t0+x.dur)||tl.segs[tl.segs.length-1],p=Math.min(1,Math.max(0,(t-s.t0)/s.dur));return s.u0+(s.u1-s.u0)*(s.lin?p:smooth(p));}
 const visG=(tl,t)=>{const g=tl.G.findIndex(x=>t<x.t0+x.dur);return g<0?tl.G.length-1:g;};
 const visX=(tl,t)=>{const g=visG(tl,t),G=tl.G[g];return (g+Math.min(1,(t-G.t0)/G.dur))/tl.G.length;};
 const visTfromX=(tl,x)=>{x=Math.min(.9999,Math.max(0,x));const n=tl.G.length,g=Math.floor(x*n),G=tl.G[g];return G.t0+(x*n-g)*G.dur;};
 /* cuadros del visor: 150 por recorrido. Cada uno se arma una vez (string) y se parsea una vez (nodo SVG): al reproducir solo se cambia el nodo,
    sin volver a parsear (jefe: con los músculos, armar y parsear un cuadro costaba 3–5 ms en compu; ahora el cambio es de nodo) */
 const VQ=150,vq=u=>Math.round(u*VQ)/VQ;
-function visFig(id,u){const q=vq(u),k=id+':'+q;let s=VIS.cache.get(k);
-  if(!s){const D=MKD[id],b=MK.caja(D);s=MK.svg(D,{u:q,raw:1,noGrip:1,vb:b.x+' '+b.y+' '+b.w+' '+b.h});if(VIS.cache.size>600)VIS.cache.clear();VIS.cache.set(k,s);}return s;}
+function visFig(id,u){const q=vq(u),k=id+':'+q+VIS.camK;let s=VIS.cache.get(k);
+  if(!s){const D=MKD[id],b=MK.caja(D);s=MK.svg(D,{u:q,raw:1,noGrip:1,vb:b.x+' '+b.y+' '+b.w+' '+b.h,cam:VIS.cam||undefined});if(VIS.cache.size>600)VIS.cache.clear();VIS.cache.set(k,s);}return s;}
 function visorHTML(m){const id=m.d.id,D=MKD[id],tl=VIS.id===id&&VIS.tl?VIS.tl:visTL(id);if(!D||!tl)return '<p class="mut">Este ejercicio no tiene dibujo.</p>';
   const F=VFASES[id],X=XT[id]||{},cues=X.cues||[],gi=visG(tl,VIS.t),gn=tl.G[gi].n,x=visX(tl,VIS.t);
   const gIdx=n=>tl.G.findIndex(g=>g.n===n);
   const gripBtn=D.grip?'<button class="vis-grip'+(D.ag?' ag1':'')+'" data-a="visGrip" aria-label="Ver el agarre en grande: '+esc(agNombre(D.grip,id))+'"><svg viewBox="0 0 '+(D.ag?AGW+' '+AGH:'38 26')+'" aria-hidden="true">'+(D.ag?agMini(D,{x:0,y:0,s:1},id):MK.gripGlyph(D.grip,{x:0,y:0,s:1}))+'</svg></button>':'';
   return '<div class="vis" id="vis" data-g="'+gi+'">'+
-    '<div class="vis-stage"><div class="vis-fig" id="visFig" data-q="">'+visFig(id,visU(tl,VIS.t))+'</div></div>'+
+    /* SW-13: el 3D se gira con el dedo (de costado: alrededor del cuerpo; de arriba abajo: más alto o más bajo) */
+    (MK.vistaDe(D)==='3d'?'<div class="vis-stage vis-3d"><div class="vis-fig" id="visFig" data-q="" aria-label="Girá el dibujo con el dedo">'+visFig(id,visU(tl,VIS.t))+'</div></div>'+
+      '<div class="vis-3dbar"><span class="mut sm-t">'+ic('swap',14)+' Girá con el dedo</span><button class="chip'+(VIS.cam?' on':'')+'" id="visCam" data-a="visCam"'+(VIS.cam?'':' disabled')+'>Vista recomendada</button></div>':
+    '<div class="vis-stage"><div class="vis-fig" id="visFig" data-q="">'+visFig(id,visU(tl,VIS.t))+'</div></div>')+
     '<div class="vis-ph"><div><b id="visPh">'+esc(gn)+'</b><span class="mut" id="visN">'+(tl.G.length>1?(gi+1)+' de '+tl.G.length:'Se sostiene')+'</span></div>'+gripBtn+'</div>'+
     '<div class="vis-bar" id="visBar"><div class="vis-segs">'+tl.G.map((g,i)=>'<button class="vis-seg'+(i===gi?' on':'')+'" data-a="visFase" data-v="'+i+'" aria-label="Ir a la fase '+esc(g.n)+'" aria-pressed="'+(i===gi)+'"><span>'+esc(g.n)+'</span></button>').join('')+'</div>'+
       '<div class="vis-track" role="slider" tabindex="0" aria-label="Recorrido del movimiento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(x*100)+'" aria-valuetext="'+esc(gn)+'">'+tl.G.slice(1).map((_,i)=>'<i class="vis-tick" style="left:'+((i+1)/tl.G.length*100).toFixed(2)+'%"></i>').join('')+'<i class="vis-head" id="visHead" style="left:'+(x*100).toFixed(2)+'%"></i></div></div>'+
@@ -327,14 +333,16 @@ function visorHTML(m){const id=m.d.id,D=MKD[id],tl=VIS.id===id&&VIS.tl?VIS.tl:vi
     (X.err?'<p class="tech-err vis-err">'+ic('x',14)+'<span><b>Error común:</b> '+esc(X.err)+'</span></p>':'')+
     (m.d.grip?'<div class="vis-gp" role="dialog" aria-label="Agarre">'+agarreHTML(id)+'<button class="btn wide" data-a="visGripX">Volver al visor</button></div>':'')+
   '</div>';}
+/* el botón "Vista recomendada": se habilita cuando la cámara está girada */
+function visCamBtn(){const b=typeof document!=='undefined'&&document.getElementById('visCam');if(b){b.disabled=!VIS.cam;b.classList.toggle('on',!!VIS.cam);}}
 /* pinta el cuadro actual sin redibujar la hoja (busca los elementos cada vez: sobrevive a un render() de la app) */
 VIS.nodos=new Map();
-function visNodo(id,u){const k=id+':'+vq(u);let n=VIS.nodos.get(k);if(n)return n;if(typeof document==='undefined'||!document.createElement)return null;
+function visNodo(id,u){const k=id+':'+vq(u)+VIS.camK;let n=VIS.nodos.get(k);if(n)return n;if(typeof document==='undefined'||!document.createElement)return null;
   const t=document.createElement('template');t.innerHTML=visFig(id,u);n=t.content.firstElementChild;if(!n)return null;if(VIS.nodos.size>VQ*3)VIS.nodos.clear();VIS.nodos.set(k,n);return n;}
 /* al abrir, los cuadros se preparan de a poco en segundo plano (así el primer recorrido ya no arma ni parsea) */
 function visCalentar(id){let i=0;const paso=()=>{if(!S.m2||S.m2.t!=='visor'||VIS.id!==id||i>VQ)return;for(let k=0;k<6&&i<=VQ;k++,i++)visNodo(id,i/VQ);setTimeout(paso,16);};setTimeout(paso,120);}
 function visPaint(){const tl=VIS.tl,id=VIS.id;if(!tl||typeof document==='undefined')return;const fig=document.getElementById('visFig');if(!fig)return;
-  const u=visU(tl,VIS.t),q=String(vq(u));if(fig.dataset.q!==q){const n=visNodo(id,u);if(n)fig.replaceChildren(n);else fig.innerHTML=visFig(id,u);fig.dataset.q=q;}
+  const u=visU(tl,VIS.t),q=String(vq(u))+VIS.camK;if(fig.dataset.q!==q){const n=visNodo(id,u);if(n)fig.replaceChildren(n);else fig.innerHTML=visFig(id,u);fig.dataset.q=q;}
   const x=visX(tl,VIS.t),hd=document.getElementById('visHead');if(hd){hd.style.left=(x*100).toFixed(2)+'%';hd.parentElement.setAttribute('aria-valuenow',Math.round(x*100));}
   const w=document.getElementById('vis'),gi=visG(tl,VIS.t);if(w&&w.dataset.g!==String(gi)){w.dataset.g=gi;const gn=tl.G[gi].n;
     w.querySelectorAll('.vis-seg').forEach((b,i)=>{b.classList.toggle('on',i===gi);b.setAttribute('aria-pressed',i===gi);});
@@ -363,9 +371,11 @@ function visSetPlay(on){VIS.play=on;const b=typeof document!=='undefined'&&docum
 /* tocar una fase: pausa ahí (en la pose si es un tramo quieto, en el medio del recorrido si es un movimiento) */
 function visIrFase(g){const G=VIS.tl&&VIS.tl.G[g];if(!G)return;VIS.t=G.t0+G.dur*.5;visSetPlay(false);if(typeof document!=='undefined')visCueVer();}
 Object.assign(ACTIONS,{
-  visor(v){if(!MKD[v]||!VFASES[v])return;if(VIS.id!==v){VIS.id=v;VIS.tl=visTL(v);VIS.t=0;VIS.vel=1;}
+  visor(v){if(!MKD[v]||!VFASES[v])return;if(VIS.id!==v){VIS.id=v;VIS.tl=visTL(v);VIS.t=0;VIS.vel=1;VIS.cam=null;VIS.camK='';}
     VIS.play=!calmMotion();S.m2={t:'visor',d:{id:v}};renderModal();visCalentar(v); /* solo las hojas: render() redibujaba el selector y lo llevaba arriba (qa, B1) */if(typeof document!=='undefined'&&document.querySelector('.vis-segs')){visFitSegs();visCueVer();}visRun();},
   visPlay(){visSetPlay(!VIS.play);},
+  /* SW-13: vuelve a la cámara recomendada del ejercicio */
+  visCam(){VIS.cam=null;VIS.camK='';visCamBtn();visPaint();},
   visVel(v){VIS.vel=+v||1;document.querySelectorAll('.vis-vel button').forEach(b=>{const on=+b.dataset.v===VIS.vel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});},
   visFase(v){if(performance.now()-VIS.noClick<400)return;visIrFase(+v);},
   visGrip(){if(!S.m2||S.m2.t!=='visor')return;S.m2.d.grip=true;VIS.wasPlay=VIS.play;visSetPlay(false);renderModal();},
@@ -380,6 +390,13 @@ if(typeof document!=='undefined'&&document.addEventListener)(()=>{
     if(e.target.closest('.vis-track')){const x=pos(e);if(x==null)return;VIS.drag.moved=true;VIS.t=visTfromX(VIS.tl,x);visSetPlay(false);}});
   document.addEventListener('pointermove',e=>{const d=VIS.drag;if(!d)return;if(!d.moved&&Math.abs(e.clientX-d.x0)<6)return;const x=pos(e);if(x==null)return;d.moved=true;if(VIS.play)visSetPlay(false);VIS.t=visTfromX(VIS.tl,x);visPaint();});
   const fin=()=>{const d=VIS.drag;VIS.drag=null;if(d&&d.moved){VIS.noClick=performance.now();visPaint();}};
+  /* SW-13: girar el macaco 3D con el dedo. De costado gira alrededor del cuerpo (yaw); de arriba abajo, la altura de la cámara (pitch, de 0 a 60°) */
+  document.addEventListener('pointerdown',e=>{const st=e.target.closest&&e.target.closest('.vis-3d .vis-fig');if(!st||!VIS.id)return;const D=MKD[VIS.id],d3=typeof M3!=='undefined'&&M3.de(D);if(!d3)return;
+    const c=VIS.cam||d3.cam;VIS.rot={x0:e.clientX,y0:e.clientY,yaw:c.yaw,pitch:c.pitch,moved:false};});
+  document.addEventListener('pointermove',e=>{const r=VIS.rot;if(!r)return;const dx=e.clientX-r.x0,dy=e.clientY-r.y0;if(!r.moved&&Math.hypot(dx,dy)<5)return;r.moved=true;
+    const yaw=Math.round((r.yaw+dx*.6)/3)*3,pitch=Math.max(0,Math.min(60,Math.round((r.pitch+dy*.35)/3)*3)),k=':'+(((yaw%360)+540)%360-180)+','+pitch;
+    if(k!==VIS.camK){VIS.cam={yaw,pitch};VIS.camK=k;visCamBtn();visPaint();}});
+  const finRot=()=>{const r=VIS.rot;VIS.rot=null;if(r&&r.moved)VIS.noClick=performance.now();};document.addEventListener('pointerup',finRot);document.addEventListener('pointercancel',finRot);
   document.addEventListener('pointerup',fin);document.addEventListener('pointercancel',fin);
   /* teclado: flechas para pasar de fase, espacio para pausar; Escape con el agarre abierto vuelve al visor */
   document.addEventListener('keydown',e=>{if(!S.m2||S.m2.t!=='visor'||!VIS.tl)return;if(e.key==='Escape'&&S.m2.d.grip){e.stopImmediatePropagation();ACTIONS.visGripX();return;}
@@ -388,7 +405,7 @@ if(typeof document!=='undefined'&&document.addEventListener)(()=>{
     else if(e.key===' '&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();ACTIONS.visPlay();}},true);
   /* deslizar hacia abajo cierra el visor (es de pantalla completa: el gesto común no la toma). La barra, las claves y los botones no cuentan */
   let sh=null,y0=0,x0=0,dy=0;
-  document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.msheet.vis-sh');if(!s||e.target.closest('#visBar,.vis-cues,.vis-gp,.vis-ctl'))return;const mb=s.querySelector('.mbody');if(mb&&mb.scrollTop>0)return; /* con la hoja scrolleada, deslizar hacia abajo la sube (no la cierra) */
+  document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.msheet.vis-sh');if(!s||e.target.closest('#visBar,.vis-cues,.vis-gp,.vis-ctl,.vis-3d'))return;const mb=s.querySelector('.mbody');if(mb&&mb.scrollTop>0)return; /* con la hoja scrolleada, deslizar hacia abajo la sube (no la cierra) */
     sh=s;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;sh.style.transition='none';},{passive:true});
   document.addEventListener('touchmove',e=>{if(!sh)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>4)sh.style.transform='translateY('+dy+'px)';},{passive:true});
   document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;s.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';

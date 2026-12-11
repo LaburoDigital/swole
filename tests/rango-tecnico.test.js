@@ -179,9 +179,17 @@ test('ficha = dibujo: dragon pistol, la pierna libre cruza por detrás de la de 
   assert.ok(P1.GR[0] < P1.N[0] - 5, 'los brazos van adelante para equilibrar');
   assert.ok(B.AL[0] > B.AR[0] + 8, 'el pie libre (izquierdo) tiene que terminar del otro lado del pie de apoyo');
   assert.ok(B.P[1] - MK.frame(D, 0).P.P[1] > 10, 'tiene que bajar (pistol)');
-  /* "por detrás": la pierna libre se dibuja en la capa lejana, detrás de la de apoyo */
-  const s = MK.svg(D, { stat: 1 }), iFar = s.indexOf('mk-far'), iNear = s.indexOf('mk-near');
-  assert.ok(iFar >= 0 && iFar < iNear);
+  /* "por detrás": en el dibujo plano la pierna libre va en la capa lejana, detrás de la de apoyo. En 3D (SW-13, lote 5) se mide en el
+     mundo: abajo la rodilla libre (la derecha) queda detrás de la rodilla de apoyo y el pie libre cruza al otro lado del de apoyo */
+  const M3 = g('M3');
+  if (M3 && M3.ON.includes('dragon')) {
+    const J = M3.jointsAt(M3.DEFS.dragon, 1);
+    assert.ok(J.KR[2] < J.KL[2] - 5, 'la rodilla libre pasa por detrás de la de apoyo');
+    assert.ok(J.AR[0] > J.AL[0] + 8, 'el pie libre termina del otro lado del de apoyo');
+  } else {
+    const s = MK.svg(D, { stat: 1 }), iFar = s.indexOf('mk-far'), iNear = s.indexOf('mk-near');
+    assert.ok(iFar >= 0 && iFar < iNear);
+  }
 });
 
 test('ficha = dibujo: pistol a un cajón, cajón detrás, se sienta y la otra pierna va estirada adelante', () => {

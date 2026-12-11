@@ -49,7 +49,7 @@ test('la animación interpola ángulos: los huesos no cambian de largo en ningú
 test('el cable de la polea termina exactamente en la mano en cada cuadro', () => {
   for (const id of Object.keys(MKD)) (MKD[id].eq || []).filter(e => e.t === 'pulley').forEach(e => {
     for (let i = 0; i <= 20; i++) { const R = MK.frame(MKD[id], i / 20); assert.ok(R.P[e.to], id + ': el cable no tiene mano'); }
-    const s = MK.svg(MKD[id], { u: 1 }), R = MK.frame(MKD[id], 1), G = R.P[e.to];
+    const s = MK.svg(MKD[id], { u: 1, d3: false }), R = MK.frame(MKD[id], 1), G = R.P[e.to];
     assert.ok(s.includes('x2="' + Math.round(G[0] * 10) / 10 + '" y2="' + Math.round(G[1] * 10) / 10 + '"'), id + ': el cable no termina en la mano');
   });
 });

@@ -9,6 +9,8 @@ const fs = require('fs'), path = require('path');
 const { appConPerfil, RAIZ } = require('./cargar.js');
 const { g } = appConPerfil(), MK = g('MK'), MKD = g('MKD'), EX = g('EX'), MUSC = g('MUSC');
 const ejs = EX.filter(e => MKD[e.id]);
+/* SW-13: los del prototipo 3D (M3.ON) se dibujan en 3D; estas pruebas son del dibujo plano y los miran con d3: false */
+const M3 = g('M3'), vista2 = D => D.v === 'front' ? (D.back ? 'atras' : 'frente') : 'costado';
 
 /* principales que no se ven en la vista elegida, con su motivo */
 /* SW-12: las tres dominadas que tenían el bíceps como principal y se veían de atrás pasaron a verse de frente: ya no hay excepciones */
@@ -20,7 +22,7 @@ test('músculos: cada músculo de EX tiene su forma en las vistas donde se ve', 
   /* una definición de cada vista: todas las formas de los músculos visibles están */
   const muestra = { costado: MKD.bench, frente: MKD.dbfly, atras: MKD.pullup };
   for (const [v, D] of Object.entries(muestra)) {
-    assert.equal(MK.vistaDe(D), v);
+    assert.equal(vista2(D), v);
     const hay = new Set(MK.formas(D).map(s => s.m));
     for (const m of MK.MVIS[v]) assert.ok(hay.has(m), m + ' no tiene forma en la vista ' + v);
   }
@@ -41,13 +43,13 @@ test('músculos: cada ejercicio pinta al menos un músculo visible, y el princip
 });
 
 test('músculos: principales en color fuerte, secundarios en suave, y solo los del ejercicio', () => {
-  const s = MK.svg(MKD.bench, { u: 0 });
+  const s = MK.svg(MKD.bench, { u: 0, d3: false });
   assert.match(s, /mk-mp m-pecho/); assert.match(s, /mk-ms m-triceps/); assert.match(s, /mk-ms m-hombros/);
   assert.match(s, /mk-m0 m-cuadriceps/, 'los que no trabajan también se dibujan, apenas más oscuros que la piel (jefe-musculos-1.md)');
   assert.match(s, /<path class="mk-m mk-mp m-pecho" d="M[^"]+Z"/, 'cada músculo es un path cerrado');
   assert.match(s, /mk-ml mk-lm0/, 'líneas de definición (abdomen)');
   /* en la app, solo short; la musculosa queda para el modo detalle (jefe) */
-  assert.doesNotMatch(s, /mk-tank/); assert.match(MK.svg(MKD.bench, { stat: 1, detalle: 1 }), /mk-tank/);
+  assert.doesNotMatch(s, /mk-tank/); assert.match(MK.svg(MKD.bench, { stat: 1, detalle: 1, d3: false }), /mk-tank/);
   const css = fs.readFileSync(path.join(RAIZ, 'app.css'), 'utf8');
   for (const v of ['--mk-mp', '--mk-ms', '--mk-m0', '--mk-piel', '--mk-pelo', '--mk-short', '--mk-tank', '--mk-borde']) assert.match(css, new RegExp(v + ':'), v + ' en app.css');
   /* la piel no puede ser del mismo tono que el secundario (jefe): azul contra piel cálida */
@@ -116,12 +118,12 @@ test('músculos (A): cada músculo queda en su cara (el pecho adelante, el dorsa
 
 test('cara (A): de costado la cabeza tiene nariz, del lado hacia donde mira el cuerpo', () => {
   for (const id of ['dips', 'muscleup', 'tuckbl', 'bench']) {
-    const s = MK.svg(MKD[id], { u: .5, noGrip: 1 }), m = s.match(/<circle class="mk-nariz" cx="([-\d.]+)" cy="([-\d.]+)"/);
+    const s = MK.svg(MKD[id], { u: .5, noGrip: 1, d3: false }), m = s.match(/<circle class="mk-nariz" cx="([-\d.]+)" cy="([-\d.]+)"/);
     assert.ok(m, id + ': sin nariz');
     const R = MK.frame(MKD[id], g('ESQ').ease(.5)), H = R.P.H, b = [R.P.N[0] - R.P.P[0], R.P.N[1] - R.P.P[1]], nf = [-R.d * b[1], R.d * b[0]];
     assert.ok((+m[1] - H[0]) * nf[0] + (+m[2] - H[1]) * nf[1] > 0, id + ': la nariz mira para atrás');
   }
-  assert.doesNotMatch(MK.svg(MKD.pullup, { stat: 1 }), /mk-nariz/, 'de frente o de atrás no hay nariz');
+  assert.doesNotMatch(MK.svg(MKD.pullup, { stat: 1, d3: false }), /mk-nariz/, 'de frente o de atrás no hay nariz');
 });
 
 /* B. área visible mínima del principal: rasterizando el dibujo (tests/raster.js), lo que queda sin tapar en algún momento del
@@ -130,8 +132,12 @@ const { visiblesPrincipales } = require('./raster.js');
 const AREA_MIN = 20;   /* unidades² del dibujo: ~23 px² a 130 px (la ficha) y ~140 px² en el visor */
 /* SW-12 (jefe): primero que se entienda la posición, después el músculo. Cada ejercicio muestra AL MENOS UN principal; si ninguno se ve
    y la cámara que lo mostraría rompe la lectura, va acá con su motivo (los aprueba el jefe; aprobados: los 3 levers de la v102) */
-const NO_SE_VE = {};
-const APROBADOS_JEFE = ['straddlefl', 'straddlebl', 'fullbl'];
+const NO_SE_VE = {
+  /* SW-13 (jefe, lote 1): en 3D, con la cabeza abajo y el pecho mirando al piso, ninguna cámara muestra el pecho (máximo 12); se ve el tríceps */
+  declpushup: 'flexión declinada: el pecho mira al piso y lo tapa el brazo desde cualquier cámara; se ve el tríceps (secundario)'
+  /* L-sit encogido, L-sit y V-sit: desde SW-13 (diseño M1) de 3/4 adelante y más altos (60/30, 30/12, 25/35) se ve el abdomen */
+};
+const APROBADOS_JEFE = ['straddlefl', 'straddlebl', 'fullbl', 'declpushup', 'tucklsit', 'lsit', 'vsit'];
 test('músculos (B): cada ejercicio muestra al menos un músculo principal (área visible mínima en algún momento) o tiene su motivo', () => {
   const mal = [];
   for (const e of ejs) {

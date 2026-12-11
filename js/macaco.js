@@ -119,7 +119,7 @@ const MK=(()=>{
     return GB[key]=res;}
   /* SW-11 visor: la caja que ocupa la figura y su equipo en TODOS los cuadros (u crudo de 0 a 1), con margen, para el zoom.
      No cuentan el piso, la pared ni los soportes y cables largos (la barra sí): si hay piso, la caja baja hasta el piso. */
-  const CJ={};function caja(D,m){m=m==null?6:m;const key=JSON.stringify([D.A,D.M,D.fases,D.B,D.ik,D.eq,D.root,m]);if(CJ[key])return CJ[key];
+  const CJ={};function caja(D,m){if(es3d(D))return M3.caja(); /* SW-13: el 3D se encuadra solo (una esfera: al girar no cambia de tamaño) */m=m==null?6:m;const key=JSON.stringify([D.A,D.M,D.fases,D.B,D.ik,D.eq,D.root,m]);if(CJ[key])return CJ[key];
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const pon=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r);};
     const sop=(D.eq||[]).map(e=>e.t==='floor'||e.t==='wall'||e.t==='rope'||(e.t==='pullbar'&&!e.front)||e.t==='ring'||e.t==='pulley');
     for(let i=0;i<=40;i++){const R=frame(D,i/40);const S=shapes(D,R),nEq=S.length;
@@ -142,8 +142,11 @@ const MK=(()=>{
   /* qué músculos se ven en cada vista (de costado, los aductores se ven en la cara interna de la pierna lejana) */
   const MVIS={costado:MUS.slice(),
     frente:['pecho','hombros','biceps','antebrazos','abs','oblicuos','trapecio','dorsales','cuadriceps','aductores','tibial','triceps','gemelos','gluteos'], /* de frente asoman el tríceps (borde de afuera del brazo), el gemelo (borde de adentro de la pierna) y el glúteo medio (costado de la cadera) */
-    atras:['dorsales','trapecio','lumbar','gluteos','triceps','hombros','isquios','gemelos','antebrazos','oblicuos','aductores']};
-  const vistaDe=D=>D.v==='front'?(D.back?'atras':'frente'):'costado';
+    atras:['dorsales','trapecio','lumbar','gluteos','triceps','hombros','isquios','gemelos','antebrazos','oblicuos','aductores'],
+    /* SW-13: en 3D se puede ver cualquiera (depende de la cámara: lo que mira para atrás no se pinta) */
+    '3d':MUS.slice()};
+  const es3d=D=>typeof M3!=='undefined'&&!!M3.de(D);
+  const vista2=D=>D.v==='front'?(D.back?'atras':'frente'):'costado',vistaDe=D=>es3d(D)?'3d':vista2(D); /* adentro del motor plano, siempre la vista plana */
   const un=(a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return [x/l,y/l];};
   /* punto a una fracción t del hueso A→B, corrido o unidades hacia su normal n(R, dirección) */
   const sobre=(A,B,t,o,nf)=>R=>{const a=R.P[A],b=R.P[B],q=lp(a,b,t);if(!o)return q;const n=nf(R,un(a,b));return [q[0]+n[0]*o,q[1]+n[1]*o];};
@@ -227,7 +230,7 @@ const MK=(()=>{
   const DORSALES_3Q={m:'dorsales',g:'torso',bil:1,puntos:[[.34,5.3],[.42,7.4],[.6,9.2],[.8,9.6],[.88,8],[.8,6.2],[.55,5.3]].map(([t,o])=>['P','N',t,o,'lat'])};
   /* las formas de una definición, ya con el lado y el grupo de dibujo (lejos / lejosP / torso / piernaN / brazoN) */
   const FCACHE=new WeakMap();
-  function formas(D){if(FCACHE.has(D))return FCACHE.get(D);const v=vistaDe(D),fr=v!=='costado',out=[];
+  function formas(D){if(FCACHE.has(D))return FCACHE.get(D);const v=vista2(D),fr=v!=='costado',out=[];
     for(const e0 of FORMAS[v]){const e=fr&&D.yaw&&!D.back&&e0.m==='triceps'?TRICEPS_3Q:fr&&D.yaw&&!D.back&&e0.m==='dorsales'?DORSALES_3Q:e0,base=topeVolumen(e,e.puntos||perfilApuntos(e.A,e.B,e.perfil,e.n));
       if(e.g==='torso'){for(const s of e.bil?[-1,1]:[e.s||1])out.push({m:e.m,g:'torso',sd:null,s,pts:base,lineas:e.lineas});continue;}
       for(const sd of fr?['L','R']:['n','f']){if(e.solo&&e.solo!==sd)continue;const cerca=fr?sd==='R':sd==='n';
@@ -254,7 +257,7 @@ const MK=(()=>{
      suave) y el resto en un tono apenas más oscuro que la piel, para que el cuerpo se lea musculoso (jefe-musculos-1.md, punto 2).
      Los tapados por la ropa solo se dibujan si trabajan (o con opt.detalle). Cada uno es un path animado: el mismo número de
      puntos en todos los cuadros, así el navegador interpola la forma. */
-  function musSVG(F,D,grupo,one,opt){const M=muscDe(D,opt.id),vis=MVIS[vistaDe(D)],fr=D.v==='front';let h='';
+  function musSVG(F,D,grupo,one,opt){const M=muscDe(D,opt.id),vis=MVIS[vista2(D)],fr=D.v==='front';let h='';
     /* de frente, los de las piernas que trabajan se pintan al final del torso: si no, el short de la cadera los tapa (abductores, aductores; jefe-musculos-2.md, B) */
     if(fr&&opt.solo==='w'&&(grupo==='lejosP'||grupo==='piernaN')&&!opt.tarde)return '';if(opt.tarde&&!fr)return '';
     /* entre los que trabajan, primero los secundarios y arriba los principales (diseno-v102.md, M2: el isquio tapaba el glúteo del hip thrust) */
@@ -272,7 +275,7 @@ const MK=(()=>{
     for(const sd of sds)h+=line(F,(fr?'H':'Hp')+sd,R=>lp(R.P[(fr?'H':'Hp')+sd],R.P['K'+sd],.3),'mk-short',fr?7.2:7,one);
     if(grupo==='torso'){h+=line(F,R=>lp(R.P.P,R.P.N,-.06),R=>lp(R.P.P,R.P.N,.14),'mk-short',fr?11.6:10.6,one);
       for(const f of formas(D))if(f.m==='gluteos'&&f.g==='torso')h+=pathAnim(F,R=>contorno(R,f),'mk-shortf',one);
-      if(opt.detalle)for(const s2 of fr?[-1,1]:[1]){const ff={pts:MUSCULOSA[vistaDe(D)],sd:null,s:s2};h+=pathAnim(F,R=>contorno(R,ff),'mk-tank',one);}}
+      if(opt.detalle)for(const s2 of fr?[-1,1]:[1]){const ff={pts:MUSCULOSA[vista2(D)],sd:null,s:s2};h+=pathAnim(F,R=>contorno(R,ff),'mk-tank',one);}}
     return h;}
   /* nariz de costado: un bulto chico adelante de la cara, para que se lea hacia dónde mira el cuerpo (sin cara, en los fondos o los
      levers el pecho parecía la espalda: jefe-musculos-2.md, A) */
@@ -281,6 +284,8 @@ const MK=(()=>{
     if(fr&&D.back)return dot(F,R=>{const u=un(R.P.N,R.P.H);return [R.P.H[0]+u[0]*.5,R.P.H[1]+u[1]*.5];},HEAD-1.1,'mk-pelo',one);
     return dot(F,R=>{const u=un(R.P.N,R.P.H),bk=fr?[0,0]:(()=>{const b=un(R.P.P,R.P.N);return [R.d*b[1],-R.d*b[0]];})();return [R.P.H[0]+u[0]*1.7+bk[0]*1.4,R.P.H[1]+u[1]*1.7+bk[1]*1.4];},HEAD-.5,'mk-pelo',one);}
   function svg(D,opt){opt=opt||{};
+    /* SW-13 (bandera por ejercicio): los de M3.ON se dibujan en 3D; opt.d3 === false, el de siempre */
+    if(opt.d3!==false&&typeof M3!=='undefined'){const d3=M3.de(D,opt.id);if(d3)return M3.svg(d3,opt);}
     /* figura quieta chica (árbol, logros, listas: stat sin u): sin músculos, sin pelo ni nariz (qa fase 2, B1: el árbol pasó de 201 a 561 KB; el jefe:
        a 44 px van quietas y sin músculos, como antes) */
     if(opt.stat&&opt.u==null&&!opt.detalle&&opt.lite==null)opt=Object.assign({},opt,{lite:1});const lite=!!opt.lite;const one=opt.u!=null||opt.stat,F=one?[frame(D,opt.raw?(opt.u||0):ease(opt.u||0))]:frames(D),fr=D.v==='front';FWD=!one&&!!D.fwd;try{

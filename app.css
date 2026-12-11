@@ -1762,6 +1762,7 @@ html.touring .nav,html.touring .top{z-index:auto}
 /* SW-7: equipo nuevo de las figuras (banco que sigue al torso, palancas y rodillos de máquinas, mancuernas) */
 .tq-pad{stroke:color-mix(in srgb,var(--mut) 70%,transparent);stroke-width:6;stroke-linecap:round}
 .tq-lv{stroke:var(--mut);stroke-width:3.5;stroke-linecap:round}
+.tq-soga{stroke:var(--mut);stroke-width:1.4;stroke-linecap:round}
 .tq-roll{fill:color-mix(in srgb,var(--mut) 55%,transparent);stroke:var(--mut);stroke-width:1.5}
 /* los cables de poleas y anillas no tenían estilo y no se veían */
 .tq-cab{stroke:color-mix(in srgb,var(--mut) 85%,transparent);stroke-width:1.6;stroke-linecap:round}
@@ -2008,3 +2009,12 @@ button.tech-grip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text
 .toast.arriba.on{transform:translate(-50%,0)}
 /* diseno: con movimiento reducido, el aviso solo aparece con un fundido (sin moverse) */
 @media (prefers-reduced-motion:reduce){.toast,.toast.on,.toast.arriba,.toast.arriba.on{transform:translateX(-50%)!important;transition:opacity .2s!important}}
+/* SW-13: macaco 3D (prototipo). La barra larga, el banco en perspectiva y el visor que gira */
+.tq-bar3{stroke:color-mix(in srgb,var(--text) 55%,var(--mut));stroke-linecap:round}
+.tq-banco{fill:color-mix(in srgb,var(--mut) 40%,var(--bg));stroke:color-mix(in srgb,var(--mut) 70%,transparent);stroke-linejoin:round}
+.tq-banco-t{fill:color-mix(in srgb,var(--mut) 62%,var(--bg));stroke:color-mix(in srgb,var(--mut) 80%,transparent);stroke-linejoin:round}
+.mk3 .tq-eq{fill:none}
+.vis-3d .vis-fig{touch-action:none;cursor:grab}.vis-3d .vis-fig:active{cursor:grabbing}
+.vis-3dbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;position:relative;z-index:2}.vis-3dbar .mut{display:inline-flex;align-items:center;gap:5px}
+.vis-3dbar .chip{min-height:44px}.vis-3dbar .chip:disabled{opacity:.45}
+.mk .mk-oreja{fill:var(--mk-piel);stroke:var(--mk-borde);stroke-width:.8}

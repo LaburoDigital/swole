@@ -5,7 +5,7 @@ const VERSION = 'swole-v' + V;
 // Las fotos van en su propia caja, que NO se borra con cada versión (antes se bajaban de nuevo en cada actualización).
 const IMG = 'swole-img-1';
 const PICS = 'basquet cali ciclismo combate dep fuerza futbol grasa hip hockey natacion rugby running salud tenis voley'.split(' ').map(k => './img/' + k + '.jpg');
-const APP = ['app.css'].concat('datos entreno progreso extras esqueleto macaco macaco-ej pantallas acciones visor tour sync'.split(' ').map(k => 'js/' + k + '.js')).map(f => './' + f + '?v=' + V);
+const APP = ['app.css'].concat('datos entreno progreso extras esqueleto macaco macaco-ej macaco3d macaco3d-ej pantallas acciones visor tour sync'.split(' ').map(k => 'js/' + k + '.js')).map(f => './' + f + '?v=' + V);
 const CORE = ['./', './index.html'].concat(APP, ['./data/comida-ia.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png?v=2', './icons/logo.svg']);
 
 self.addEventListener('install', e => {

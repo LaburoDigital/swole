@@ -53,6 +53,8 @@ test('visor: cada clave de técnica tiene su fase (o "todo el recorrido")', () =
 test('visor: el zoom no corta ningún cuadro de los 154', () => {
   const cortes = [];
   for (const id of ids) {
+    /* SW-13: los que van en 3D tienen su propio encuadre (tests/tres-d.test.js: nada se sale del dibujo, girando en 37 cámaras) */
+    if (g('M3').de(MKD[id])) continue;
     const D = MKD[id], b = MK.caja(D), x1 = b.x + b.w, y1 = b.y + b.h;
     assert.ok(b.w > 10 && b.h > 10, id + ': caja vacía');
     for (let i = 0; i <= 100; i++) {
@@ -208,4 +210,24 @@ test('visor (qa): abrir el visor o el agarre no redibuja el selector de atrás (
   const A = g('ACTIONS'), src = (A.visor.toString() + A.agarre.toString()).replace(/\/\*[\s\S]*?\*\//g, '');   /* sin comentarios */
   assert.doesNotMatch(src, /(^|[^a-zA-Z])render\(\)/, 'usa render(): redibuja el selector y lo lleva a 0');
   assert.match(src, /renderModal\(\)/);
+});
+
+/* SW-13 lote 7 (jefe): los ejercicios que caminan (D.ciclo en 3D: A = B y el recorrido es una vuelta entera) siguen siempre para adelante en
+   el visor, en bucle 0→1, 0→1…, nunca marcha atrás: ni al reproducir ni al arrastrar la barra de fases hacia la derecha */
+test('visor: los ejercicios con ciclo (el granjero) van siempre para adelante, al reproducir y al arrastrar la barra', () => {
+  const M3 = g('M3'), visTL = g('visTL'), visU = g('visU'), visTfromX = g('visTfromX');
+  const ciclos = ids.filter(id => M3.ON.includes(id) && (M3.de(MKD[id]) || {}).ciclo);
+  assert.ok(ciclos.includes('farmer'), 'el granjero camina con ciclo');
+  const adelante = (us, id, como) => { for (let i = 1; i < us.length; i++) { const d = us[i] - us[i - 1];
+    /* el único salto hacia atrás permitido es la vuelta del bucle (de 1 a 0: A = B, la misma pose) */
+    assert.ok(d >= -1e-9 || (us[i - 1] > .97 && us[i] < .03), id + ' (' + como + '): u va de ' + us[i - 1].toFixed(3) + ' a ' + us[i].toFixed(3) + ' (marcha atrás)'); } };
+  for (const id of ciclos) {
+    const tl = visTL(id), N = 400;
+    adelante(Array.from({ length: N + 1 }, (_, i) => visU(tl, tl.T * i / N * .9999)), id, 'reproducir');
+    adelante(Array.from({ length: N + 1 }, (_, i) => visU(tl, visTfromX(tl, i / N))), id, 'arrastrar');
+    /* sin la curva de cada tramo: a paso parejo (cada cuarto del tiempo de un tramo avanza un cuarto del recorrido) */
+    const s = tl.segs[0]; assert.ok(Math.abs(visU(tl, s.t0 + s.dur * .25) - (s.u0 + (s.u1 - s.u0) * .25)) < .01, id + ': el tramo va con curva (se frena en las puntas)');
+  }
+  /* los demás no cambian: la vuelta sigue siendo el camino al revés */
+  const tl = visTL('pullup'); assert.ok(tl.segs.some(s => s.u1 < s.u0), 'pullup: la bajada sigue de 1 a 0');
 });
