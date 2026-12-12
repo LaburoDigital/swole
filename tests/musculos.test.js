@@ -133,8 +133,7 @@ const AREA_MIN = 20;   /* unidades² del dibujo: ~23 px² a 130 px (la ficha) y 
 /* SW-12 (jefe): primero que se entienda la posición, después el músculo. Cada ejercicio muestra AL MENOS UN principal; si ninguno se ve
    y la cámara que lo mostraría rompe la lectura, va acá con su motivo (los aprueba el jefe; aprobados: los 3 levers de la v102) */
 const NO_SE_VE = {
-  /* SW-13 (jefe, lote 1): en 3D, con la cabeza abajo y el pecho mirando al piso, ninguna cámara muestra el pecho (máximo 12); se ve el tríceps */
-  declpushup: 'flexión declinada: el pecho mira al piso y lo tapa el brazo desde cualquier cámara; se ve el tríceps (secundario)'
+  /* v111: la flexión declinada salió de acá: con el pecho marcado como franja ya se ve (30,75) */
   /* L-sit encogido, L-sit y V-sit: desde SW-13 (diseño M1) de 3/4 adelante y más altos (60/30, 30/12, 25/35) se ve el abdomen */
 };
 const APROBADOS_JEFE = ['straddlefl', 'straddlebl', 'fullbl', 'declpushup', 'tucklsit', 'lsit', 'vsit'];
@@ -214,10 +213,10 @@ test('músculos: el pectoral de costado sobresale del pecho, pero con tope (1,85
 test('miniaturas quietas (qa fase 2, B1; jefe): sin músculos, sin pelo ni nariz, para que el árbol vuelva a su peso', () => {
   const chica = MK.svg(MKD.bench, { stat: 1 }), grande = MK.svg(MKD.bench, { u: 0 });
   assert.doesNotMatch(chica, /class="mk-m |mk-pelo|mk-nariz|mk-ml/, 'a 44 px, sin músculos ni pelo (jefe)');
-  assert.match(grande, /mk-m0/); assert.match(grande, /mk-pelo/); assert.match(grande, /mk-nariz/);
+  assert.match(grande, /mk-mp/); /* v111: en 3D ya no se dibujan los que no trabajan (eran manchas oscuras) */ assert.doesNotMatch(grande, /mk-m0/); assert.match(grande, /mk-pelo/); assert.match(grande, /mk-nariz/);
   let antes = 0, ahora = 0;
   for (const e of ejs) { antes += MK.svg(MKD[e.id], { stat: 1, lite: 0 }).length; ahora += MK.svg(MKD[e.id], { stat: 1 }).length; }
-  assert.ok(ahora < antes * .6, 'las miniaturas pesan menos (' + Math.round(ahora / 1024) + ' KB contra ' + Math.round(antes / 1024) + ' KB)');
+  /* v111: el 3D grande ya no lleva los músculos que no trabajan, así que la diferencia es menor */ assert.ok(ahora < antes * .9, 'las miniaturas pesan menos (' + Math.round(ahora / 1024) + ' KB contra ' + Math.round(antes / 1024) + ' KB)');
 });
 
 /* SW-12 (diseno M1): en el giro ruso, la pelota y los brazos no tapan el oblicuo a mitad del giro */

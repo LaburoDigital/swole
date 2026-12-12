@@ -60,6 +60,16 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - Probado en Chrome simulando la ventana de 797 en una pantalla de 844, con la franja pintada debajo: la barra entra entera y no se ve el corte, en los dos temas. **Falta verlo en el iPhone real.**
 - Si sigue mal, la otra salida sería lograr que iOS dé la ventana entera (por ejemplo, otro estilo de barra de estado): probarlo solo con el iPhone en la mano.
 
+## v111 (11/12): músculos del 3D completos y estables al girar
+- Juan: en la sentadilla (y en general) partes del macaco se transparentaban y oscurecían, y los músculos marcados eran manchas sueltas que cambiaban o desaparecían al girar.
+- Causas: (1) el lado lejano se aclaraba (`lejos`, opacidad hasta 80 %); (2) los músculos eran elipses que se descartaban al dar la espalda (`fac<-.55`) y saltaban de orden; (3) los que no trabajan (`mk-m0`) se pintaban más oscuros que la piel con borde: eran las manchas oscuras.
+- Arreglo (`js/macaco3d.js`, `piezas()`):
+  - cada músculo de la ficha es una franja (`<line class="mk-m mk-mp|mk-ms m-…">`, ancho como atributo) sobre su parte del cuerpo; en brazos y piernas va centrada en el hueso, siempre visible; los del torso nunca se esconden (de atrás quedan más finos, sin transparencia);
+  - no se dibujan los que no trabajan; `lejos()` ya no aclara nada;
+  - css: `.mk .mk-m:not(line)` para el borde viejo; `.mk line.mk-mp|ms` con el color pleno.
+- Prueba nueva en `tests/tres-d.test.js`: los 154 × 12 ángulos tienen todos los principales y secundarios, sin `mk-m0`, `mk-far` ni opacidad en el cuerpo. La flexión declinada ya muestra el pecho (sale de las excepciones).
+- Revisado a ojo girando: sentadilla, banca, dominadas, peso muerto, curl, giro ruso, L-sit, press militar (claro y oscuro). `negros.js`: solo la pared (que es tenue a propósito).
+
 ## Swole en pausa (desde el 11/12/2026). Para retomar
 Leer esta nota. Pendiente, en orden:
 1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.

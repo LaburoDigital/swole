@@ -119,7 +119,7 @@ test('sentadilla: la barra va detrás de la nuca, sobre el trapecio, y las manos
 });
 
 /* las excepciones aprobadas por el jefe (las mismas que NO_SE_VE en tests/musculos.test.js) */
-const NO_SE_VE_3D = ['declpushup'];   /* L-sit, tuck y V-sit: desde SW-13 diseño M1, de 3/4 adelante se ve el abdomen */
+const NO_SE_VE_3D = [];   /* v111: la flexión declinada ya muestra el pecho */   /* L-sit, tuck y V-sit: desde SW-13 diseño M1, de 3/4 adelante se ve el abdomen */
 test('3D: se ve al menos un músculo principal desde la cámara recomendada', () => {
   for (const id of M3.ON.filter(x => !NO_SE_VE_3D.includes(x))) {
     const e = EX.find(x => x.id === id), v = visiblesPrincipales(MK, MKD[id]), mx = Math.max(0, ...e.p.map(m => v[m] || 0));
@@ -201,4 +201,21 @@ test('v107 (Juan: "cosas se transparentan y se ponen negras de la nada"): el lad
   }
   const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
   assert.match(css, /\.tq-hub\{fill:/, 'el centro del disco tiene color (sin clase se pinta negro)');
+});
+
+/* v111 (Juan: "los músculos marcados aparecen a manchas sueltas que cambian o desaparecen al girar; que todos los del ejercicio se vean
+   completos y estables desde cualquier ángulo, y que nada se transparente ni se ponga negro"): en todos los ejercicios y en cada vuelta de
+   30°, cada músculo de la ficha está marcado (rojo los principales, azul los secundarios); no se dibujan los que no trabajan; el cuerpo no
+   tiene partes con opacidad ni con la clase del lado lejano */
+test('v111: todos los músculos de la ficha marcados desde cualquier ángulo, sin transparencias', () => {
+  let n = 0;
+  for (const e of EX) { const D = MKD[e.id]; if (!D || !M3.de(D)) continue;
+    for (let yaw = 0; yaw < 360; yaw += 30) {
+      const s = MK.svg(D, { u: .5, raw: 1, cam: { yaw, pitch: 15 } });
+      for (const m of e.p) if (m !== 'cardio') assert.match(s, new RegExp('mk-mp m-' + m + '"'), e.id + ' yaw ' + yaw + ': falta el principal ' + m);
+      for (const m of e.s) if (m !== 'cardio' && !e.p.includes(m)) assert.match(s, new RegExp('mk-ms m-' + m + '"'), e.id + ' yaw ' + yaw + ': falta el secundario ' + m);
+      assert.doesNotMatch(s, /mk-m0|mk-far|mk-lejos/, e.id + ' yaw ' + yaw + ': músculo apagado o parte aclarada');
+      assert.doesNotMatch(s, /class="mk-(?:tr|th|sh|ua|fa|hd|ft)[^"]*"[^>]*opacity/, e.id + ' yaw ' + yaw + ': parte del cuerpo con opacidad');
+      n++; } }
+  assert.ok(n >= 154 * 12, 'recorrió ' + n + ' cuadros');
 });

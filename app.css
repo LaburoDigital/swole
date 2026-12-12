@@ -1944,7 +1944,7 @@ button.tech-grip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text
 .mk .mk-pelo{fill:var(--mk-pelo)}
 .mk .mk-nariz{fill:var(--mk-piel);stroke:var(--mk-borde);stroke-width:.5}
 /* músculos: paths con forma y un borde fino que los separa */
-.mk .mk-m{stroke:var(--mk-borde);stroke-width:.45;stroke-linejoin:round}
+.mk .mk-m:not(line){stroke:var(--mk-borde);stroke-width:.45;stroke-linejoin:round}
 .mk .mk-m0{fill:var(--mk-m0)}
 .mk .mk-mp{fill:var(--mk-mp);stroke:color-mix(in srgb,var(--mk-mp) 55%,#000)}
 .mk .mk-ms{fill:var(--mk-ms);stroke:color-mix(in srgb,var(--mk-ms) 50%,#000)}
@@ -2059,3 +2059,7 @@ html{background-color:var(--bg);background-image:
   html.ios-corto .dock{bottom:92px}
 }
 
+
+/* v111: en el 3D los músculos del ejercicio son franjas (line) del color pleno, sin borde oscuro */
+.mk line.mk-m{fill:none;stroke-linejoin:round}
+.mk line.mk-mp{stroke:var(--mk-mp)}.mk line.mk-ms{stroke:var(--mk-ms)}

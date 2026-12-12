@@ -190,8 +190,8 @@ const M3=(()=>{
     /* el lado que queda lejos de la cámara va un poco más tenue (como mk-far en el motor de frente) */
     /* v107 (Juan: "cosas se transparentan de la nada"): antes era sí o no (al cruzar el umbral el brazo o la pierna se aclaraba de golpe, al
        girar o en el movimiento); ahora se aclara de a poco entre -0,1 y -0,5, hasta el 80 %. Va como estilo (gana sobre .mk-far del css) */
-    const lejos=sd=>{const d=dot(mul(J.leftC,sd==='L'?1:-1),tc),t=Math.min(1,Math.max(0,(-.1-d)/.4));if(t<.03)return '';
-      return (t>.5?' mk-far':' mk-lejos')+'" style="opacity:'+(1-.2*t).toFixed(2);};
+    /* v111 (Juan: "partes se transparentan"): el lado lejano ya no se aclara (ni de golpe ni de a poco); la profundidad la da el orden de dibujo */
+    const lejos=()=>'';
     /* el torso: la columna en 2 tramos (lumbar y dorsal) como un solo trazo, con su borde abajo (así no se ve la unión) */
     {/* la espalda: la dorsal redondeada (o arqueada) se dibuja como una curva que se abomba hacia la espalda, un poco exagerada (×3) para que
          se lea en un trazo de 11 de ancho: es lo que pidió Juan ("en la planche la espalda no está recta"). La medida no cambia */
@@ -219,10 +219,18 @@ const M3=(()=>{
         const nar=add(J.H,mul(J.face,HEAD+.5)),Np=pr(nar),fn=dot(J.face,tc);
         if(fn>-.35)out.push({k:fn>0?kH+.2:kH-.2,h:'<circle class="mk-nariz" cx="'+f1(Np[0])+'" cy="'+f1(Np[1])+'" r="'+f1(2*s)+'"/>'});}}
     /* músculos (principal, secundario o sin trabajar) */
-    if(!o.lite){const M=o.musc||{p:[],s:[]};
-      for(const q of musculos(J)){const fac=dot(q.n,tc);if(fac<-.55)continue;const st=M.p.includes(q.m)?'mp':M.s.includes(q.m)?'ms':'m0';
-        const b=nz(cross(q.n,q.a)),a=nz(cross(b,q.n)),poly=elipsoide(q.C,a,b,q.n,q.r[0],q.r[1],q.r[2],pr);
-        out.push({k:(keys[q.par]!=null?keys[q.par]:prof(q.C))+(fac>-.15?(st==='m0'?.02:.05):-.05)+(q.k||0),h:'<path class="mk-m mk-'+st+' m-'+q.m+(q.sd?lejos(q.sd):'')+'" d="'+pathDe(poly)+'"/>'});}}
+    /* v111 (Juan: "los músculos aparecen a manchas sueltas que cambian o desaparecen al girar"): cada músculo del ejercicio (rojo los
+       principales, azul los secundarios) es una franja a lo largo de su parte del cuerpo, encima de ella y sin salirse del borde. En brazos y
+       piernas se ven desde cualquier ángulo (si dos comparten la parte, queda arriba el que mira a la cámara); los del torso también (del lado de atrás
+       quedan más finos, nunca transparentes). Los que no trabajan ya no se dibujan en 3D (eran las manchas oscuras) */
+    if(!o.lite){const M=o.musc||{p:[],s:[]},EJE={th:['H','K'],sh:['K','A'],ua:['S','E'],fa:['E','W']},ANCHO={th:W.th,sh:W.sh,ua:W.ua,fa:W.fa};
+      for(const q of musculos(J)){const st=M.p.includes(q.m)?'mp':M.s.includes(q.m)?'ms':null;if(!st)continue;const fac=dot(q.n,tc);
+        const seg=q.par.slice(0,2),ej=EJE[seg],sd=q.par.slice(2);let C=q.C,ancho;
+        if(ej){const A0=J[ej[0]+sd],B0=J[ej[1]+sd],ax=nz(sub(B0,A0)),t=dot(sub(C,A0),ax),Pa=add(A0,mul(ax,t));C=add(Pa,mul(sub(C,Pa),.35));ancho=Math.min(2*q.r[1]*.85,ANCHO[seg]-1.6);}
+        else{ancho=Math.min(2*q.r[1],5.8)*(.6+.4*Math.min(1,Math.max(0,(fac+.45)/.5)));}
+        const L=q.r[0]*.8,a=pr(add(C,mul(q.a,-L))),b=pr(add(C,mul(q.a,L)));
+        const k=(keys[q.par]!=null?keys[q.par]:prof(C))+.04+.01*Math.max(-1,Math.min(1,fac))+(q.k||0);
+        out.push({k,h:'<line class="mk-m mk-'+st+' m-'+q.m+'" stroke-linecap="round"'+' stroke-width="'+f1(ancho*s)+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"/>'});}}
     /* equipo */
     for(const e of D.eq||[])out.push(...eqPiezas(e,J,pr,prof,s,cam));
     if(J.bar&&D.barra)out.push(...barraPiezas(D.barra,J.bar,pr,s));
