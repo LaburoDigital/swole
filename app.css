@@ -2063,3 +2063,8 @@ html{background-color:var(--bg);background-image:
 /* v111: en el 3D los músculos del ejercicio son franjas (line) del color pleno, sin borde oscuro */
 .mk line.mk-m{fill:none;stroke-linejoin:round}
 .mk line.mk-mp{stroke:var(--mk-mp)}.mk line.mk-ms{stroke:var(--mk-ms)}
+
+/* v112: la lista de pasos del visor para al principio de un paso (también al moverla con el dedo) y abajo se funde, para que se lea que
+   sigue en vez de verse cortada */
+.vis-cues{scroll-snap-type:y mandatory;scroll-padding-top:0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);padding-bottom:18px}
+.vis-cues li{scroll-snap-align:start}

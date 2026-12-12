@@ -70,6 +70,18 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - Prueba nueva en `tests/tres-d.test.js`: los 154 × 12 ángulos tienen todos los principales y secundarios, sin `mk-m0`, `mk-far` ni opacidad en el cuerpo. La flexión declinada ya muestra el pecho (sale de las excepciones).
 - Revisado a ojo girando: sentadilla, banca, dominadas, peso muerto, curl, giro ruso, L-sit, press militar (claro y oscuro). `negros.js`: solo la pared (que es tenue a propósito).
 
+## v112 (12/12): animación de la ficha en orden, músculos solo de frente, piso centrado, texto del visor
+- Juan probó la v111: en la animación de la ficha (press plano) los muslos y rodillas salían gris oscuro y las rodillas se cambiaban; el abdomen se veía a través de la espalda; en las flexiones el círculo del piso quedaba afuera; en el visor el texto del paso quedaba cortado debajo de los botones de velocidad.
+- Causa de lo negro: la animación (SMIL) usaba el orden de pintado del cuadro del medio y buscaba cada elemento en los otros cuadros por su clase; cuando el orden cambiaba se mezclaban piezas (el borde oscuro `mk-hl` de una pierna caía sobre el muslo de otra).
+- Arreglo (`js/macaco3d.js`):
+  - `cuadroEls()`: cada pieza con nombre fijo (clase + número de aparición al armar el cuadro);
+  - `animar()`: los cuadros seguidos van en un mismo grupo mientras un solo orden sirva para todos (solo cuentan los pares que se tocan en la pantalla: líneas como cápsulas, círculos como discos); los grupos se turnan con `visibility` discreta, y cada uno lleva solo sus momentos. Lo que aparece y desaparece (un músculo, la nariz) tiene su propia `visibility`. Peso: ~2,2× el de antes (15 MB los 154 contra 6,9), ~65 ms por ficha en la compu;
+  - cada músculo solo si su cara mira a la cámara (`fac<-.12` no se dibuja); los del torso ya no van finos de atrás;
+  - `centraPiso()`: el piso centrado debajo del tronco, la cabeza y las piernas (no las manos), con radio que cubre el cuerpo; una copia por ejercicio (había pisos compartidos).
+- Cámaras: abwheel 60/5 (el abdomen mira al piso), seatlegcurl 60/5, seatedcalf 120/12. La flexión declinada vuelve a las excepciones (el pecho mira al piso).
+- Visor (`js/visor.js` `visCueVer` y app.css): la lista de pasos para siempre al principio de un paso (también con el dedo: `scroll-snap`), con lugar al final para que el último pueda quedar arriba, y abajo se funde.
+- Pruebas nuevas en `tests/tres-d.test.js`: la animación congelada en cada cuadro de la ida tiene los mismos elementos que el cuadro solo y el mismo orden en cada par que se toca (8 ejercicios); de frente no se ve el isquio y de atrás ni el cuádriceps ni el abdomen; el piso centrado.
+
 ## Swole en pausa (desde el 11/12/2026). Para retomar
 Leer esta nota. Pendiente, en orden:
 1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.

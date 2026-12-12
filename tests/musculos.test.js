@@ -133,7 +133,8 @@ const AREA_MIN = 20;   /* unidades² del dibujo: ~23 px² a 130 px (la ficha) y 
 /* SW-12 (jefe): primero que se entienda la posición, después el músculo. Cada ejercicio muestra AL MENOS UN principal; si ninguno se ve
    y la cámara que lo mostraría rompe la lectura, va acá con su motivo (los aprueba el jefe; aprobados: los 3 levers de la v102) */
 const NO_SE_VE = {
-  /* v111: la flexión declinada salió de acá: con el pecho marcado como franja ya se ve (30,75) */
+  /* SW-13 (jefe, lote 1) y v112: en 3D, con la cabeza abajo y el pecho mirando al piso, el pecho solo se ve de costado; se ve el tríceps */
+  declpushup: 'flexión declinada: el pecho mira al piso y lo tapa el brazo desde cualquier cámara; se ve el tríceps (secundario)'
   /* L-sit encogido, L-sit y V-sit: desde SW-13 (diseño M1) de 3/4 adelante y más altos (60/30, 30/12, 25/35) se ve el abdomen */
 };
 const APROBADOS_JEFE = ['straddlefl', 'straddlebl', 'fullbl', 'declpushup', 'tucklsit', 'lsit', 'vsit'];

@@ -111,7 +111,13 @@ const M3=(()=>{
     return {c,tc:[sy*cp,sp,cy*cp],pr:(q,o)=>{const x=q[0]-o[0],yy=q[1]-o[1],z=q[2]-o[2],prof=x*sy+z*cy;return [x*cy-z*sy,-yy*cp+prof*sp,prof*cp+yy*sp];}};}
   /* encuadre: la esfera que contiene la figura y el equipo en todos los cuadros (no depende de la cámara: al girar no cambia de tamaño) */
   const FIT=new Map();
-  function encuadre(D){if(FIT.has(D))return FIT.get(D);const pts=[],R=[];const pon=(q,r)=>{pts.push(q);R.push(r);};
+  /* v112 (Juan: "en las flexiones el círculo del piso queda afuera del cuerpo"): el piso va centrado debajo del cuerpo (el medio de lo que
+     ocupan en planta el tronco, la cabeza y las piernas en todo el recorrido; las manos no: en la apertura con cable van lejos) y alcanza a cubrirlo; se calcula una vez por ejercicio */
+  function centraPiso(D){const ps=(D.eq||[]).filter(e=>e.t==='piso'&&!e.fijo);if(!ps.length)return;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+    for(let i=0;i<=12;i++){const J=jointsAt(D,i/12);for(const k of ['P','N','H','KL','KR','AL','AR','TL','TR'])if(J[k]){x0=Math.min(x0,J[k][0]);x1=Math.max(x1,J[k][0]);z0=Math.min(z0,J[k][2]);z1=Math.max(z1,J[k][2]);}}
+    /* una copia por ejercicio: hay pisos compartidos entre variantes (L-sit y L-sit encogido) */
+    const c=[(x0+x1)/2,0,(z0+z1)/2],r=e=>Math.min(40,Math.max(e.r,Math.max(x1-x0,z1-z0)/2+4));D.eq=D.eq.map(e=>ps.includes(e)?Object.assign({},e,{c,r:r(e)}):e);}
+  function encuadre(D){if(FIT.has(D))return FIT.get(D);centraPiso(D);const pts=[],R=[];const pon=(q,r)=>{pts.push(q);R.push(r);};
     const rDisco=Math.max(2,...((D.barra||{}).discos||[[0,2]]).map(x=>x[1]));
     for(let i=0;i<=12;i++){const J=jointsAt(D,i/12);for(const k of ['P','N','H','SL','SR','EL','ER','GL','GR','KL','KR','AL','AR','TL','TR','LL','LR'])if(J[k])pon(J[k],k==='H'?HEAD+.6:k==='P'||k==='N'?6:3.6);
       if(J.bar){const Lg=(D.barra||{}).largo||34;for(const t of [-1,1]){pon(add(J.bar.c,mul(J.bar.ax,t*Lg)),1.5);for(const [x] of (D.barra||{}).discos||[])pon(add(J.bar.c,mul(J.bar.ax,t*x)),rDisco);}}}
@@ -220,14 +226,16 @@ const M3=(()=>{
         if(fn>-.35)out.push({k:fn>0?kH+.2:kH-.2,h:'<circle class="mk-nariz" cx="'+f1(Np[0])+'" cy="'+f1(Np[1])+'" r="'+f1(2*s)+'"/>'});}}
     /* músculos (principal, secundario o sin trabajar) */
     /* v111 (Juan: "los músculos aparecen a manchas sueltas que cambian o desaparecen al girar"): cada músculo del ejercicio (rojo los
-       principales, azul los secundarios) es una franja a lo largo de su parte del cuerpo, encima de ella y sin salirse del borde. En brazos y
-       piernas se ven desde cualquier ángulo (si dos comparten la parte, queda arriba el que mira a la cámara); los del torso también (del lado de atrás
-       quedan más finos, nunca transparentes). Los que no trabajan ya no se dibujan en 3D (eran las manchas oscuras) */
+       principales, azul los secundarios) es una franja a lo largo de su parte del cuerpo, encima de ella y sin salirse del borde. Si dos comparten
+       la parte, queda arriba el que mira a la cámara. Los que no trabajan ya no se dibujan en 3D (eran las manchas oscuras) */
     if(!o.lite){const M=o.musc||{p:[],s:[]},EJE={th:['H','K'],sh:['K','A'],ua:['S','E'],fa:['E','W']},ANCHO={th:W.th,sh:W.sh,ua:W.ua,fa:W.fa};
       for(const q of musculos(J)){const st=M.p.includes(q.m)?'mp':M.s.includes(q.m)?'ms':null;if(!st)continue;const fac=dot(q.n,tc);
+        /* v112 (Juan: "el abdomen se ve a través de la espalda"): cada músculo solo cuando su cara mira a la cámara (de costado, apenas
+           pasado el perfil, todavía se ve el borde) */
+        if(fac<-.12)continue;
         const seg=q.par.slice(0,2),ej=EJE[seg],sd=q.par.slice(2);let C=q.C,ancho;
         if(ej){const A0=J[ej[0]+sd],B0=J[ej[1]+sd],ax=nz(sub(B0,A0)),t=dot(sub(C,A0),ax),Pa=add(A0,mul(ax,t));C=add(Pa,mul(sub(C,Pa),.35));ancho=Math.min(2*q.r[1]*.85,ANCHO[seg]-1.6);}
-        else{ancho=Math.min(2*q.r[1],5.8)*(.6+.4*Math.min(1,Math.max(0,(fac+.45)/.5)));}
+        else ancho=Math.min(2*q.r[1],5.8);
         const L=q.r[0]*.8,a=pr(add(C,mul(q.a,-L))),b=pr(add(C,mul(q.a,L)));
         const k=(keys[q.par]!=null?keys[q.par]:prof(C))+.04+.01*Math.max(-1,Math.min(1,fac))+(q.k||0);
         out.push({k,h:'<line class="mk-m mk-'+st+' m-'+q.m+'" stroke-linecap="round"'+' stroke-width="'+f1(ancho*s)+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"/>'});}}
@@ -291,14 +299,19 @@ const M3=(()=>{
     return out;}
   /* ---------- SVG ---------- */
   const NF=ESQ.N;
-  function svgCuadro(D,u,o){const cam=camara(o.cam||D.cam),fit=vista(D,cam),J=jointsAt(D,u);
-    const P=piezas(D,J,cam,fit,o).sort((a,b)=>a.k-b.k);return P.map(p=>p.h).join('');}
+  /* los elementos de un cuadro, ya ordenados, cada uno con su nombre fijo (tipo + clase + número de aparición al armarlo + su lugar en la
+     pieza): el mismo elemento se llama igual en todos los cuadros, aunque cambie el orden de pintado */
+  const firma=t=>(t.match(/^<([a-z]+)/)||[])[1]+'|'+(t.match(/class="([^"]*)"/)||[])[1];
+  function cuadroEls(D,u,o){const cam=camara(o.cam||D.cam),fit=vista(D,cam),J=jointsAt(D,u),P=piezas(D,J,cam,fit,o),c={};
+    for(const p of P){const f=firma(p.h);c[f]=(c[f]||0)+1;p.id=f+'#'+c[f];}P.sort((a,b)=>a.k-b.k);
+    return P.map(p=>({id:p.id,els:p.h.match(/<[a-z]+\b[^>]*\/>/g)||[]}));}
+  function svgCuadro(D,u,o){return cuadroEls(D,u,o).map(e=>e.els.join('')).join('');}
   function svg(D,o){o=o||{};const id=o.id||D.id,musc=typeof MK!=='undefined'&&typeof EX!=='undefined'?MK.muscDe(MKD[id]||D,id):{p:[],s:[]};
     if(o.stat&&o.u==null&&!o.detalle&&o.lite==null)o=Object.assign({},o,{lite:1});o=Object.assign({},o,{musc});
     const ee=o.raw||D.ciclo?(x=>x):ESQ.ease;let body;
     if(o.u!=null||o.stat)body=svgCuadro(D,ee(o.u||0),o);
     else{/* la ficha: los cuadros como animación SMIL. El orden de pintado es el del medio del recorrido; cada atributo se anima */
-      const us=[];for(let i=0;i<=NF;i++)us.push(ee(i/NF));const fr=us.map(u=>svgCuadro(D,u,o));body=animar(fr,D,o);
+      const us=[];for(let i=0;i<=NF;i++)us.push(ee(i/NF));const fr=us.map(u=>cuadroEls(D,u,o));body=animar(fr,D,o);
       if(D.fwd)body='<g><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.8s" repeatCount="indefinite"/>'+body+'</g>';}
     /* el agarre (el cuadradito de manos si el ejercicio lo tiene, ag:1) en la esquina que no tapa la figura */
     let gr='';if(!o.noGrip&&D.grip&&typeof MK!=='undefined'){const D2=MKD[id]||D,ag=D2.ag&&typeof agMini==='function',w=ag?(typeof AGW!=='undefined'?AGW:46):38*.9,h=ag?(typeof AGH!=='undefined'?AGH:40):26*.9,box=esquina(D,o,w,h);
@@ -310,22 +323,61 @@ const M3=(()=>{
       if(J.bar){for(const t of [-1,-.5,0,.5,1]){const p=cam.pr(add(J.bar.c,mul(J.bar.ax,t*((D.barra||{}).largo||34))),fit.c);pts.push([fit.ox+p[0]*fit.s,fit.oy+p[1]*fit.s]);}}}
     const C=[[2,2],[118-w,2],[2,118-h],[118-w,118-h]].map(([x,y])=>({x,y,n:pts.filter(p=>p[0]>x-6&&p[0]<x+w+6&&p[1]>y-6&&p[1]<y+h+6).length}));
     return C.slice().sort((a,b)=>a.n-b.n)[0];}
-  /* anima los cuadros: toma la estructura del cuadro del medio y, para cada elemento, sus atributos en todos los cuadros (mismo orden de
-     elementos si el orden de pintado no cambia; si cambia, se usa el del medio para todos con sus valores propios por clase y orden) */
-  function animar(fr,D,o){const mid=fr[Math.floor(fr.length/2)],el=s=>s.match(/<[a-z]+\b[^>]*\/>/g)||[];const E=fr.map(el),Em=E[Math.floor(fr.length/2)];
+  /* anima los cuadros. v112 (Juan: "partes se ponen negras en la animación, las rodillas se cambian y se superponen"): antes se usaba el
+     orden de pintado del cuadro del medio para todo el recorrido y cada elemento se buscaba en los otros cuadros por su clase, así que
+     cuando el orden cambiaba se mezclaban piezas (el borde oscuro de una pierna terminaba sobre el muslo de la otra). Ahora cada tramo del
+     recorrido con el mismo orden de pintado es un grupo propio, con cada elemento buscado por su nombre fijo; los grupos se turnan (se ve
+     uno solo por vez, y cambian a mitad de camino entre dos cuadros). Si el orden no cambia nunca, queda un solo grupo, como antes */
+  function animar(fr,D,o){const n=fr.length-1;
     /* D.fwd (saltos que se desplazan): solo de ida, como en el 2D; el último cuadro se sostiene y la figura se funde (ver svg) */
     /* D.ciclo (caminar: A y B son la misma pose y el recorrido es una vuelta entera): de ida, sin pausa, sin fundido y sin la curva de ESQ.ease */
-    const ida=!!(D.fwd||D.ciclo),KT=(()=>{const a=[],n=fr.length-1;if(D.ciclo){for(let i=0;i<=n;i++)a.push(+(i/n).toFixed(4));return a.join(';');}
-      if(ida){for(let i=0;i<=n;i++)a.push(+(.9*i/n).toFixed(4));a.push(1);return a.join(';');}
-      for(let i=0;i<=n;i++)a.push(+(.45*i/n).toFixed(4));for(let i=0;i<=n;i++)a.push(+(.55+.45*i/n).toFixed(4));return a.join(';');})();
-    const firma=t=>(t.match(/^<([a-z]+)/)||[])[1]+'|'+(t.match(/class="([^"]*)"/)||[])[1];
-    /* cada elemento del cuadro del medio se busca en los otros cuadros por su firma (tipo + clase) y su número de aparición */
-    const idx=E.map(L=>{const c={},m={};L.forEach((t,i)=>{const f=firma(t);c[f]=(c[f]||0)+1;m[f+'#'+c[f]]=i;});return m;});
-    const cnt={};return Em.map(t=>{const f=firma(t);cnt[f]=(cnt[f]||0)+1;const key=f+'#'+cnt[f];
-      const vals=attr=>E.map((L,i)=>{const j=idx[i][key];const tt=j!=null?L[j]:t;return (tt.match(new RegExp(' '+attr+'="([^"]*)"'))||[])[1];});
-      const attrs=(t.match(/ (x1|y1|x2|y2|cx|cy|d|points)="/g)||[]).map(s=>s.trim().slice(0,-2));let an='';
-      for(const a of attrs){const v=vals(a);if(v.every(x=>x===v[0]))continue;const seq=D.ciclo?v:ida?v.concat([v[v.length-1]]):v.concat(v.slice().reverse());an+='<animate attributeName="'+a+'" values="'+seq.join(';')+'" keyTimes="'+KT+'" dur="2.8s" repeatCount="indefinite"/>';}
-      return an?t.replace(/\/>$/,'>'+an+'</'+t.match(/^<([a-z]+)/)[1]+'>'):t;}).join('');}
+    const T=[];if(D.ciclo)for(let i=0;i<=n;i++)T.push([i/n,i]);
+    else if(D.fwd){for(let i=0;i<=n;i++)T.push([.9*i/n,i]);T.push([1,n]);}
+    else{for(let i=0;i<=n;i++)T.push([.45*i/n,i]);for(let i=0;i<=n;i++)T.push([.55+.45*i/n,n-i]);}
+    const M=fr.map(L=>{const m=new Map();for(const e of L)m.set(e.id,e.els);return m;});
+    /* solo importa el orden entre elementos que se tocan en la pantalla: cuadros seguidos van en el mismo grupo si un solo orden sirve
+       para todos (los mismos elementos y, para cada par que se toca en alguno, el mismo orden); el orden del grupo sale de juntar esas
+       condiciones (orden topológico, desempatando por el primer cuadro) */
+    const caja=t=>{const w=+((t.match(/ stroke-width="([\d.]+)"/)||[])[1]||0)/2,r=+((t.match(/ r="([\d.]+)"/)||[])[1]||0),rx=+((t.match(/ rx="([\d.]+)"/)||[])[1]||0),ry=+((t.match(/ ry="([\d.]+)"/)||[])[1]||0);
+      let xs=[],ys=[];const g=a=>{const m=t.match(new RegExp(' '+a+'="([^"]*)"'));return m?m[1]:null;};
+      if(g('x1')!=null){xs=[+g('x1'),+g('x2')];ys=[+g('y1'),+g('y2')];}else if(g('cx')!=null){xs=[+g('cx')-r-rx,+g('cx')+r+rx];ys=[+g('cy')-r-ry,+g('cy')+r+ry];}
+      else{const q=(g('points')||g('d')||'').match(/-?\d+(?:\.\d+)?/g)||[];for(let k=0;k+1<q.length;k+=2){xs.push(+q[k]);ys.push(+q[k+1]);}}
+      if(!xs.length)return [0,0,0,0];return [Math.min(...xs)-w,Math.min(...ys)-w,Math.max(...xs)+w,Math.max(...ys)+w];};
+    /* forma de cada elemento: las líneas como cápsulas (segmento y medio ancho), los círculos como discos y lo demás por su caja */
+    const forma1=t=>{const n=a=>{const m=t.match(new RegExp(' '+a+'="([^"]*)"'));return m?+m[1]:null;},w=(n('stroke-width')||0)/2;
+      if(n('x1')!=null)return {s:[n('x1'),n('y1'),n('x2'),n('y2')],r:w,b:caja(t)};if(/^<circle/.test(t))return {s:[n('cx'),n('cy'),n('cx'),n('cy')],r:n('r')+w,b:caja(t)};return {b:caja(t)};};
+    const dSeg=(p,q)=>{/* distancia entre dos segmentos: 0 si se cruzan; si no, la menor de las 4 puntas contra el otro */
+      const dp=(x,y,s)=>{const vx=s[2]-s[0],vy=s[3]-s[1],l=vx*vx+vy*vy,t=l?Math.max(0,Math.min(1,((x-s[0])*vx+(y-s[1])*vy)/l)):0;return Math.hypot(x-s[0]-t*vx,y-s[1]-t*vy);};
+      const o=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+      if(o(p[0],p[1],p[2],p[3],q[0],q[1])*o(p[0],p[1],p[2],p[3],q[2],q[3])<0&&o(q[0],q[1],q[2],q[3],p[0],p[1])*o(q[0],q[1],q[2],q[3],p[2],p[3])<0)return 0;
+      return Math.min(dp(p[0],p[1],q),dp(p[2],p[3],q),dp(q[0],q[1],p),dp(q[2],q[3],p));};
+    /* una pieza (el miembro con su borde, el disco con su centro) se ordena entera: su forma es la de su primer elemento si es una
+       línea o un círculo (el borde, el más ancho), o la caja de todos */
+    const forma=els=>{const f=forma1(els[0]);if(f.s||els.length===1)return f;const bs=els.map(caja);return {b:[Math.min(...bs.map(b=>b[0])),Math.min(...bs.map(b=>b[1])),Math.max(...bs.map(b=>b[2])),Math.max(...bs.map(b=>b[3]))]};};
+    const B=fr.map(L=>L.map(e=>forma(e.els))),toca=(A,C)=>{const a=A.b,b=C.b;if(!(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]))return false;return A.s&&C.s?dSeg(A.s,C.s)<A.r+C.r:true;};
+    const pares=fr.map((L,f)=>{const o=[];for(let x=0;x<L.length;x++)for(let y=x+1;y<L.length;y++)if(toca(B[f][x],B[f][y]))o.push([L[x].id,L[y].id]);return o;});
+    const orden=fs=>{const ids=[],pos=new Map();for(const f of fs)fr[f].forEach((e,k)=>{if(!pos.has(e.id)){pos.set(e.id,k+f*.001);ids.push(e.id);}});
+      const suc=new Map(ids.map(x=>[x,new Set()])),ent=new Map(ids.map(x=>[x,0]));
+      for(const f of fs)for(const [a,b] of pares[f])if(!suc.get(a).has(b)){suc.get(a).add(b);ent.set(b,ent.get(b)+1);}
+      const listos=ids.filter(x=>!ent.get(x)),res=[];while(listos.length){listos.sort((a,b)=>pos.get(a)-pos.get(b));const x=listos.shift();res.push(x);for(const y of suc.get(x)){ent.set(y,ent.get(y)-1);if(!ent.get(y))listos.push(y);}}
+      return res.length===ids.length?res:null;};
+    const grupos=[],gDe=[];let cur=[0],ord=orden([0]);for(let i=1;i<=n;i++){const o2=orden(cur.concat(i));if(o2){cur.push(i);ord=o2;}else{grupos.push({fs:cur,ord});cur=[i];ord=orden([i]);}}
+    grupos.push({fs:cur,ord});grupos.forEach((g,k)=>g.fs.forEach(f=>gDe[f]=k));
+    const tag=(id,i)=>{for(let d=0;d<=n;d++){if(i-d>=0&&M[i-d].has(id))return M[i-d].get(id);if(i+d<=n&&M[i+d].has(id))return M[i+d].get(id);}return null;};
+    /* visible/oculto en el tiempo (sí o no en cada momento de Tx): cambia a mitad de camino entre dos momentos */
+    const visAn=(si,Tx)=>{const kt=[0],vv=[si[0]];for(let k=1;k<Tx.length;k++)if(si[k]!==si[k-1]){kt.push(+((Tx[k-1][0]+Tx[k][0])/2).toFixed(4));vv.push(si[k]);}
+      return kt.length>1?'<animate attributeName="visibility" calcMode="discrete" values="'+vv.map(x=>x?'visible':'hidden').join(';')+'" keyTimes="'+kt.join(';')+'" dur="2.8s" repeatCount="indefinite"/>':'';};
+    const grupo=g=>{const G=grupos[g];
+      /* con varios grupos, cada uno lleva solo los momentos en que se ve (y el de al lado de cada punta): el resto del tiempo está oculto */
+      const vis=T.map(([,i])=>grupos.length===1||gDe[i]===g),Tg=T.filter((x,k)=>k===0||k===T.length-1||vis[k]||vis[k-1]||vis[k+1]),KTg=Tg.map(x=>+x[0].toFixed(4)).join(';');
+      return G.ord.map(id=>{const f0=G.fs.find(f=>M[f].has(id));return M[f0].get(id).map((t,j)=>{const attrs=(t.match(/ (x1|y1|x2|y2|cx|cy|d|points)="/g)||[]).map(x=>x.trim().slice(0,-2));let an='';
+        for(const a of attrs){const re=new RegExp(' '+a+'="([^"]*)"'),v=Tg.map(([,i])=>(((tag(id,i)||[])[j]||t).match(re)||[])[1]);if(v.every(x=>x===v[0]))continue;
+          an+='<animate attributeName="'+a+'" values="'+v.join(';')+'" keyTimes="'+KTg+'" dur="2.8s" repeatCount="indefinite"/>';}
+        /* lo que aparece y desaparece en el recorrido (un músculo que pasa a mirar a la cámara, la nariz, una oreja) */
+        const esta=Tg.map(([,i])=>M[i].has(id));let ini='';if(esta.some(x=>!x)){an+=visAn(esta,Tg);if(!esta[0])ini=' visibility="hidden"';}
+        return an||ini?t.replace(/\/>$/,ini+'>'+an+'</'+t.match(/^<([a-z]+)/)[1]+'>'):t;}).join('');}).join('');};
+    if(grupos.length===1)return grupo(0);
+    return grupos.map((x,g)=>{const vis=T.map(([,i])=>gDe[i]===g);return '<g visibility="'+(vis[0]?'visible':'hidden')+'">'+visAn(vis,T)+grupo(g)+'</g>';}).join('');}
   /* ---------- validador 3D ---------- */
   /* límites: codo y rodilla 0–150 de flexión; hombro: el brazo no va más de 60° detrás del torso; cadera: flexión hasta 135, extensión 30,
      abducción hasta 55; cuello: la cabeza no se dobla más de 50 respecto del torso; las rodillas siguen la punta del pie (rotación ≤ 35°) */
@@ -423,6 +475,6 @@ const M3=(()=>{
   /* SW-13 (jefe): las articulaciones como se dibujan con la cámara recomendada, en el recuadro de 120 (para comparar dibujos) */
   function plano(D,u,cam){const cm=camara(cam||D.cam),v=vista(D,cm),J=jointsAt(D,u),o={};
     for(const k of ['P','N','H','SL','SR','EL','ER','WL','WR','GL','GR','HL','HR','KL','KR','AL','AR','TL','TR'])if(J[k]){const p=cm.pr(J[k],v.c);o[k]=[v.ox+p[0]*v.s,v.oy+p[1]*v.s];}return o;}
-  return {ON,DEFS,de,svg,plano,svgCuadro,joints,jointsAt,poseAt,camara,encuadre,check3,caja,musculos,L3,LIM3,medir,exportPose,HUESOS3,LUM,DOR};
+  return {ON,DEFS,de,svg,plano,svgCuadro,cuadroEls,joints,jointsAt,poseAt,camara,encuadre,check3,caja,musculos,L3,LIM3,medir,exportPose,HUESOS3,LUM,DOR};
 })();
 if(typeof module!=='undefined')module.exports=M3;

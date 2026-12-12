@@ -362,7 +362,12 @@ if(typeof addEventListener==='function')addEventListener('resize',()=>{if(S.m2&&
 /* si hay varias claves de la misma fase, se muestran todas las que entren desde la primera (qa, B5) */
 function visCueVer(){const ul=document.getElementById('visCues'),on=ul?[...ul.querySelectorAll('li.on')]:[];if(!on.length)return;const r=ul.getBoundingClientRect(),y=el=>el.getBoundingClientRect().top-r.top+ul.scrollTop;
   const top=y(on[0]),bot=y(on[on.length-1])+on[on.length-1].offsetHeight;
-  if(top<ul.scrollTop||bot>ul.scrollTop+ul.clientHeight)ul.scrollTop=Math.max(0,bot-top<=ul.clientHeight-8?Math.min(top-4,bot-ul.clientHeight+4):top-4);}
+  /* v112 (Juan: "el texto del paso queda cortado debajo de los botones de velocidad"): la lista para siempre al principio de un paso (el
+     actual arriba, entero); nunca a mitad de un renglón */
+  /* abajo, el lugar justo para que el último paso también pueda quedar arriba */
+  const ult=ul.lastElementChild,pad=Math.max(18,ul.clientHeight-(ult?ult.offsetHeight:0)-4)+'px';if(ul.style.paddingBottom!==pad)ul.style.paddingBottom=pad;
+  /* el primer paso (desde arriba) desde el que el actual entra entero: así queda a la vista lo de antes, sin renglones cortados */
+  if(top<ul.scrollTop||bot>ul.scrollTop+ul.clientHeight){const ts=[...ul.children].map(y),t=ts.find(t=>t<=top&&t>=bot-ul.clientHeight+4);ul.scrollTop=Math.max(0,t!=null?t:top);}}
 function visTick(now){VIS.raf=0;if(!S.m2||S.m2.t!=='visor'||S.m2.d.id!==VIS.id||!VIS.play){VIS.last=0;return;}
   const dt=VIS.last?Math.min(.1,(now-VIS.last)/1000):0;VIS.last=now;if(!VIS.drag&&!document.hidden)VIS.t=(VIS.t+dt*VIS.vel)%VIS.tl.T;
   visPaint();VIS.raf=requestAnimationFrame(visTick);}

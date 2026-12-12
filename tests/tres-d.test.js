@@ -18,9 +18,9 @@ const CAMARA = { squat: [35, 15], bench: [130, 30], pullup: [150, 15], deadlift:
   /* lote 2 */
   chinup: [35, 10], assistpull: [150, 12], machrow: [60, 15], pullover: [-60, 12], ohp: [35, 10], dbohp: [35, 10], lateral: [30, 10], machpress: [35, 10], frontraise: [55, 10], reardelt: [150, 18], uprightrow: [35, 10], curl: [50, 10], dbcurl: [50, 10], hammer: [50, 10], pushdown: [130, 10], skull: [30, 18], wrist: [55, 15], preacher: [60, 15], cablecurl: [50, 10], ohtri: [60, 15],
   /* lote 3 */
-  kickback: [65, 25], frontsquat: [35, 15], legpress: [85, 12], legext: [60, 12], legcurl: [65, 15], rdl: [125, 15], hipthrust: [120, 10], seatlegcurl: [60, 12], hipabd: [120, 30], hipadd: [25, 30], glutekick: [-60, 12], lunge: [65, 10], bulgarian: [65, 12], hacksquat: [60, 15], goblet: [35, 15], stepup: [60, 12], smithsquat: [35, 15], calf: [150, 10], seatedcalf: [65, 12],
+  kickback: [65, 25], frontsquat: [35, 15], legpress: [85, 12], legext: [60, 12], legcurl: [65, 15], rdl: [125, 15], hipthrust: [120, 10], seatlegcurl: [60, 5], hipabd: [120, 30], hipadd: [25, 30], glutekick: [-60, 12], lunge: [65, 10], bulgarian: [65, 12], hacksquat: [60, 15], goblet: [35, 15], stepup: [60, 12], smithsquat: [35, 15], calf: [150, 10], seatedcalf: [120, 12],
   /* lote 4 */
-  presscalf: [60, 5], crunch: [65, 15], legraise: [60, 10], plank: [55, 5], cablecrunch: [65, 12], abwheel: [60, 12], mtclimb: [55, 12], deadbug: [120, 30], russian: [30, 25], hyper: [60, 12], kneepush: [50, 0], diamond: [30, 18], archerpush: [35, 10], pppush: [60, 20], oapush: [30, 12], planchepush: [65, 12], austrow: [60, 15],
+  presscalf: [60, 5], crunch: [65, 15], legraise: [60, 10], plank: [55, 5], cablecrunch: [65, 12], abwheel: [60, 5], mtclimb: [55, 12], deadbug: [120, 30], russian: [30, 25], hyper: [60, 12], kneepush: [50, 0], diamond: [30, 18], archerpush: [35, 10], pppush: [60, 20], oapush: [30, 12], planchepush: [65, 12], austrow: [60, 15],
   lpullup: [60, 10], archerpull: [-150, 40], muscleup: [60, 10], oapull: [35, 10], benchdip: [120, 10], ringdip: [35, 12], airsquat: [35, 15], shrimp: [-60, 12], pistol: [60, 12], dragon: [140, 15],
   tucklsit: [60, 30], lsit: [30, 12], vsit: [25, 35], wallhs: [60, 10], freehs: [60, 10], hspu: [60, 10], freehspu: [60, 10], tuckfl: [115, 5], advfl: [115, 5], straddlefl: [125, 20],
   /* lote 6 */
@@ -119,7 +119,7 @@ test('sentadilla: la barra va detrás de la nuca, sobre el trapecio, y las manos
 });
 
 /* las excepciones aprobadas por el jefe (las mismas que NO_SE_VE en tests/musculos.test.js) */
-const NO_SE_VE_3D = [];   /* v111: la flexión declinada ya muestra el pecho */   /* L-sit, tuck y V-sit: desde SW-13 diseño M1, de 3/4 adelante se ve el abdomen */
+const NO_SE_VE_3D = ['declpushup'];   /* v112: cada músculo solo de frente a la cámara: en la flexión declinada el pecho mira al piso (v111 lo había sacado) */   /* L-sit, tuck y V-sit: desde SW-13 diseño M1, de 3/4 adelante se ve el abdomen */
 test('3D: se ve al menos un músculo principal desde la cámara recomendada', () => {
   for (const id of M3.ON.filter(x => !NO_SE_VE_3D.includes(x))) {
     const e = EX.find(x => x.id === id), v = visiblesPrincipales(MK, MKD[id]), mx = Math.max(0, ...e.p.map(m => v[m] || 0));
@@ -203,19 +203,66 @@ test('v107 (Juan: "cosas se transparentan y se ponen negras de la nada"): el lad
   assert.match(css, /\.tq-hub\{fill:/, 'el centro del disco tiene color (sin clase se pinta negro)');
 });
 
-/* v111 (Juan: "los músculos marcados aparecen a manchas sueltas que cambian o desaparecen al girar; que todos los del ejercicio se vean
-   completos y estables desde cualquier ángulo, y que nada se transparente ni se ponga negro"): en todos los ejercicios y en cada vuelta de
-   30°, cada músculo de la ficha está marcado (rojo los principales, azul los secundarios); no se dibujan los que no trabajan; el cuerpo no
-   tiene partes con opacidad ni con la clase del lado lejano */
-test('v111: todos los músculos de la ficha marcados desde cualquier ángulo, sin transparencias', () => {
+/* v111 (Juan: "los músculos aparecen a manchas sueltas"; "que nada se transparente ni se ponga negro") y v112 (Juan: "el abdomen se ve a
+   través de la espalda"; "cada músculo se vea solo cuando su cara mira a la cámara"): sin músculos apagados ni partes aclaradas; de frente
+   se ve el cuádriceps y no el isquio, de atrás al revés; el abdomen no aparece de espaldas; y desde la cámara recomendada están todos los
+   al menos un principal en algún momento del recorrido */
+test('v112: cada músculo solo de frente a la cámara; sin transparencias ni músculos apagados', () => {
   let n = 0;
   for (const e of EX) { const D = MKD[e.id]; if (!D || !M3.de(D)) continue;
     for (let yaw = 0; yaw < 360; yaw += 30) {
       const s = MK.svg(D, { u: .5, raw: 1, cam: { yaw, pitch: 15 } });
-      for (const m of e.p) if (m !== 'cardio') assert.match(s, new RegExp('mk-mp m-' + m + '"'), e.id + ' yaw ' + yaw + ': falta el principal ' + m);
-      for (const m of e.s) if (m !== 'cardio' && !e.p.includes(m)) assert.match(s, new RegExp('mk-ms m-' + m + '"'), e.id + ' yaw ' + yaw + ': falta el secundario ' + m);
       assert.doesNotMatch(s, /mk-m0|mk-far|mk-lejos/, e.id + ' yaw ' + yaw + ': músculo apagado o parte aclarada');
       assert.doesNotMatch(s, /class="mk-(?:tr|th|sh|ua|fa|hd|ft)[^"]*"[^>]*opacity/, e.id + ' yaw ' + yaw + ': parte del cuerpo con opacidad');
-      n++; } }
+      n++; }
+    const todos = [0, .25, .5, .75, 1].map(u => MK.svg(D, { u, raw: 1 })).join('');
+    assert.ok(e.p.some(m => new RegExp('mk-mp m-' + m + '"').test(todos)) || e.p.includes('cardio'), e.id + ': ningún principal se ve desde la cámara recomendada'); }
   assert.ok(n >= 154 * 12, 'recorrió ' + n + ' cuadros');
+  const S = yaw => MK.svg(MKD.squat, { u: .5, raw: 1, cam: { yaw, pitch: 15 } });
+  assert.match(S(0), /m-cuadriceps"/); assert.doesNotMatch(S(0), /m-isquios"/, 'de frente no se ve el isquio');
+  assert.match(S(180), /m-isquios"/); assert.doesNotMatch(S(180), /m-cuadriceps"|m-abs"/, 'de atrás no se ven el cuádriceps ni el abdomen');
+});
+
+/* v112 (Juan: "en press plano los muslos y las rodillas salen gris oscuro; las rodillas se cambian y se superponen al moverse"): la animación
+   de la ficha, congelada en cada cuadro de la ida, muestra exactamente los elementos de ese cuadro (mismas formas y posiciones) y, en cada
+   par que se toca en la pantalla, en el mismo orden de pintado que el cuadro dibujado solo */
+test('v112: la animación de la ficha respeta el orden de pintado de cada cuadro', () => {
+  const ESQ = g('ESQ'), attr = (t, a) => (t.match(new RegExp(' ' + a + '="([^"]*)"')) || [])[1];
+  const forma = t => { const n = a => +attr(t, a), w = (n('stroke-width') || 0) / 2; if (attr(t, 'x1') != null) return [n('x1'), n('y1'), n('x2'), n('y2'), w];
+    if (/^<circle/.test(t)) return [n('cx'), n('cy'), n('cx'), n('cy'), n('r') + w]; return null; };
+  const dp = (x, y, s) => { const vx = s[2] - s[0], vy = s[3] - s[1], l = vx * vx + vy * vy, k = l ? Math.max(0, Math.min(1, ((x - s[0]) * vx + (y - s[1]) * vy) / l)) : 0; return Math.hypot(x - s[0] - k * vx, y - s[1] - k * vy); };
+  const toca = (a, b) => { const p = forma(a), q = forma(b); if (!p || !q) return false; const o = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (o(p[0], p[1], p[2], p[3], q[0], q[1]) * o(p[0], p[1], p[2], p[3], q[2], q[3]) < 0 && o(q[0], q[1], q[2], q[3], p[0], p[1]) * o(q[0], q[1], q[2], q[3], p[2], p[3]) < 0) return true;
+    return Math.min(dp(p[0], p[1], q), dp(p[2], p[3], q), dp(q[0], q[1], p), dp(q[2], q[3], p)) < p[4] + q[4] - .3; };
+  /* el valor de una animación en el momento t (discreta: el último cambio antes de t; continua: el valor en ese momento exacto) */
+  const enT = (anims, nombre, t, base) => { const a = anims.find(x => x.n === nombre); if (!a) return base; const kt = a.kt.map(Number);
+    if (a.disc) { let v = a.v[0]; kt.forEach((k, i) => { if (k <= t + 1e-6) v = a.v[i]; }); return v; }
+    const i = kt.findIndex(k => Math.abs(k - t) < 1e-4); assert.ok(i >= 0, 'falta el momento ' + t + ' en ' + nombre); return a.v[i]; };
+  const anims = h => [...h.matchAll(/<animate attributeName="([^"]+)"(?: calcMode="(discrete)")? values="([^"]*)" keyTimes="([^"]*)"/g)].map(m => ({ n: m[1], disc: !!m[2], v: m[3].split(';'), kt: m[4].split(';') }));
+  for (const id of ['bench', 'squat', 'pullup', 'deadlift', 'pushup', 'muscleup', 'russian', 'dips']) {
+    const D = M3.de(MKD[id]), musc = MK.muscDe(MKD[id], id), s = MK.svg(MKD[id], { noGrip: 1 }), body = s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    const grupos = /^<g visibility=/.test(body) ? [...body.matchAll(/<g visibility="(\w+)">((?:<animate attributeName="visibility"[^>]*\/>)?)([\s\S]*?)<\/g>(?=<g visibility=|$)/g)].map(m => ({ ini: m[1], an: anims(m[2]), h: m[3] })) : [{ ini: 'visible', an: [], h: body }];
+    for (let i = 0; i <= 12; i++) {
+      const t = .45 * i / 12, G = grupos.filter(x => enT(x.an, 'visibility', t, x.ini) === 'visible');
+      assert.equal(G.length, 1, id + ' cuadro ' + i + ': se ven ' + G.length + ' grupos');
+      const A = [...G[0].h.matchAll(/<(line|circle|ellipse|polygon|path)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g)].map(m => { const an = anims(m[3] || ''); let tag = '<' + m[1] + m[2] + '/>';
+        if (enT(an, 'visibility', t, / visibility="hidden"/.test(m[2]) ? 'hidden' : 'visible') === 'hidden') return null;
+        tag = tag.replace(' visibility="hidden"', ''); for (const a of an) if (a.n !== 'visibility') tag = tag.replace(new RegExp(' ' + a.n + '="[^"]*"'), ' ' + a.n + '="' + enT(an, a.n, t) + '"'); return tag; }).filter(Boolean);
+      const E = M3.cuadroEls(D, ESQ.ease(i / 12), { musc }).flatMap(p => p.els);
+      { const sa = new Set(A), se = new Set(E), sobra = A.filter(x => !se.has(x)), falta = E.filter(x => !sa.has(x));
+        assert.ok(!sobra.length && !falta.length && A.length === E.length, id + ' cuadro ' + i + ': no son los mismos elementos (de más: ' + sobra.slice(0, 2).join(' ') + ' · faltan: ' + falta.slice(0, 2).join(' ') + ' · ' + A.length + ' contra ' + E.length + ')'); }
+      const pos = new Map(A.map((x, k) => [x, k]));
+      for (let x = 0; x < E.length; x++) for (let y = x + 1; y < E.length; y++) if (toca(E[x], E[y]))
+        assert.ok(pos.get(E[x]) < pos.get(E[y]), id + ' cuadro ' + i + ': orden cambiado entre ' + attr(E[x], 'class') + ' y ' + attr(E[y], 'class'));
+    }
+  }
+});
+
+/* v112 (Juan: "el círculo del piso queda afuera del cuerpo"): el piso va centrado debajo del cuerpo en todos los ejercicios */
+test('v112: el piso centrado debajo del cuerpo', () => {
+  for (const id of M3.ON) { const D = M3.de(MKD[id]); M3.encuadre(D); const P = (D.eq || []).find(e => e.t === 'piso'); if (!P) continue;
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    for (let i = 0; i <= 12; i++) { const J = M3.jointsAt(D, i / 12); for (const k of ['P', 'N', 'H', 'KL', 'KR', 'AL', 'AR', 'TL', 'TR']) if (J[k]) { x0 = Math.min(x0, J[k][0]); x1 = Math.max(x1, J[k][0]); z0 = Math.min(z0, J[k][2]); z1 = Math.max(z1, J[k][2]); } }
+    assert.ok(Math.hypot(P.c[0] - (x0 + x1) / 2, P.c[2] - (z0 + z1) / 2) < 8, id + ': el piso no está debajo del cuerpo');
+  }
 });

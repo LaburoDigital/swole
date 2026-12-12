@@ -352,7 +352,7 @@
   /* ---- 49. curl femoral sentado: cadera ~90, rodilla de 5 a ~105; el rodillo detrás del tobillo y otro sobre los muslos ---- */
   {const base=Object.assign({P:[0,24,0],up:nz([0,1,-.15]),fwd:[0,0,1],cuello:0},lados(m=>({G:[m*13,23,2],codo:[m*.4,-1,0]})));
     const pose=rod=>piernas(base,90,6,rod,null,{pie:[0,-.1,1],sinRodillaPie:1});
-    D.seatlegcurl=Object.assign({cam:{yaw:60,pitch:12},apoyo:[],eq:[piso(28,[0,0,10]),losa([0,18.25,4],[1,0,0],[0,1,0],[0,0,1],[8,1.75,10]),losa([0,40,-9],[1,0,0],[0,0,1],nz([0,1,-.15]),[8,1.75,17],'tq-banco','tq-banco-t',-6),pata(0,16.5,4),
+    D.seatlegcurl=Object.assign({cam:{yaw:60,pitch:5},apoyo:[],eq:[piso(28,[0,0,10]),losa([0,18.25,4],[1,0,0],[0,1,0],[0,0,1],[8,1.75,10]),losa([0,40,-9],[1,0,0],[0,0,1],nz([0,1,-.15]),[8,1.75,17],'tq-banco','tq-banco-t',-6),pata(0,16.5,4),
       {t:'rodillo',a:[-10,29.5,14],b:[10,29.5,14],w:5},{t:'rodillo',rel:['AL','AR'],a:[-8,-1,-2],b:[8,-1,-2],w:5}]},{A:pose(5),fases:[.33,.67].map(u=>Object.assign({u},pose(5+100*u))),B:pose(105)});}
   /* ---- 50 y 51. abductores y aductores: sentado (cadera ~90, rodilla ~90), las rodillas de juntas a ~40° de cada lado ---- */
   {const base=Object.assign({P:[0,24,0],up:nz([0,1,-.1]),fwd:[0,0,1],cuello:0},lados(m=>({G:[m*13,23,2],codo:[m*.4,-1,0]})));
@@ -403,7 +403,7 @@
       A:pose(15),B:pose(-40)};}
   {const T=m=>[m*6,10,26],pose=ang=>{const K=Object.assign({P:[0,30,0],up:[0,1,0],fwd:[0,0,1],cuello:0},{L:tobillo(ang,1,T(1)),R:tobillo(ang,-1,T(-1))});
       const J=M3.joints(Object.assign({},K,{L:{},R:{}}));for(const sd of ['L','R'])K[sd]=Object.assign({},K[sd],{G:add(J['H'+sd],[0,11,17]),codo:[sd==='L'?1:-1,-1,0]});return K;};
-    D.seatedcalf={cam:{yaw:65,pitch:12},apoyo:[],eq:[piso(28,[0,0,12],[]),losa([0,24.25,2],[1,0,0],[0,1,0],[0,0,1],[8,1.75,9]),pata(0,22.5,2),losa([0,5,31],[1,0,0],[0,1,0],[0,0,1],[12,5,5]),{t:'rodillo',rel:['KL','KR'],a:[-10,3.5,-2],b:[10,3.5,-2],w:5}],
+    D.seatedcalf={cam:{yaw:120,pitch:12},apoyo:[],eq:[piso(28,[0,0,12],[]),losa([0,24.25,2],[1,0,0],[0,1,0],[0,0,1],[8,1.75,9]),pata(0,22.5,2),losa([0,5,31],[1,0,0],[0,1,0],[0,0,1],[12,5,5]),{t:'rodillo',rel:['KL','KR'],a:[-10,3.5,-2],b:[10,3.5,-2],w:5}],
       A:pose(15),B:pose(-40)};}
 })();
 /* ===== SW-13, lote 4 (EX 61–77; fichas en .equipo/SW-13/tecnica/lote4.md) ===== */
@@ -461,7 +461,7 @@
       const K=Object.assign({P,up,fwd:nz(perp([0,-1,0],up)),face:[0,-1,0],cuello:-10,pelvis:-10,columna:{lumbar:0,dorsal:8},escapulas:{pro:8,elev:-3}},lados(m=>({A:[m*6,2,-19],pie:[0,-.2,-1],rodilla:[0,-1,.2],sinRodillaPie:1,codo:[m*.3,1,-.3]})));
       const J=J0(K);const S=J.SL,R=30.95,dz=Math.sqrt(Math.max(0,R*R-(S[1]-4)**2));for(const [sd,m] of [['L',1],['R',-1]])K[sd].G=[m*7,4,J['S'+sd][2]+dz];return K;};
     const A=pose(8,82),B=pose(52,95);
-    D.abwheel={cam:{yaw:60,pitch:12},apoyo:[],eq:[piso(34,[0,0,24],[]),{t:'bola',rel:['GL','GR'],c:[0,0,0],r:4,cls:'tq-plate',dk:-.3}],A,fases:[.2,.4,.6,.8].map(u=>Object.assign({u},pose(8+44*u,82+13*u))),B};}
+    D.abwheel={cam:{yaw:60,pitch:5},apoyo:[],eq:[piso(34,[0,0,24],[]),{t:'bola',rel:['GL','GR'],c:[0,0,0],r:4,cls:'tq-plate',dk:-.3}],A,fases:[.2,.4,.6,.8].map(u=>Object.assign({u},pose(8+44*u,82+13*u))),B};}
   /* ---- 67. escaladores: plancha alta (brazos estirados bajo los hombros); una rodilla llega bajo el pecho (cadera ~110, rodilla ~115) ---- */
   {const K1=flexionG({apoyo:[0,8.4,-62],tec:{escapulas:{pro:8,elev:-3}},mano:manoPiso(10.5,1)},3);
     /* la cadera un poco más alta que la línea (la ficha deja hasta 15°): el tronco gira sobre los hombros, que quedan donde estaban; con la
