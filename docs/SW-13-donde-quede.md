@@ -82,6 +82,18 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - Visor (`js/visor.js` `visCueVer` y app.css): la lista de pasos para siempre al principio de un paso (también con el dedo: `scroll-snap`), con lugar al final para que el último pueda quedar arriba, y abajo se funde.
 - Pruebas nuevas en `tests/tres-d.test.js`: la animación congelada en cada cuadro de la ida tiene los mismos elementos que el cuadro solo y el mismo orden en cada par que se toca (8 ejercicios); de frente no se ve el isquio y de atrás ni el cuádriceps ni el abdomen; el piso centrado.
 
+## v113 (12/12): el cuerpo más redondeado, y la ficha animada con JS
+- Juan: "mejorá el cuerpo actual sin cambiarlo por una figura nueva: formas más redondeadas, proporciones más reales y articulaciones que no se noten".
+- Cuerpo (`js/macaco3d.js`, `piezas()`):
+  - cada parte de brazo y pierna es un contorno (`polygon.mk-pz`, relleno piel y borde del color del fondo), con 5 estaciones: el ancho crece de la articulación al músculo y vuelve a afinarse en curva suave (`miembro()`); el gemelo va corrido hacia atrás;
+  - rodillas, codos y hombros: `costura()` repinta un tramo corto de cada lado, sin borde, para tapar la unión;
+  - el torso es un contorno de cadera a hombros (cintura más fina, pecho más ancho, ancho según desde dónde se lo mira), con cuello;
+  - la cabeza se dibuja un poco más chica (`HEAD*.88`).
+  - En las miniaturas quietas los contornos van con 3 estaciones (más livianas).
+- La animación de la ficha ya no es SMIL: el grupo `g.m3a[data-m3]` lo redibuja JS (`animPaso` con requestAnimationFrame, 48 cuadros por recorrido guardados en memoria, `animU` da el momento y el fundido de los saltos). Cada momento es el cuadro entero con su orden de pintado. Con la CPU 4× va a ~25 ms por cuadro (como la v111; la v112 con SMIL agrupado iba a ~72). Con "movimiento reducido" se queda quieta en el medio.
+- Vuelos posteriores: cámara 120/18 (desde 150 el hombro trasero no se veía).
+- Revisado girando: sentadilla, flexiones, curl, dominadas, banca (animada), peso muerto. `negros.js`: solo la pared.
+
 ## Swole en pausa (desde el 11/12/2026). Para retomar
 Leer esta nota. Pendiente, en orden:
 1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.

@@ -16,7 +16,7 @@ const CAMARA = { squat: [35, 15], bench: [130, 30], pullup: [150, 15], deadlift:
   incbench: [130, 25], declbench: [125, 25], dbpress: [130, 30], incdbpress: [130, 25], dbfly: [30, 18], cablefly: [35, 12], pushup: [50, 0], declpushup: [55, 20],
   chestpress: [40, 15], pecdeck: [40, 20], latpull: [40, 12], row: [125, 15], dbrow: [-125, 20], cablerow: [55, 15], facepull: [-140, 12], shrug: [150, 15],
   /* lote 2 */
-  chinup: [35, 10], assistpull: [150, 12], machrow: [60, 15], pullover: [-60, 12], ohp: [35, 10], dbohp: [35, 10], lateral: [30, 10], machpress: [35, 10], frontraise: [55, 10], reardelt: [150, 18], uprightrow: [35, 10], curl: [50, 10], dbcurl: [50, 10], hammer: [50, 10], pushdown: [130, 10], skull: [30, 18], wrist: [55, 15], preacher: [60, 15], cablecurl: [50, 10], ohtri: [60, 15],
+  chinup: [35, 10], assistpull: [150, 12], machrow: [60, 15], pullover: [-60, 12], ohp: [35, 10], dbohp: [35, 10], lateral: [30, 10], machpress: [35, 10], frontraise: [55, 10], reardelt: [120, 18], uprightrow: [35, 10], curl: [50, 10], dbcurl: [50, 10], hammer: [50, 10], pushdown: [130, 10], skull: [30, 18], wrist: [55, 15], preacher: [60, 15], cablecurl: [50, 10], ohtri: [60, 15],
   /* lote 3 */
   kickback: [65, 25], frontsquat: [35, 15], legpress: [85, 12], legext: [60, 12], legcurl: [65, 15], rdl: [125, 15], hipthrust: [120, 10], seatlegcurl: [60, 5], hipabd: [120, 30], hipadd: [25, 30], glutekick: [-60, 12], lunge: [65, 10], bulgarian: [65, 12], hacksquat: [60, 15], goblet: [35, 15], stepup: [60, 12], smithsquat: [35, 15], calf: [150, 10], seatedcalf: [120, 12],
   /* lote 4 */
@@ -141,8 +141,10 @@ test('3D: nada se sale del dibujo, ni con la cámara recomendada ni girando (yaw
 
 /* el rendimiento por cuadro va aparte, en tests/rendimiento3d.serie.js, que npm test corre solo después de estos (en paralelo con los
    otros archivos, la carga de la máquina lo hacía fallar con un ejercicio distinto cada vez) */
+/* v113: la ficha se anima con JS (un <g class="m3a" data-m3>): el cuadro cambia a lo largo del recorrido */
 test('3D: la ficha anima los cuadros', () => {
-  for (const id of M3.ON) assert.match(MK.svg(MKD[id], {}), /<animate attributeName="(x1|cx|d|points)"/, id + ': la ficha no se mueve');
+  for (const id of M3.ON) { const m = MK.svg(MKD[id], {}).match(/<g class="m3a" data-m3="([^"]+)">/); assert.ok(m, id + ': la ficha no se mueve');
+    assert.notEqual(M3.animCuadro(m[1], 0), M3.animCuadro(m[1], 24), id + ': el cuadro no cambia en el recorrido'); }
 });
 
 test('visor: girar cambia la cámara (con su propia caché) y "Vista recomendada" la devuelve', () => {
@@ -223,39 +225,17 @@ test('v112: cada músculo solo de frente a la cámara; sin transparencias ni mú
   assert.match(S(180), /m-isquios"/); assert.doesNotMatch(S(180), /m-cuadriceps"|m-abs"/, 'de atrás no se ven el cuádriceps ni el abdomen');
 });
 
-/* v112 (Juan: "en press plano los muslos y las rodillas salen gris oscuro; las rodillas se cambian y se superponen al moverse"): la animación
-   de la ficha, congelada en cada cuadro de la ida, muestra exactamente los elementos de ese cuadro (mismas formas y posiciones) y, en cada
-   par que se toca en la pantalla, en el mismo orden de pintado que el cuadro dibujado solo */
-test('v112: la animación de la ficha respeta el orden de pintado de cada cuadro', () => {
-  const ESQ = g('ESQ'), attr = (t, a) => (t.match(new RegExp(' ' + a + '="([^"]*)"')) || [])[1];
-  const forma = t => { const n = a => +attr(t, a), w = (n('stroke-width') || 0) / 2; if (attr(t, 'x1') != null) return [n('x1'), n('y1'), n('x2'), n('y2'), w];
-    if (/^<circle/.test(t)) return [n('cx'), n('cy'), n('cx'), n('cy'), n('r') + w]; return null; };
-  const dp = (x, y, s) => { const vx = s[2] - s[0], vy = s[3] - s[1], l = vx * vx + vy * vy, k = l ? Math.max(0, Math.min(1, ((x - s[0]) * vx + (y - s[1]) * vy) / l)) : 0; return Math.hypot(x - s[0] - k * vx, y - s[1] - k * vy); };
-  const toca = (a, b) => { const p = forma(a), q = forma(b); if (!p || !q) return false; const o = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-    if (o(p[0], p[1], p[2], p[3], q[0], q[1]) * o(p[0], p[1], p[2], p[3], q[2], q[3]) < 0 && o(q[0], q[1], q[2], q[3], p[0], p[1]) * o(q[0], q[1], q[2], q[3], p[2], p[3]) < 0) return true;
-    return Math.min(dp(p[0], p[1], q), dp(p[2], p[3], q), dp(q[0], q[1], p), dp(q[2], q[3], p)) < p[4] + q[4] - .3; };
-  /* el valor de una animación en el momento t (discreta: el último cambio antes de t; continua: el valor en ese momento exacto) */
-  const enT = (anims, nombre, t, base) => { const a = anims.find(x => x.n === nombre); if (!a) return base; const kt = a.kt.map(Number);
-    if (a.disc) { let v = a.v[0]; kt.forEach((k, i) => { if (k <= t + 1e-6) v = a.v[i]; }); return v; }
-    const i = kt.findIndex(k => Math.abs(k - t) < 1e-4); assert.ok(i >= 0, 'falta el momento ' + t + ' en ' + nombre); return a.v[i]; };
-  const anims = h => [...h.matchAll(/<animate attributeName="([^"]+)"(?: calcMode="(discrete)")? values="([^"]*)" keyTimes="([^"]*)"/g)].map(m => ({ n: m[1], disc: !!m[2], v: m[3].split(';'), kt: m[4].split(';') }));
+/* v112 (Juan: "en press plano los muslos y las rodillas salen gris oscuro; las rodillas se cambian y se superponen al moverse") y v113: la
+   ficha animada muestra en cada momento el cuadro entero de ese punto del recorrido (dibujado solo, con su orden de pintado), no piezas de
+   otros cuadros; el recorrido va y vuelve en 2,8 s con una pausa arriba */
+test('v113: la ficha animada pinta en cada momento el cuadro de ese punto del recorrido', () => {
+  const ESQ = g('ESQ');
   for (const id of ['bench', 'squat', 'pullup', 'deadlift', 'pushup', 'muscleup', 'russian', 'dips']) {
-    const D = M3.de(MKD[id]), musc = MK.muscDe(MKD[id], id), s = MK.svg(MKD[id], { noGrip: 1 }), body = s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-    const grupos = /^<g visibility=/.test(body) ? [...body.matchAll(/<g visibility="(\w+)">((?:<animate attributeName="visibility"[^>]*\/>)?)([\s\S]*?)<\/g>(?=<g visibility=|$)/g)].map(m => ({ ini: m[1], an: anims(m[2]), h: m[3] })) : [{ ini: 'visible', an: [], h: body }];
-    for (let i = 0; i <= 12; i++) {
-      const t = .45 * i / 12, G = grupos.filter(x => enT(x.an, 'visibility', t, x.ini) === 'visible');
-      assert.equal(G.length, 1, id + ' cuadro ' + i + ': se ven ' + G.length + ' grupos');
-      const A = [...G[0].h.matchAll(/<(line|circle|ellipse|polygon|path)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g)].map(m => { const an = anims(m[3] || ''); let tag = '<' + m[1] + m[2] + '/>';
-        if (enT(an, 'visibility', t, / visibility="hidden"/.test(m[2]) ? 'hidden' : 'visible') === 'hidden') return null;
-        tag = tag.replace(' visibility="hidden"', ''); for (const a of an) if (a.n !== 'visibility') tag = tag.replace(new RegExp(' ' + a.n + '="[^"]*"'), ' ' + a.n + '="' + enT(an, a.n, t) + '"'); return tag; }).filter(Boolean);
-      const E = M3.cuadroEls(D, ESQ.ease(i / 12), { musc }).flatMap(p => p.els);
-      { const sa = new Set(A), se = new Set(E), sobra = A.filter(x => !se.has(x)), falta = E.filter(x => !sa.has(x));
-        assert.ok(!sobra.length && !falta.length && A.length === E.length, id + ' cuadro ' + i + ': no son los mismos elementos (de más: ' + sobra.slice(0, 2).join(' ') + ' · faltan: ' + falta.slice(0, 2).join(' ') + ' · ' + A.length + ' contra ' + E.length + ')'); }
-      const pos = new Map(A.map((x, k) => [x, k]));
-      for (let x = 0; x < E.length; x++) for (let y = x + 1; y < E.length; y++) if (toca(E[x], E[y]))
-        assert.ok(pos.get(E[x]) < pos.get(E[y]), id + ' cuadro ' + i + ': orden cambiado entre ' + attr(E[x], 'class') + ' y ' + attr(E[y], 'class'));
-    }
+    const D = M3.de(MKD[id]), musc = MK.muscDe(MKD[id], id), k = MK.svg(MKD[id], {}).match(/data-m3="([^"]+)"/)[1];
+    for (const q of [0, 12, 24, 36, 48]) assert.equal(M3.animCuadro(k, q), M3.svgCuadro(D, ESQ.ease(q / 48), { musc }), id + ' momento ' + q);
   }
+  const D = M3.de(MKD.bench);
+  assert.equal(M3.animU(D, 0).u, 0); assert.equal(M3.animU(D, 1.26).u, 1); assert.equal(M3.animU(D, 1.4).u, 1); assert.ok(Math.abs(M3.animU(D, 2.17).u - .5) < .01);
 });
 
 /* v112 (Juan: "el círculo del piso queda afuera del cuerpo"): el piso va centrado debajo del cuerpo en todos los ejercicios */

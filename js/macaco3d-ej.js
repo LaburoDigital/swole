@@ -249,7 +249,7 @@
     D.frontraise={cam:{yaw:55,pitch:10},apoyo:['pies'],eq:[piso(),{t:'db3',at:'GL',ax:'lat'},{t:'db3',at:'GR',ax:'lat'}],...arco(base,[8,5,10],[90,5,10],(J,m)=>[0,1,0])};}
   /* ---- 30. vuelos posteriores: bisagra con el tronco a ~75°, rodillas ~20; codos en ~20; arriba el brazo en línea con el tronco ---- */
   {const base=Object.assign(parado(75,6,37.5,-10),{cuello:-15,escapulas:{pro:5,elev:0}});
-    D.reardelt=Object.assign({cam:{yaw:150,pitch:18},apoyo:['pies'],eq:[piso(28,[0,0,4]),{t:'db3',at:'GL',ax:'fwd'},{t:'db3',at:'GR',ax:'fwd'}]},arco(t=>Object.assign({},base,{escapulas:{pro:5-20*t,elev:-3*t}}),[90,0,20],[88,82,20],(J,m)=>[0,-1,0]));}
+    D.reardelt=Object.assign({cam:{yaw:120,pitch:18},apoyo:['pies'],eq:[piso(28,[0,0,4]),{t:'db3',at:'GL',ax:'fwd'},{t:'db3',at:'GR',ax:'fwd'}]},arco(t=>Object.assign({},base,{escapulas:{pro:5-20*t,elev:-3*t}}),[90,0,20],[88,82,20],(J,m)=>[0,-1,0]));}
   /* ---- 31. remo al mentón: tronco vertical, agarre 1,1×; arriba la barra en el pecho alto y los codos a la altura de los hombros ---- */
   {const base=Object.assign(parado(0,6,40.4),{escapulas:{pro:0,elev:0}});
     const A=Object.assign({},base,{bar:{colgada:5,ax:[1,0,0]}},lados(m=>Object.assign({},base[m>0?'L':'R'],{barra:10,codo:[m*1,1,-.2]})));

@@ -2068,3 +2068,6 @@ html{background-color:var(--bg);background-image:
    sigue en vez de verse cortada */
 .vis-cues{scroll-snap-type:y mandatory;scroll-padding-top:0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);padding-bottom:18px}
 .vis-cues li{scroll-snap-align:start}
+
+/* v113: el contorno de brazos, piernas y torso: un polígono de piel con el borde del color del fondo (como el de las líneas) */
+.mk .mk-pz{fill:var(--mk-piel)}.mk polygon.mk-pz{stroke:var(--bg)!important;stroke-linejoin:round}

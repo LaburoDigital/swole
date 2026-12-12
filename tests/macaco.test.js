@@ -82,8 +82,10 @@ test('todo ejercicio que no es de segundos se mueve (entre A y B o, si va por fa
 });
 
 test('los saltos que se desplazan van solo de ida (no se rebobinan en el aire)', () => {
-  for (const id of ['broadjump', 'boxjump']) { assert.ok(MKD[id].fwd, id + ' sin fwd'); const s = MK.svg(MKD[id]); assert.ok(s.includes('attributeName="opacity"'), id + ': sin fundido al volver'); }
-  assert.ok(!MK.svg(MKD.skater).includes('attributeName="opacity"'), 'el patinador va y vuelve: es el ejercicio');
+  /* v113: la ficha se anima con JS (M3.animU da el momento y la opacidad en cada instante del ciclo de 2,8 s) */
+  const M3 = g('M3'), fundido = D => [0, .5, 1, 1.5, 2, 2.5, 2.75].some(t => M3.animU(M3.de(D), t).op < 1);
+  for (const id of ['broadjump', 'boxjump']) { assert.ok(MKD[id].fwd, id + ' sin fwd'); assert.ok(fundido(MKD[id]), id + ': sin fundido al volver'); }
+  assert.ok(!fundido(MKD.skater), 'el patinador va y vuelve: es el ejercicio');
 });
 
 test('la barra fija de costado se ve de punta, nunca a lo largo', () => {
