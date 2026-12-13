@@ -314,7 +314,9 @@ const ACTIONS={
   goalDel(v){db.goals=(db.goals||[]).filter(g=>g.id!==v);save();render();},
   sportTog(v){const p=db.profile;if(!p)return;p.sports=p.sports||[];const i=p.sports.indexOf(v);if(i>=0){p.sports.splice(i,1);Object.keys(p.week||{}).forEach(d=>{if((p.week[d].act||'').endsWith(':'+v))p.week[d].act='';});}else p.sports.push(v);save();render();},
   weekAct(v){const[d,a]=v.split('|'),p=db.profile;p.week=p.week||{};const w=p.week[d]=p.week[d]||{};w.act=a;if(a&&w.gym==='solo')w.gym='ask';if(!a&&w.gym&&w.gym!=='solo')w.gym='solo';save();render();},
-  weekTrains(v){const p=db.profile;if(!p)return;p.trains=+v;save();render();},
+  weekTrains(v){const p=db.profile;if(!p)return;p.trains=+v;save();render();
+    /* v114: los días que aparecen quedan a la vista, arriba de la barra de abajo de la hoja */
+    setTimeout(()=>{const w=document.querySelector('.msheet .wdays'),s=w&&w.closest&&w.closest('.msheet');if(s&&s.scrollTo)s.scrollTo({top:s.scrollHeight,behavior:'smooth'});},60);},
   weekDay(v){const p=db.profile;if(!p)return;p.week=p.week||{};const w=p.week[v]=p.week[v]||{};w.gym=w.gym?'':(w.act?'ask':'solo');save();render();},
   weekGym(v){const[d,g]=v.split('|'),p=db.profile;p.week=p.week||{};const w=p.week[d]=p.week[d]||{};w.gym=g;save();render();},
   onbSport(v){const d=S.modal.d;d.sports=d.sports||[];if(!v)d.sports=[];else{const i=d.sports.indexOf(v);if(i>=0)d.sports.splice(i,1);else d.sports.push(v);}renderModal();},
@@ -622,6 +624,9 @@ const ACTIONS={
   },
   rDelAsk(){const id=S.modal.d.id,i=db.routines.findIndex(r=>r.id===id);if(i<0)return;const r=db.routines[i],pl=JSON.parse(JSON.stringify(db.plan));
     ACTIONS.rDelGo(id);buzz(10);toast('Rutina eliminada',()=>{if(db.routines.some(x=>x.id===id))return;db.routines.splice(Math.min(i,db.routines.length),0,r);db.plan=pl;save();render();});},
+  /* v114: la semana liviana se pone (y se saca) a mano, por 7 días */
+  rLight(v){const r=db.routines.find(x=>x.id===v);if(!r)return;if(dlOn(r))delete r.dl;else r.dl=today();save();render();buzz(10);
+    toast(r.dl?'Semana liviana hasta el '+longDate(addDays(r.dl,6))+': menos series y un poco menos de peso':'Semana liviana sacada');},
   rDelGo(v){
     db.routines=db.routines.filter(r=>r.id!==v);
     Object.keys(db.plan).forEach(k=>{db.plan[k]=db.plan[k].filter(x=>x!==v);if(!db.plan[k].length)delete db.plan[k];});

@@ -205,13 +205,14 @@ function missionsCard(){
 }
 
 /* ============ Bloques de 4 semanas con descarga ============ */
-/* rutinas armadas por la app: 4 semanas subiendo y la 5.ª de descarga (menos series, ~90 % del peso) */
+/* v114 (Juan: "me dice que estoy en pausa sin que yo la ponga"): antes las rutinas armadas por la app pasaban solas a una semana de descarga
+   cada 5 semanas. Ahora la semana liviana (menos series, ~90 % del peso) es solo si la ponés a mano en la rutina, y dura 7 días */
+const dlOn=r=>!!(r&&r.dl&&today()>=r.dl&&today()<addDays(r.dl,7));
 function blockWeek(r){
-  if(!r||!r.gen||r.skill||!r.since)return null;
-  const w=Math.max(0,Math.floor((parseK(today())-parseK(r.since))/864e5/7));
-  return{w:w%5,n:Math.floor(w/5)+1,deload:w%5===4};
+  if(!r||r.skill||r.pl||!dlOn(r))return null;
+  return{deload:true,until:addDays(r.dl,7)};
 }
-const blockTxt=b=>b?(b.deload?'Semana de descarga':'Semana '+(b.w+1)+' de 4'+(b.w===3?' · la próxima es de descarga':'')):'';
+const blockTxt=b=>b&&b.deload?'Semana liviana':'';
 
 /* ============ Importar desde Hevy o Strong (CSV) ============ */
 function parseCSV(text){
@@ -1090,7 +1091,7 @@ function coachTips(){
   if(!Sync.user()&&logs.length>=5&&!hide.bkp){const lb=db.settings.lastBackup,dd=lb?Math.round((parseK(t)-parseK(String(lb).slice(0,10)))/864e5):999;
     if(dd>=21)out.push({id:'bkp',i:'cloud',tone:'warn',txt:'Tus '+logs.length+' entrenos están solo en este dispositivo'+(lb?' y la última copia es de hace '+dd+' días':'')+'. Creá una cuenta gratis o bajá una copia desde Perfil.',a:'profile',al:'Ir a Perfil'});}
   /* 1. hace mucho que no entrenás */
-  if(gap>=8)out.push({id:'gap',i:'play',tone:'warn',txt:'Hace '+gap+' días que no entrenás. Volvé con una sesión corta y liviana: lo importante es retomar.',a:'todayGo',al:'Entreno de hoy'});
+  if(gap>=8)out.push({id:'gap',i:'play',tone:'warn',txt:'Hace '+gap+' días que no entrenás. Volvé con una sesión corta y liviana: lo importante es retomar.',a:db.routines.length?'todayGo':'genOpen',al:db.routines.length?'Entreno de hoy':'Armame una rutina'});
   /* 2. estancado: 4+ sesiones en 6 semanas y las últimas 3 no superan a las anteriores */
   const st=rankedList().map(x=>stallOf(x.ex.id)).filter(x=>x&&!fixOf(x.ex.id)).map(x=>x.ex);
   if(st.length)out.push({id:'stall-'+st[0].id,i:'swap',tone:'warn',txt:shortN(st[0].n)+' no sube hace un par de semanas. Elegí un plan para destrabarlo: una semana liviana, cambiar las repeticiones o probar una variante.',a:'exInfo',v:st[0].id,al:'Elegir un plan'});

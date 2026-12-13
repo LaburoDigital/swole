@@ -351,7 +351,7 @@ function startSession(rid,dk,adhoc){
   if(r&&r.rest)db.settings.rest=r.rest;
   const bw=adhoc||(r&&r.pl)?null:blockWeek(r);
   const its=(r?r.items:[]).map(it=>bw&&bw.deload?Object.assign({},it,{sets:Math.max(2,Math.round(it.sets*.6))}):it);
-  db.active={id:uid(),date:dk||today(),routineId:r&&!adhoc?r.id:null,name:r?r.name+(bw&&bw.deload?' · descarga':''):'Entrenamiento libre',t0:Date.now(),note:'',entries:its.map(it=>mkEntry(it.ex,it.sets,it.reps,it.warm))};
+  db.active={id:uid(),date:dk||today(),routineId:r&&!adhoc?r.id:null,name:r?r.name+(bw&&bw.deload?' · liviana':''):'Entrenamiento libre',t0:Date.now(),note:'',entries:its.map(it=>mkEntry(it.ex,it.sets,it.reps,it.warm))};
   if(r&&r.pl&&!adhoc)plApply(r,db.active);
   if(r&&r.p531&&!adhoc)apply531(r,db.active);
   /* si dormiste mal: un poco menos de peso y una serie menos; si dormiste bárbaro, a buscar récord */
@@ -360,7 +360,7 @@ function startSession(rid,dk,adhoc){
     setTimeout(()=>toast('Dormiste mal: hoy bajé un 10 % el peso y una serie por ejercicio. Venir ya suma.'),400);}
   else if(sl===5)setTimeout(()=>toast('Dormiste bárbaro: buen día para ir por un récord'),400);
   /* semana de descarga: ~90 % del peso y sin meta de subir */
-  if(bw&&bw.deload){db.active.deload=1;db.active.entries.forEach(en=>{en.goal=null;en.sets.forEach(s=>{if(+s.kg)s.kg=Math.round(+s.kg*.9/2.5)*2.5;});});setTimeout(()=>toast('Semana de descarga: menos series y un poco menos de peso para recuperar'),400);}
+  if(bw&&bw.deload){db.active.deload=1;db.active.entries.forEach(en=>{en.goal=null;en.sets.forEach(s=>{if(+s.kg)s.kg=Math.round(+s.kg*.9/2.5)*2.5;});});setTimeout(()=>toast('Semana liviana: menos series y un poco menos de peso para recuperar'),400);}
   save();S.sessOpen=true;render();
 }
 const isBarbell=ex=>/^Barra( Z)?$/.test(ex.eq);

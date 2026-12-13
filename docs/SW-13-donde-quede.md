@@ -94,6 +94,12 @@ Los detalles del trabajo anterior y las hojas de imágenes están en `.equipo/SW
 - Vuelos posteriores: cámara 120/18 (desde 150 el hombro trasero no se veía).
 - Revisado girando: sentadilla, flexiones, curl, dominadas, banca (animada), peso muerto. `negros.js`: solo la pared.
 
+## v114 (13/12): tres arreglos que pidió Juan al probar la v113 en el iPhone (el muñeco 3D queda como está)
+- "Armame una rutina": la barra con "Siguiente" tapaba "¿Qué días entrenás?" y los botones de los días. La barra que flota abajo de una hoja ahora queda arriba de la zona segura (`bottom: 12px + safe-area`), abajo de la lista hay lugar para ella (`.mbody:has(> .stick)::after`), y al elegir "Sí, ya entreno" / "Todavía no" la hoja baja sola hasta los días (`weekTrains`). Probado como app instalada a 390×844 y 390×797 (ios-corto).
+- "En pausa de entrenamiento" sin ponerla: era la semana de descarga automática de las rutinas armadas por la app (cada 5.ª semana desde `since`: la tarjeta decía "Semana de descarga" y al empezar bajaba series y peso). Ahora la semana liviana es solo a mano: botón con la luna en la tarjeta de la rutina (`rLight`, guarda `r.dl`, dura 7 días; tocar de nuevo la saca). Powerlifting y 5/3/1 siguen con sus semanas propias del programa.
+- Inicio sin rutinas: ya no muestra el entreno del día armado por recuperación; muestra "Todavía no tenés una rutina" con "Armame una rutina". El aviso de "hace N días que no entrenás" también lleva a armar una si no hay rutinas. Borrar una rutina ya la sacaba de los días planeados (`rDelGo`); queda probado.
+- Pruebas: `tests/v114.test.js`.
+
 ## Swole en pausa (desde el 11/12/2026). Para retomar
 Leer esta nota. Pendiente, en orden:
 1. Que Juan pruebe la v107 en el iPhone: la barra de abajo, el giro con el dedo y si algo sigue poniéndose negro o transparente. Si pasa, anotar en qué ejercicio y en qué momento.

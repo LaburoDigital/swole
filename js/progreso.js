@@ -293,6 +293,9 @@ function todayCard(){
   if(!db.profile)return '';
   const t=today(),dT=dayInfo(new Date().getDay());
   if(dT.type==='match'||plannedFor(t).length||doneOn(t).length)return '';
+  /* v114 (Juan: "Inicio me muestra el entreno del día y no tengo rutinas"): sin rutinas, Inicio ofrece armar una (el entreno libre sigue en el +) */
+  if(!db.routines.length)return '<div class="card today"><div class="hd"><div class="grow"><span class="lh-k">Tu rutina</span><h3>Todavía no tenés una rutina</h3><span class="mut sm-t">Te la armo según tu objetivo, tus días y tu equipo.</span></div></div>'+
+   '<div class="row" style="gap:8px;margin-top:12px"><button class="btn pri grow" data-a="genOpen">'+ic('bolt',16)+' Armame una rutina</button></div></div>';
   const pl=todayPlan(S.todaySeed||0);if(!pl.items.length)return '';
   return '<div class="card today"><div class="hd"><div class="grow"><span class="lh-k">Entreno de hoy</span><h3>'+esc(pl.name.replace('Hoy: ',''))+'</h3><span class="mut sm-t">'+esc(pl.why)+'</span></div>'+miniMap(mapOfRoutine(pl)).replace('mini','mini" style="width:54px')+'</div>'+
    '<div class="td-list">'+pl.items.map(it=>{const ex=exById(it.ex);return '<div class="rowline"><span>'+esc(ex.n)+(it.warm?' <span class="tag" style="font-size:10.5px">+'+it.warm+' de calentamiento</span>':'')+'</span><span class="mut">'+it.sets+' × '+it.reps+(ex.time?' s':'')+'</span></div>';}).join('')+'</div>'+

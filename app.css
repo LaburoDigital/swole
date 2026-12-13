@@ -2071,3 +2071,9 @@ html{background-color:var(--bg);background-image:
 
 /* v113: el contorno de brazos, piernas y torso: un polígono de piel con el borde del color del fondo (como el de las líneas) */
 .mk .mk-pz{fill:var(--mk-piel)}.mk polygon.mk-pz{stroke:var(--bg)!important;stroke-linejoin:round}
+/* v114 (Juan: en "Armame una rutina" la barra con "Siguiente" tapaba "¿Qué días entrenás?" en el iPhone instalado): la barra que flota abajo de
+   una hoja queda por encima de la zona segura, y abajo de la lista queda lugar para la barra y la zona segura, así lo último se ve y se toca */
+.oneh .msheet .stick{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.oneh .msheet:has(> .mbody > .stick){padding-bottom:8px}
+.oneh .msheet .mbody:has(> .stick)::after{content:"";display:block;height:calc(12px + env(safe-area-inset-bottom,0px))}
+
