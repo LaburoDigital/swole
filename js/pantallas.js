@@ -977,7 +977,7 @@ function prefsCard(){
   return '<div class="card"><div class="hd"><div><h3>Preferencias</h3><span class="mut sm-t">Cómo se siente la app</span></div></div>'+
     row('haptics','Vibración','Al marcar series, terminar el descanso y subir de rango',s.haptics!==false)+
     row('oneHand','Modo una mano','Guardar y terminar quedan fijos abajo, al alcance del pulgar',s.oneHand!==false)+
-    row('calm','Menos animaciones','Para celulares lentos o si te marean',!!s.calm)+'<button class="btn wide" style="margin-top:12px" data-a="tourOpen">'+ic('spark',16)+' Ver el tutorial</button></div>';
+    row('calm','Menos animaciones','Para celulares lentos o si te marean. Los ejercicios se siguen moviendo',!!s.calm)+'<button class="btn wide" style="margin-top:12px" data-a="tourOpen">'+ic('spark',16)+' Ver el tutorial</button></div>';
 }
 function applyPrefs(){const r=document.documentElement,s=db.settings||{};r.classList.toggle('oneh',s.oneHand!==false);r.classList.toggle('calm',!!s.calm);}
 function viewPerfil(){

@@ -377,7 +377,7 @@ function visSetPlay(on){VIS.play=on;const b=typeof document!=='undefined'&&docum
 function visIrFase(g){const G=VIS.tl&&VIS.tl.G[g];if(!G)return;VIS.t=G.t0+G.dur*.5;visSetPlay(false);if(typeof document!=='undefined')visCueVer();}
 Object.assign(ACTIONS,{
   visor(v){if(!MKD[v]||!VFASES[v])return;if(VIS.id!==v){VIS.id=v;VIS.tl=visTL(v);VIS.t=0;VIS.vel=1;VIS.cam=null;VIS.camK='';}
-    VIS.play=!calmMotion();S.m2={t:'visor',d:{id:v}};renderModal();visCalentar(v); /* solo las hojas: render() redibujaba el selector y lo llevaba arriba (qa, B1) */if(typeof document!=='undefined'&&document.querySelector('.vis-segs')){visFitSegs();visCueVer();}visRun();},
+    VIS.play=true; /* v115: abre siempre andando, también con "Menos animaciones" (se pausa con el botón) */S.m2={t:'visor',d:{id:v}};renderModal();visCalentar(v); /* solo las hojas: render() redibujaba el selector y lo llevaba arriba (qa, B1) */if(typeof document!=='undefined'&&document.querySelector('.vis-segs')){visFitSegs();visCueVer();}visRun();},
   visPlay(){visSetPlay(!VIS.play);},
   /* SW-13: vuelve a la cámara recomendada del ejercicio */
   visCam(){VIS.cam=null;VIS.camK='';visCamBtn();visPaint();},

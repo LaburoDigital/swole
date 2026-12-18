@@ -121,10 +121,12 @@ test('visor: abre y cierra encima de la ficha sin mover nada de atrás', () => {
   assert.equal(sc.scrollTop, 300); assert.equal(llamadas.scrollTo, 0);
 });
 
-test('visor: con movimiento reducido arranca en pausa; tocar una fase pausa ahí', () => {
+test('visor: arranca andando siempre (v115, también con Menos animaciones); tocar una fase pausa ahí', () => {
   const a = appConPerfil(), S = a.g('S'), A = a.g('ACTIONS'), VIS = a.g('VIS');
   vm.runInContext('db.settings=db.settings||{};db.settings.calm=true', a.ctx);
-  A.visor('bench'); assert.equal(VIS.play, false);
+  A.visor('bench'); assert.equal(VIS.play, true, 'con Menos animaciones el visor no abre en pausa');
+  A.visPlay(); assert.equal(VIS.play, false, 'el botón lo pausa');
+  A.visor('bench'); assert.equal(VIS.play, true, 'al volver a abrirlo, anda de nuevo');
   vm.runInContext('db.settings.calm=false', a.ctx);
   A.visor('squat'); assert.equal(VIS.play, true);
   A.visFase('2'); assert.equal(VIS.play, false);

@@ -375,8 +375,9 @@ const M3=(()=>{
   function animCuadro(k,q){const ck=k+'#'+q;let h=ANIM.cache.get(ck);if(h==null){const R=ANIM.reg.get(k);h=svgCuadro(R.D,R.ee(q/AQ),R.o);if(ANIM.cache.size>4000)ANIM.cache.clear();ANIM.cache.set(ck,h);}return h;}
   function animArranca(){ANIM.hasta=Date.now()+3000;if(ANIM.raf||typeof requestAnimationFrame!=='function')return;ANIM.raf=requestAnimationFrame(animPaso);}
   function animPaso(now){ANIM.raf=0;if(typeof document==='undefined')return;const els=document.querySelectorAll('g.m3a[data-m3]');
-    const quieto=typeof calmMotion==='function'&&calmMotion();
-    for(const g of els){const k=g.getAttribute('data-m3'),R=ANIM.reg.get(k);if(!R)continue;const {u,op}=quieto?{u:.5,op:1}:animU(R.D,now/1000),q=Math.round(u*AQ);
+    /* v115 (Juan: "se perdió la animación de los ejercicios"): el muñeco se mueve siempre, también con "Menos animaciones" o "Reducir
+       movimiento" del iPhone. Mostrar cómo se hace el ejercicio es el contenido, no un adorno (hasta la v112 el SMIL ya se movía igual) */
+    for(const g of els){const k=g.getAttribute('data-m3'),R=ANIM.reg.get(k);if(!R)continue;const {u,op}=animU(R.D,now/1000),q=Math.round(u*AQ);
       if(g._q!==q){g._q=q;g.innerHTML=animCuadro(k,q);}if(R.D.fwd){const o2=op.toFixed(2);if(g._op!==o2){g._op=o2;g.setAttribute('opacity',o2);}}}
     /* sigue mientras haya fichas animadas en la página (o recién creadas, que todavía no entraron) */
     if(els.length||Date.now()<ANIM.hasta)ANIM.raf=requestAnimationFrame(animPaso);}
