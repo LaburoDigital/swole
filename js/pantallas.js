@@ -11,7 +11,7 @@ function levelHero(){
   return '<div class="lvl-hero" style="--c:'+col+'"><div class="lh-badge" data-a="cardOpen">'+ring+badge(L,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango general</span><h2 style="color:'+col+'">'+lvlName(L)+'</h2>'+
    '<p class="mut sm-t">'+(L<18?Math.round(pct*100)+' % hacia '+lvlName(L+1):'Nivel máximo')+'</p>'+
    '<div class="lh-chips"><span class="lh-ovr"><b data-n="'+st.OVR+'">'+st.OVR+'</b> puntaje</span>'+(top?'<span>'+ic('trophy',14)+' '+esc(top.ex.n)+'</span>':'')+'</div>'+
-   '<p class="lh-pct">Más fuerte que el <b>'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p>'+
+   '<p class="lh-pct">Más fuerte que el <b>'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p>'+
    (()=>{const nh=nextRankHint();return nh?'<p class="lh-next">'+ic('up',14)+' <span>Más cerca de subir: <b>'+esc(shortN(nh.ex.n))+'</b> a '+lvlName(nh.L)+' con '+esc(nh.txt)+'</span></p>':'';})()+
    '<div class="lh-btns"><button class="btn pri sm" data-a="cardOpen">Ver mi carta</button><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Marca</button></div></div></div>';
 }
@@ -247,7 +247,7 @@ function viewNiveles(){
    '<div class="body-hero">'+bodyMap(null,{levels:ml,labels:1,cls:'live',tap:1})+'</div>'+tierLegend()+
    (ov?'<p class="tc" style="margin-top:12px"><span class="mut sm-t">Rango general </span>'+lvlSpan(ov.L)+'</p>':'')+'</div>';
   if(T==='ej'&&!r.length){
-    h+='<div class="card empty">'+emptyArt()+'<b>Todavía no hay series registradas</b>Cargá una marca y ves tu nivel al instante, o entrená y se calcula solo.<div class="g2 e-cta"><button class="btn pri" data-a="markOpen">Cargar una marca</button><button class="btn" data-a="startFree">Entrenar ahora</button></div></div>';
+    h+='<div class="card empty">'+emptyArt()+'<b>Todavía no hay series registradas</b>Cargá una marca y ves tu nivel al instante, o entrená y se calcula solo.<div class="g2 e-cta"><button class="btn pri" data-a="markOpen">Cargar marca</button><button class="btn" data-a="startFree">Entrenar ahora</button></div></div>';
   }else if(T==='ej'){
     h+='<h3 style="font:800 19px var(--f-d);margin:6px 0 10px">Tus ejercicios</h3><div class="gap" style="margin-bottom:14px">'+r.map(x=>{
       const i=x.info;
@@ -286,7 +286,7 @@ function viewNutri(){
   const n=nutri(p),t=today();
   h+=mealsCard(n);
   const objH='<div class="seg">'+Object.keys(GOALS).map(k=>'<button class="'+(p.goal===k?'on':'')+'" data-a="goal" data-v="'+k+'">'+GOALS[k]+'</button>').join('')+'</div>'+
-   '<div class="field" style="margin-top:12px"><span>Actividad física</span><select data-a="act" aria-label="Actividad física"><option value="auto"'+(n.af.auto?' selected':'')+'>Automática (según lo que entrenás)</option>'+ACT.map((a,i)=>'<option value="'+i+'"'+(!n.af.auto&&p.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></div>'+
+   '<div class="field" style="margin-top:12px"><span>Actividad física</span><select data-a="act" aria-label="Actividad física"><option value="auto"'+(n.af.auto?' selected':'')+'>Automática (tus entrenos)</option>'+ACT.map((a,i)=>'<option value="'+i+'"'+(!n.af.auto&&p.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></div>'+
    (n.af.auto?(()=>{const wl=weeklyLoad();return '<p class="mut sm-t" style="margin-top:6px">Esta semana cuento '+num(wl.gym,1)+' de entreno, '+wl.prac+' práctica'+(wl.prac===1?'':'s')+' y '+wl.match+' partido'+(wl.match===1?'':'s')+'.</p>';})():'')+
    '<div class="div"></div><div class="big-n">'+nf(n.kcal)+'<span class="mut" style="font:700 18px var(--f-b);letter-spacing:0"> kcal al día</span></div>'+
    '<p class="mut sm-t" style="margin:6px 0 16px">Mantenimiento estimado: '+nf(n.tdee)+' kcal</p>'+
@@ -480,7 +480,7 @@ function musicHTML(){
 }
 function musicPickHTML(){
   const cur=db.settings.musicApp||'';
-  return '<p class="mut sm-t">Elegí con qué escuchás música. En el entreno vas a tener un botón para abrirla al toque.</p><div class="gap">'+
+  return '<p class="mut sm-t">Elegí con qué escuchás música. En el entreno vas a tener un botón para abrirla al toque.</p><div class="gap mus-l">'+
    MUSIC_APPS.map(([k,n])=>'<button class="fd-row'+(cur===k?' on':'')+'" data-a="musSet" data-v="'+k+'"><span class="grow"><b>'+n+'</b></span>'+(cur===k?ic('check',18):'')+'</button>').join('')+'</div>'+
    (Music.ready()?'<div class="card" style="margin:14px 0 0"><h4 style="margin-bottom:4px">Manejar Spotify desde el entreno</h4><p class="mut sm-t">Ves qué suena y tenés play, pausa y siguiente sin salir de Swole. Necesita Spotify Premium.</p>'+
      (Music.on()?'<button class="btn line wide" data-a="musOff">Desconectar Spotify</button>':'<button class="btn pri wide" data-a="musConnect">Conectar Spotify</button>')+'</div>':'');
@@ -659,7 +659,7 @@ function profileHTML(d){
    '<label class="field">Peso<input type="number" inputmode="decimal" step="0.1" min="30" max="250" value="'+esc(d.weight)+'" data-i="d" data-f="weight" placeholder="kg"></label></div>'+
    '<div class="g2"><label class="field">Apodo<input type="text" maxlength="20" value="'+esc(d.nick||'')+'" data-i="d" data-f="nick" placeholder="Cómo te dicen"></label>'+
    '</div>'+
-   '<label class="field">Actividad física<select data-i="d" data-f="activity">'+ACT.map((a,i)=>'<option value="'+i+'"'+(+d.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></label>'+
+   '<label class="field">Actividad física<select data-i="d" data-f="activity"><option value="auto"'+(d.activity==='auto'?' selected':'')+'>Automática (tus entrenos)</option>'+ACT.map((a,i)=>'<option value="'+i+'"'+(d.activity!=='auto'&&+d.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></label>'+
    '<div class="field"><span>Objetivo</span><div class="seg">'+Object.keys(GOALS).map(k=>'<button class="'+(d.goal===k?'on':'')+'" data-a="pfGoal" data-v="'+k+'">'+GOALS[k]+'</button>').join('')+'</div></div>'+
    '<button class="btn pri wide" data-a="pfSave">Guardar perfil</button>'+
    (first?'<button class="btn line wide" data-a="loginOpen">'+ic('cloud',18)+' Ya uso Swole: entrar con mi cuenta</button>':'<div class="div" style="margin:0"></div>'+accountHTML()+privHTML())+
@@ -705,7 +705,7 @@ function routineHTML(d){
    '<div class="field"><span>Ejercicios</span></div>'+
    (d.items.length?'<div class="dlist" data-dl="rt" data-noswipe>'+d.items.map((it,i)=>{const ex=exById(it.ex);if(!ex)return '';
      return '<div class="card ritem" data-di="'+i+'" style="margin:0;padding:12px"><div class="row"><span class="dh" role="button" aria-label="Arrastrar '+esc(ex.n)+' para cambiarlo de lugar">'+ic('list',18)+'</span>'+miniMap(mapOf(ex)).replace('mini','mini" style="width:44px')+'<b class="grow" style="font-size:15px">'+esc(ex.n)+'</b>'+
-      '<button class="ib flat" data-a="rSwap" data-v="'+i+'" aria-label="Cambiar '+esc(ex.n)+' por otro">'+ic('swap',18)+'</button><button class="ib flat" data-a="rUp" data-v="'+i+'" aria-label="Subir">'+ic('up',18)+'</button><button class="ib flat" data-a="rDel" data-v="'+i+'" aria-label="Quitar">'+ic('x',18)+'</button></div>'+
+      '<button class="ib flat" data-a="rSwap" data-v="'+i+'" aria-label="Cambiar '+esc(ex.n)+' por otro">'+ic('swap',18)+'</button><button class="ib flat" data-a="rUp" data-v="'+i+'" aria-label="Subir"'+(i?'':' disabled')+'>'+ic('up',18)+'</button><button class="ib flat" data-a="rDel" data-v="'+i+'" aria-label="Quitar">'+ic('x',18)+'</button></div>'+
       '<div class="g2" style="margin-top:10px"><label class="field">Series<input type="number" inputmode="numeric" min="1" max="12" value="'+it.sets+'" data-i="item" data-e="'+i+'" data-f="sets"></label><label class="field">'+(ex.time?'Segundos':'Repeticiones')+'<input type="number" inputmode="numeric" min="1" max="200" value="'+it.reps+'" data-i="item" data-e="'+i+'" data-f="reps"></label></div></div>';}).join('')+'</div>':'<p class="mut sm-t">Todavía no agregaste ejercicios.</p>')+
    '<button class="btn wide" data-a="pickEx" data-v="routine">'+ic('plus',18)+' Agregar ejercicio</button>'+
    '<button class="btn pri wide stick" data-a="rSave">Guardar rutina</button>'+(d.id?'<button class="btn bad wide line" data-a="rDelAsk">Eliminar rutina</button>':'');
@@ -819,7 +819,7 @@ function modalBody(m,l2){
     case 'socuser':return sheet(m.nick||'Opciones',socUserHTML(m),{l2:true});
     case 'report':return sheet(m.d.kind==='other'?'Contacto y pedidos':'Denunciar',reportHTML(m.d),{l2:true});
     case 'blocked':return sheet('Bloqueados',blockedHTML(m),{l2:true});
-    case 'delacc':return sheet('Eliminar mi cuenta','<p>Se borra <b>para siempre</b>: tu cuenta, todos tus datos en la nube, tus amigos, solicitudes, torneos y recordatorios. También se borra lo que hay en este dispositivo.</p><p class="mut sm-t">No se puede deshacer. Si querés conservar algo, antes hacé una copia en Perfil → Copia de seguridad. Después podés crear una cuenta nueva con el mismo mail.</p><label class="field">Escribí <b>ELIMINAR</b> para confirmar<input id="delAccIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="ELIMINAR"></label><div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn bad" data-a="delAccGo"'+(m.busy?' disabled':'')+'>'+(m.busy?'Borrando…':'Eliminar para siempre')+'</button></div>',{l2:true});
+    case 'delacc':return sheet('Eliminar mi cuenta','<p>Se borra <b>para siempre</b>: tu cuenta, todos tus datos en la nube, tus amigos, solicitudes, torneos y recordatorios. También se borra lo que hay en este dispositivo.</p><p class="mut sm-t">No se puede deshacer. Si querés conservar algo, antes hacé una copia en Perfil → Copia de seguridad. Después podés crear una cuenta nueva con el mismo mail.</p><label class="field"><span>Escribí <b>ELIMINAR</b> para confirmar</span><input id="delAccIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="ELIMINAR"></label><div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn bad" data-a="delAccGo"'+(m.busy?' disabled':'')+'>'+(m.busy?'Borrando…':'Eliminar para siempre')+'</button></div>',{l2:true});
     case 'progs':return sheet('Programas',progsHTML(m.d||{}),{l2:true});
     case 'music':return sheet('Música',musicPickHTML(),{l2:true});
     case 'notif':return sheet('Avisos',notifHTML(),{l2:true});
@@ -984,7 +984,7 @@ function viewPerfil(){
   let h='<h1 class="pg">Perfil</h1>';
   if(!S.pf)S.pf=Object.assign({sex:'m',age:'',height:'',weight:'',activity:2,goal:'recomp',nick:'',sport:''},db.profile||{});
   h+='<div class="card"><div class="hd"><div><h3>Color de la app</h3><span class="mut sm-t">Elegí el que más te guste</span></div></div><div class="acc-row">'+ACCENTS.map(([k,n,a,b,need])=>{const lock=need&&!isVip()&&frCount()<need;return '<button class="acc-sw'+((db.settings.accent||'aurora')===k?' on':'')+(lock?' lock':'')+'" data-a="accent" data-v="'+k+'" style="--a:'+a+';--b:'+b+'" aria-pressed="'+((db.settings.accent||'aurora')===k)+'"><i>'+(lock?ic('lock',14):'')+'</i>'+n+(lock?'<small>'+need+(need===1?' amigo':' amigos')+'</small>':'')+'</button>';}).join('')+'</div>'+
-   (frCount()<3&&!isVip()?'<button class="inv-cta" data-a="invite">'+ic('share',16)+'<span class="grow"><b>Invitá amigos y desbloqueá colores</b><small>Tenés '+frCount()+' de 3 · con 1 se abre Oro, con 3 Élite</small></span>'+ic('right',16)+'</button>':'')+'</div>';
+   (frCount()<3&&!isVip()?'<button class="inv-cta" data-a="invite">'+ic('share',16)+'<span class="grow"><b>Invitá amigos y desbloqueá colores</b><small>Tenés '+frCount()+' de 3 · '+(frCount()?'':'con 1 se abre Oro, ')+'con 3 '+(frCount()?'se abre ':'')+'Élite</small></span>'+ic('right',16)+'</button>':'')+'</div>';
   h+=pushCard();
   h+=prefsCard();
   return h+'<div class="card"><div class="hd"><div><h3>Deportes y semana</h3><span class="mut sm-t">Lo usan tus rutinas, la recuperación y las calorías</span></div></div><div class="mbody">'+(db.profile?weekEditor():'')+'</div></div><div class="card"><div class="mbody">'+profileHTML(S.pf)+'</div></div><div class="card row"><div class="grow"><b>Tema</b><br><span class="mut sm-t">'+(effTheme()==='dark'?'Oscuro':'Claro')+'</span></div><button class="btn sm" data-a="theme">'+ic(effTheme()==='dark'?'sun':'moon',16)+' Cambiar</button></div>';

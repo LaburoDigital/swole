@@ -30,7 +30,7 @@ function bodyInline(levels,dark){
   const base=dark?'rgba(20,23,43,.55)':'rgba(255,255,255,.5)',off=dark?'rgba(20,23,43,.22)':'rgba(255,255,255,.2)';
   let h='';
   ['front','back'].forEach((view,vi)=>{
-    h+='<g transform="translate('+(vi*110)+' 0)">';
+    h+='<g transform="translate('+(vi*110)+' 0)'+figEsc(view)+'">';
     const V=BODY[view];
     for(const k in V){
       const L=levels[k];
@@ -49,7 +49,7 @@ function cardSVG(){
   const defs=(document.querySelector('svg[focusable="false"] defs')||{innerHTML:''}).innerHTML;
   const F='Archivo,Arial Black,Arial,sans-serif';
   const badgeSvg=badge(L,132).replace('<svg class="badge"','<svg x="432" y="40"');
-  const attr=(k,i)=>{const x=110+(i%3)*190,y=i<3?716:780,v=st[k];
+  const attr=(k,i)=>{const x=110+(i%3)*190,y=i<3?715:768,v=st[k];
     return '<text x="'+x+'" y="'+y+'" font-family="'+F+'" font-weight="800" font-size="44" fill="'+fg+'" text-anchor="end">'+(v==null?'--':v)+'</text>'+
      '<text x="'+(x+12)+'" y="'+y+'" font-family="'+F+'" font-weight="800" font-size="26" fill="'+sub+'">'+k+'</text>';};
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" class="carta-svg"><defs>'+defs+
@@ -69,7 +69,7 @@ function cardSVG(){
    '<text x="300" y="660" font-family="'+F+'" font-weight="800" font-size="54" letter-spacing="2" fill="'+fg+'" text-anchor="middle">'+esc(nick)+'</text>'+
    '<rect x="90" y="678" width="420" height="2" fill="'+sub+'" opacity=".5"/>'+
    ATTRS.map(([k],i)=>attr(k,i)).join('')+
-   '<text x="300" y="806" font-family="'+F+'" font-weight="800" font-size="20" letter-spacing="3" fill="'+sub+'" text-anchor="middle">SWOLE · '+streak()+' DÍAS DE RACHA</text></svg>';
+   '<text x="300" y="805" font-family="'+F+'" font-weight="800" font-size="20" letter-spacing="3" fill="'+sub+'" text-anchor="middle">SWOLE · '+streak()+' DÍAS DE RACHA</text></svg>';
 }
 /* Dorso: tus 5 mejores marcas, el rango de cada grupo y tus números. Mismo material que el frente. */
 function cardBackSVG(){
@@ -96,7 +96,7 @@ function cardBackSVG(){
   if(!top.length)s+='<text x="52" y="212" font-family="'+B+'" font-size="20" fill="'+sub+'">Todavía no hay marcas.</text>';
   top.forEach((x,i)=>{const y=210+i*42,b=x.b,ex=x.ex;
     const val=ex.sk||ex.time?Math.round(b.e)+(ex.time?' s':' reps'):'1RM '+Math.round(b.e)+' kg';
-    s+='<text x="52" y="'+y+'" font-family="'+B+'" font-weight="700" font-size="21" fill="'+fg+'">'+esc(cut(ex.n,24))+'</text>'+
+    s+='<text x="52" y="'+y+'" font-family="'+B+'" font-weight="700" font-size="21" fill="'+fg+'">'+esc(cut(ex.n,21))+'</text>'+
      '<text x="420" y="'+y+'" font-family="'+F+'" font-weight="800" font-size="21" fill="'+fg+'" text-anchor="end">'+val+'</text>'+
      '<text x="548" y="'+y+'" font-family="'+B+'" font-weight="700" font-size="16" fill="'+sub+'" text-anchor="end">'+esc(lvlName(x.info.L))+'</text>';});
   /* por grupo */
@@ -253,6 +253,7 @@ function recoveryCard(){
 
 /* ============ Entreno de hoy (según qué músculos están recuperados) ============ */
 Object.assign(IC,{
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
   tree:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="6" r="2.5"/><path d="M6 8.5v7M8.5 6h7M7.8 16.2 16.2 7.8"/>',
@@ -829,7 +830,7 @@ function friendsHTML(m){
   }else if(tab==='comp'){
     const rows=rankRows('season'),d0=new Date(),left=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate()-d0.getDate();
     body=compsHTML(sv)+'<h4 class="soc-h">Temporada del mes</h4><p class="mut sm-t" style="margin:-4px 0 10px">Un torneo con todos tus amigos que arranca de cero cada mes.</p><div class="soc-season"><span class="lh-k">Temporada de '+MESES[d0.getMonth()]+'</span><b>'+(left?'Quedan '+left+' días':'Último día')+'</b></div>'+
-     '<div class="lb">'+rows.map((x,i)=>{const s=(x.r.data||{}).season||{};return '<button class="lb-r'+(x.me?' me':'')+(i<3&&x.v>0?' top'+(i+1):'')+'" data-a="socCard" data-v="'+x.r.user_id+'"><span class="lb-n">'+(i+1)+'</span><span class="grow"><b>'+esc(x.r.nick||'Atleta')+(x.me?' <span class="tag">vos</span>':'')+'</b><small class="mut">'+plu(+s.w||0,'entreno','entrenos')+' · '+plu(+s.pr||0,'récord','récords')+' · '+plu((+s.up||0)+(+s.rank||0),'subida','subidas')+'</small></span><span class="lb-v"><b>'+(+x.v||0)+'</b> pts</span></button>';}).join('')+'</div>'+
+     '<div class="lb">'+rows.map((x,i)=>{const s=(x.r.data||{}).season||{};return '<button class="lb-r'+(x.me?' me':'')+(i<3&&x.v>0?' top'+(i+1):'')+'" data-a="socCard" data-v="'+x.r.user_id+'"><span class="lb-n">'+(i+1)+'</span><span class="grow"><b>'+esc(x.r.nick||'Atleta')+(x.me?' <span class="tag">vos</span>':'')+'</b><small class="mut">'+plu(+s.w||0,'entreno','entrenos')+' · '+plu(+s.pr||0,'récord','récords')+' · '+plu((+s.up||0)+(+s.rank||0),'subida','subidas')+'</small></span><span class="lb-v"><b>'+nf(+x.v||0)+'</b> pts</span></button>';}).join('')+'</div>'+
      '<details class="why"><summary>¿Cómo se suman puntos?</summary><div class="mut sm-t"><p>Entreno (uno por día): '+SEASON_PTS.w+' · Misiones semanales: 20 a 40 cada una · Récord: '+SEASON_PTS.pr+' · Subir de nivel en un ejercicio: '+SEASON_PTS.up+' · Dominar una habilidad: '+SEASON_PTS.sk+' · Subir de rango general: '+SEASON_PTS.rank+' · Logro: '+SEASON_PTS.ach+'.</p><p>Gana el que más progresa en el mes, no el más fuerte: el que recién empieza puede ganarle a cualquiera. Cada mes arranca de cero.</p></div></details>'+nf0;
   }else if(tab==='feed'){
     body=feedHTML(sv)+nf0;
@@ -893,7 +894,7 @@ function postHTML(p,full){
    '<h4 class="post-t">'+esc(d.n||'Entrenamiento')+'</h4>'+
    '<div class="post-s"><span>'+ic('timer',14)+' '+(+d.dur||0)+' min</span><span>'+(+d.sets||0)+' series</span>'+(+d.vol?'<span>'+nf(+d.vol)+' kg</span>':'')+'</div>'+
    ((d.prs||[]).length||(d.ups||[]).length?'<div class="post-pr">'+(d.ups||[]).map(u=>'<span class="up" style="--c:'+lvlColor(u.L)+'">'+ic('up',13)+' '+esc(u.n)+': '+lvlName(u.L)+'</span>').join('')+(d.prs||[]).map(n=>'<span>'+ic('trophy',13)+' Récord en '+esc(n)+'</span>').join('')+'</div>':'')+
-   ((d.ex||[]).length?'<div class="post-ex">'+d.ex.slice(0,full?6:4).map(e=>'<div><span>'+esc(e.n)+'</span><span class="mut">'+(+e.s||0)+' × · '+esc(e.b)+'</span></div>').join('')+((d.ex.length>4&&!full)||d.more?'<small class="mut">y '+((d.ex.length>4&&!full?d.ex.length-4:0)+(+d.more||0))+' más</small>':'')+'</div>':'')+
+   ((d.ex||[]).length?'<div class="post-ex">'+d.ex.slice(0,full?6:4).map(e=>'<div><span>'+esc(e.n)+'</span><span class="mut">'+plu(+e.s||0,'serie','series')+' · '+esc(e.b)+'</span></div>').join('')+((d.ex.length>4&&!full)||d.more?'<small class="mut">y '+((d.ex.length>4&&!full?d.ex.length-4:0)+(+d.more||0))+' más</small>':'')+'</div>':'')+
    '<div class="post-a"><button class="fire'+(liked?' on':'')+'" data-a="postFire" data-v="'+p.id+'" aria-pressed="'+liked+'" aria-label="Dar fuego">'+ic('flame',18)+'<b>'+(p.likes.length||'')+'</b></button>'+
    '<button data-a="postCmt" data-v="'+p.id+'" aria-label="Comentar">'+ic('chat',18)+'<b>'+(p.cmts.length||'')+'</b></button>'+
    (likers.length?'<span class="post-lk">'+ic('flame',12)+' '+esc(likers.slice(0,3).join(', '))+(likers.length>3?' y '+(likers.length-3)+' más':'')+'</span>':'')+'</div>'+
@@ -948,7 +949,7 @@ function compNewHTML(m){
 function friendCardHTML(r){
   if(!r)return '';
   const d=r.data||{},L=d.ovr?d.ovr.L:-1,c=d.card||{};
-  return '<div class="row" style="gap:14px">'+badge(L,72)+'<div class="grow"><h3 style="font:800 24px var(--f-d)">'+esc(r.nick||'Atleta')+'</h3><div>'+lvlSpan(L)+'</div>'+(d.pctl?'<span class="mut sm-t">Más fuerte que el '+d.pctl+' % (estimado)</span>':'')+'</div></div>'+
+  return '<div class="row" style="gap:14px">'+badge(L,72)+'<div class="grow"><h3 style="font:800 24px var(--f-d)">'+esc(r.nick||'Atleta')+'</h3><div>'+lvlSpan(L)+'</div>'+(d.pctl?'<span class="mut sm-t">Más fuerte que el '+d.pctl+' % (estimado)</span>':'')+'</div></div>'+
    (c.OVR!=null?'<div class="attr-list" style="margin-top:14px">'+ATTRS.map(([k,n])=>'<div><span>'+n+'</span><b>'+(c[k]==null?'--':c[k])+'</b><i style="width:'+(c[k]==null?0:Math.round((c[k]-40)/59*100))+'%"></i></div>').join('')+'</div>':'')+
    (d.groups&&Object.keys(d.groups).length?'<h4 style="margin:16px 0 8px">Por grupo muscular</h4>'+Object.keys(GROUPS).filter(g=>d.groups[g]!=null).map(g=>{const v=d.groups[g],l=Math.min(18,Math.floor(v));return '<div class="rowline"><span>'+g+'</span>'+lvlSpan(l)+'</div>';}).join(''):'')+
    (d.sk&&d.sk.length?'<h4 style="margin:16px 0 8px">Habilidades dominadas ('+d.sk.length+')</h4><div class="chips">'+d.sk.slice(-12).map(id=>{const e=exById(id);return e?'<span class="chip">'+esc(shortN(e.n))+'</span>':'';}).join('')+'</div>':'')+

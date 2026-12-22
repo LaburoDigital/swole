@@ -94,7 +94,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .seg button.on{background:var(--surf);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .field{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
 .field input,.field select,.field textarea{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-weight:500;color:var(--text);width:100%;min-width:0}
-.field textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.field textarea{min-height:120px;line-height:1.45}.field textarea#impTxt{font-size:13px;font-family:ui-monospace,Menlo,monospace}
 .bar{height:8px;border-radius:99px;background:var(--raise);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .stat b{display:block;font:800 30px/1 var(--f-d);letter-spacing:-.03em}
@@ -338,7 +338,7 @@ body.sessopen .dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .attr-list div{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:13px;font-weight:700;color:var(--mut);gap:2px 8px}
 .attr-list b{font:800 18px var(--f-d);color:var(--text)}
 .attr-list i{grid-column:1/-1;display:block;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--hot));animation:grow 1s cubic-bezier(.2,.8,.2,1) .2s both;transform-origin:left}
-.carta-back{background:rgba(6,8,22,.85)}
+.carta-back{background:rgba(6,8,22,.96)}
 .carta-sheet{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .carta-sheet .mh-bar{background:transparent}
 .carta-wrap.big .carta{animation:cardIn .9s cubic-bezier(.22,1,.36,1) both,sway 7s ease-in-out 1s infinite}
@@ -501,7 +501,7 @@ details.why p{margin-top:8px}
 .fab{justify-self:center;width:56px;height:56px;border-radius:20px;display:grid;place-items:center;color:#fff;margin-top:-26px;position:relative;z-index:2;
   background:linear-gradient(135deg,var(--acc),var(--hot));box-shadow:0 10px 24px color-mix(in srgb,var(--hot) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s cubic-bezier(.22,1,.36,1)}
 .fab:active{transform:scale(.9) rotate(-8deg)}
-.nav .fab,.nav .fab.on{color:#fff;padding:0;min-width:0}
+.nav .fab,.nav .fab.on{color:#fff;padding:0;min-width:0;justify-content:center;gap:0}
 .nav .fab .ic{stroke-width:2.6}
 .fab .ic-plus{transition:transform .3s}.fab:hover .ic-plus{transform:rotate(90deg)}
 .fab.live{background:linear-gradient(135deg,var(--ok),#1F9E95);animation:fabPulse 2s ease-in-out infinite}
@@ -518,7 +518,7 @@ details.why p{margin-top:8px}
 /* con flecha de atrás, el contenido arranca debajo de ella (antes la flecha quedaba encima del título) */
 .onb-back+.onb-c{padding-top:64px}
 .onb-c>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.onb-c>*:nth-child(2){animation-delay:.08s}.onb-c>*:nth-child(3){animation-delay:.16s}.onb-c>*:nth-child(4){animation-delay:.24s}
-.onb-art{height:min(42vh,340px);display:grid;place-items:center}
+.onb-art{min-height:min(42vh,340px);display:grid;place-items:center}
 .onb-t{font:800 36px/1.05 var(--f-d);letter-spacing:-.04em;text-align:center;margin-top:10px}.onb-t.left,.onb-p.left{text-align:left}
 .onb-p{color:var(--mut);text-align:center;font-size:17px;margin-top:8px}
 .onb-in{width:100%;margin-top:18px;background:var(--raise);border:1.5px solid var(--line);border-radius:18px;padding:16px;font:800 26px var(--f-d);color:var(--text)}
@@ -1211,10 +1211,10 @@ rect.tq-eq{stroke-width:1.5}
 
 /* articulaciones */
 .jt-hero{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
-.jt-ring{position:relative;width:120px;height:120px;display:grid;place-items:center;text-align:center}
+.jt-ring{position:relative;width:120px;height:120px;display:grid;place-content:center;justify-items:center;text-align:center}
 .jt-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .jt-trk{fill:none;stroke:var(--raise);stroke-width:8}
-.jt-ring b{font:800 34px/1 var(--f-d)}.jt-ring small{font-size:11px;color:var(--mut);margin-top:-14px}
+.jt-ring b{font:800 34px/1 var(--f-d)}.jt-ring small{font-size:11px;color:var(--mut);margin-top:3px}
 .jt-body{max-width:220px;justify-self:center;width:100%}
 .jt-block.on{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
 .jz{padding:14px;border-radius:16px;background:var(--raise);border:1px solid var(--line);border-left:4px solid var(--zc);margin-bottom:10px}
@@ -1745,7 +1745,9 @@ html.touring .nav,html.touring .top{z-index:auto}
 /* SW-4: las filas de 2 campos (.g2: Series/Repeticiones, Peso/Reps, etc.) nunca se salen de la pantalla en 320 px */
 .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g2>*{min-width:0}
 /* la barra de Guardar que se pega abajo en las hojas tampoco lleva desenfoque (mismo temblor que arriba) */
-.oneh .msheet .g2.stick,.oneh .msheet .stick{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--surf)}
+.oneh .msheet .g2.stick,.oneh .msheet .stick{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* el fondo liso es para la barra de dos botones: en un botón suelto (Guardar rutina, Guardar cambios) le borraba el color de principal */
+.oneh .msheet .stick:not(.btn){background:var(--surf)}
 /* las listas que se reordenan (ejercicios de una rutina, del entreno) no pueden ser más anchas que la hoja */
 .dlist{grid-template-columns:minmax(0,1fr)}.dlist>*{min-width:0}
 /* SW-4 final: en el entreno, el selector y las hojas de pantalla completa, la zona del reloj la cubre su barra pegada
@@ -1996,12 +1998,13 @@ button.tech-grip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text
 .obj-card .seg{margin-top:12px}
 
 /* SW-12 C2: la fila de un alimento tiene el nombre (abre la cantidad) y el + que agrega directo (44 × 44) */
-.fd-row{padding:0;gap:4px}
+/* solo la fila de comida (un div con dos botones): en los menús (un botón entero) pegaba el ícono al texto y la dejaba de 21 px de alto */
+div.fd-row{padding:0;gap:4px}
 .fd-name{display:flex;align-items:center;flex:1;min-width:0;text-align:left;padding:10px 8px;color:var(--text);border-radius:12px;min-height:44px}
 .fd-name:active,.fd-name:hover{background:var(--raise)}
 .fd-mas{flex:none;width:44px;height:44px;border-radius:12px;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 /* el aviso con "Deshacer" no se angosta: el texto en una línea mientras entre */
-.toast.act{width:max-content;max-width:calc(100% - 32px)}
+.toast,.toast.act{width:max-content;max-width:calc(100% - 32px)}
 
 /* SW-12 (diseno B8): en "Agua y creatina", los botones chicos también a 44 (.btn.sm pedía 38) */
 .ac-card .btn.sm{min-height:44px}
@@ -2077,3 +2080,96 @@ html{background-color:var(--bg);background-image:
 .oneh .msheet:has(> .mbody > .stick){padding-bottom:8px}
 .oneh .msheet .mbody:has(> .stick)::after{content:"";display:block;height:calc(12px + env(safe-area-inset-bottom,0px))}
 
+/* ===== v116 (Juan: "probá toda la app en busca de bugs de botones, tamaños y píxeles"): repaso a 390 y 320 px ===== */
+/* íconos en medio de un texto: .ic es block y partía el renglón en tres */
+p>.ic,small>.ic{display:inline-block;vertical-align:-.15em}
+.seg button>.ic{display:inline-block;vertical-align:-.25em;margin-right:7px}
+/* textos chicos de dos renglones: heredaban el alto de renglón del texto grande y quedaban muy separados */
+:is(h3,h4,br,div)+span.sm-t{display:inline-block}
+.stat span,.gen-cta span span{display:block;line-height:1.35}
+/* barra de abajo (descanso y entreno en curso): se pasaba del ancho de la pantalla, y los botones quedaban oscuro sobre oscuro */
+.dock{grid-template-columns:minmax(0,1fr)}
+.restb .row{gap:8px}.restb .row>.grow{white-space:nowrap}
+.restb .btn{flex:none}
+.restb .row .btn:not(.pri):not(.bad){background:color-mix(in srgb,var(--bg) 12%,transparent);color:var(--bg);border-color:transparent;box-shadow:none;min-height:44px}
+/* consejos del coach: el tono "warn" chocaba con la caja .warn (borde rojo pegado al ícono y sin aire entre uno y otro) */
+.ct.warn{background:none;border-left:0;border-radius:0;padding:12px 0}
+/* inicio */
+.lvl-hero.none .lh-txt p{margin-bottom:12px}
+.lh-btns{gap:6px}.lh-btns .btn{flex:1 1 auto;padding:8px 10px}
+.home .card .row>.btn.grow{padding-left:8px;padding-right:8px}
+/* rutinas */
+.r-acts{gap:8px}.r-acts .btn{padding:8px 10px;gap:6px}.r-acts .btn.grow{flex:1 1 auto}
+.card.empty{padding-left:16px;padding-right:16px}
+.prog-cta .gen-ic{color:#fff}
+.ritem>.row{gap:6px}.ritem .ib.flat{width:38px;flex:none}
+.ex:has(.tag.rec){position:relative}.ex .tag.rec{position:absolute;top:-9px;right:14px;background:color-mix(in srgb,var(--ok) 22%,var(--surf))}
+/* semana de deportes y días de entreno */
+.wdays{gap:4px}.wdb small{font-size:9px;letter-spacing:0}.wdb small i{font-style:normal}
+.onb-c .field{margin-top:18px}.onb-c>.ptiles{margin-top:16px}
+/* entreno en curso: un nombre largo llegaba a cinco renglones y empujaba todo para abajo */
+.sess-top h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* nutrición */
+.fd-ring{width:112px;height:112px}.fd-ring span{font-size:11px;letter-spacing:-.01em}
+.wlist .rowline{align-items:center}.wlist .rowline b{white-space:nowrap}
+.ac-mes+.mnav{margin-top:14px}
+.fd-amt input.num{background:var(--surf);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:6px 10px;color:var(--text)}
+/* fichas y registros */
+.hist .rowline b{white-space:nowrap}
+.set .sn{display:grid;place-items:center}
+.lb-v{white-space:nowrap}
+.field input[type=file]{font-size:14px;color:var(--mut)}
+input[type=file]::file-selector-button{font:700 14px var(--f-b);color:var(--text);background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-right:10px}
+/* amigos: el globito tapaba la última letra; con dos botones, el nombre arriba y los botones abajo a lo ancho */
+.soc-tabs .soc-dot{top:-5px;right:-1px}
+.soc-req .grow,.nt:has(.btn+.btn)>.grow{flex:1 1 calc(100% - 60px);min-width:0}
+.soc-req .btn,.nt .btn+.btn,.nt .btn:has(+.btn){flex:1}
+.push-at .btn{min-height:50px}
+/* toques cómodos para el dedo (sin mover lo que se ve) */
+button.fd-row{min-height:44px;padding:6px 8px;gap:12px}
+.mus-l .fd-row{min-height:50px;padding:6px 14px;background:var(--raise);border:1px solid var(--line)}
+[data-a="pickAdd"]{position:relative}[data-a="pickAdd"]::after{content:"";position:absolute;inset:-9px -6px}
+.soc-in::placeholder{letter-spacing:0;text-transform:none;font-weight:600}
+.nt>.btn{margin-left:auto}
+.lnk{padding:13px 8px;margin:-9px -4px}
+.trn-x{padding:14px 10px;margin:0 -10px -10px}
+.cm{padding-right:34px}.cm-x{padding:6px 12px;right:-10px;top:-4px}
+.gen-n{padding:5px 0;margin:-5px 0}
+a.btn{text-decoration:none}
+/* creatina: el alto mínimo de 44 estiraba también el ancho y a 320 px cada día pisaba al de al lado */
+.day[data-a="creaToggle"]{aspect-ratio:auto;min-width:0}
+.gen-n+.tag,.gen-n~.tag{white-space:normal}
+.wkp-r{white-space:normal}
+.ib:disabled{opacity:.3}
+/* tema claro: el título de la carta quedaba negro sobre negro, y "Sacar otra foto" blanco sobre blanco */
+.carta-sheet h3{color:#fff}.carta-sheet .mut,.carta-sheet>p{color:rgba(255,255,255,.72)}
+.btn.ph-btn{color:var(--text)}
+.trn-win,.post-pr span:not(.up){color:color-mix(in srgb,#E8B64C 60%,var(--text))}
+.post-ex>div>span+span{white-space:nowrap}
+/* en una publicación propia, "denunciar" quedaba justo encima de "borrar" el comentario */
+.cm-x+.cm-x{right:24px}.cm:has(.cm-x+.cm-x){padding-right:68px}
+/* botones de a dos: menos relleno para que el texto entre en un renglón */
+@media (max-width:420px){.g2>.btn{padding-left:8px;padding-right:8px;font-size:14px}}
+@media (max-width:374px){
+  .wdb small i{display:none}
+  .wdb small::after{content:"."}
+  .restb .ring,.restb .ring svg{width:54px;height:54px}.restb .row>.grow>*{display:none}
+  .r-acts .btn.grow .ic{display:none}
+  .ritem .mini{display:none}
+  .soc-tabs button{padding-left:3px;padding-right:3px;font-size:12.5px;letter-spacing:-.01em}
+  .ptile{padding:10px 9px;gap:6px;font-size:13px}
+  .mus:not(.on) .mus-t small{white-space:normal}
+  .fd-sum{gap:12px}.fd-ring{width:100px;height:100px}
+  .rc-big.lg{font-size:22vw}
+  .restb .ring b{font-size:15px}
+  .lvl-hero{align-items:flex-start}.lh-badge{width:96px;height:96px}.lh-k{letter-spacing:.03em;white-space:nowrap}
+  .nv-seg button{padding-left:2px;padding-right:2px;font-size:12px;letter-spacing:-.02em}
+  .st-col small{font-size:7.5px;letter-spacing:-.02em}
+  .gen-it .tag{padding:3px 5px;font-size:9.5px!important}
+  .g2>.btn .ic{width:14px;height:14px}
+  .sess-top{gap:8px}.sess-top h2{font-size:16px}
+  .btn{padding-left:10px;padding-right:10px}.btn.wide{font-size:14.5px}.btn.sm.wide{font-size:13px}
+  .g2>.btn{padding-left:4px;padding-right:4px;font-size:13px;gap:5px}
+}
+/* pantallas bajas (iPhone SE): la escalera de rangos y la carta medían más que su lugar y quedaban debajo del título */
+@media (max-height:700px){.st-row{height:180px}.st-logo svg{width:56px;height:56px}.onb-card{width:min(50vw,180px)}.onb-t{font-size:32px}}

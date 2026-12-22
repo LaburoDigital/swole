@@ -1131,7 +1131,7 @@ function toolsHTML(m){
     h+='<div class="opt" style="margin-bottom:10px">'+[['tabata','Tabata'],['emom','EMOM'],['hiit','40/20'],['custom','A medida']].map(([k,n])=>'<button class="'+(pr===k?'on':'')+'" data-a="ivPreset" data-v="'+k+'">'+n+'</button>').join('')+'</div>'+
      (pr==='custom'?'<div class="g3"><label class="field">Trabajo (s)<input type="number" inputmode="numeric" min="5" max="600" value="'+P.w+'" data-i="tool" data-f="w"></label><label class="field">Descanso (s)<input type="number" inputmode="numeric" min="0" max="600" value="'+P.r+'" data-i="tool" data-f="r"></label><label class="field">Rondas<input type="number" inputmode="numeric" min="1" max="50" value="'+P.n+'" data-i="tool" data-f="n"></label></div>':'')+
      '<div class="ivbox '+(iv?iv.ph:'idle')+'" id="ivBox">'+ivInner(iv,P)+'</div>'+
-     '<div class="g2" style="margin-top:12px">'+(iv?'<button class="btn" data-a="ivStop">Terminar</button><button class="btn pri" data-a="ivPause">'+(iv.paused?'Seguir':'Pausa')+'</button>':'<span></span><button class="btn pri" data-a="ivStart">'+ic('play',16)+' Empezar</button>')+'</div>'+
+     '<div class="g2" style="margin-top:12px">'+(iv?'<button class="btn" data-a="ivStop">Terminar</button><button class="btn pri" data-a="ivPause">'+(iv.paused?'Seguir':'Pausa')+'</button>':'<button class="btn pri" style="grid-column:1/-1" data-a="ivStart">'+ic('play',16)+' Empezar</button>')+'</div>'+
      '<p class="mut sm-t" style="margin-top:10px">Suena y vibra en cada cambio. La pantalla no se apaga mientras corre.</p>';
   }
   return h;
@@ -1643,7 +1643,7 @@ function pctStronger(ex,e){
   const v=levelVal(ex,e);
   return Math.min(99,Math.max(1,Math.round(pGen(pctOf(ex,e)))));
 }
-const pctTxt=p=>p==null?'':'<p class="pct">Más fuerte que el <b>'+p+' %</b> de la gente que entrena <span class="mut">(estimado)</span></p>';
+const pctTxt=p=>p==null?'':'<p class="pct">Más fuerte que el <b>'+p+' %</b> de la gente que entrena <span class="mut">(estimado)</span></p>';
 
 /* ============ Resumen semanal ============ */
 const monday=dk=>{const d=parseK(dk);return addDays(dk,-((d.getDay()+6)%7));};
@@ -1664,7 +1664,7 @@ function recapHTML(m){
   const range=parseK(d.from).getDate()+' al '+parseK(d.to).getDate()+' de '+MESES[parseK(d.to).getMonth()];
   const slides=[
     ()=>'<p class="rc-k">Tu semana · '+range+'</p><div class="rc-big" data-n="'+d.n+'">'+d.n+'</div><p class="rc-l">'+(d.n===1?'entreno':'entrenos')+'</p><p class="rc-s">'+d.min+' minutos entrenando</p>',
-    ()=>'<p class="rc-k">Movida total</p><div class="rc-big" data-fmt="1" data-n="'+Math.round(d.vol)+'">'+nf(d.vol)+'</div><p class="rc-l">kilos movidos</p><p class="rc-s">en '+d.sets+' series efectivas</p>',
+    ()=>'<p class="rc-k">Movida total</p><div class="rc-big lg" data-fmt="1" data-n="'+Math.round(d.vol)+'">'+nf(d.vol)+'</div><p class="rc-l">kilos movidos</p><p class="rc-s">en '+d.sets+' series efectivas</p>',
     ()=>'<p class="rc-k">Récords</p>'+(d.prs.length?'<div class="rc-big" data-n="'+d.prs.length+'">'+d.prs.length+'</div><p class="rc-l">'+(d.prs.length===1?'récord personal':'récords personales')+'</p><div class="rc-list">'+d.prs.slice(0,4).map((ex,k)=>'<span style="animation-delay:'+(400+k*120)+'ms">'+ic('trophy',16)+' '+esc(ex.n)+'</span>').join('')+'</div>':'<div class="rc-big">0</div><p class="rc-l">récords esta vez</p><p class="rc-s">La semana que viene es tuya.</p>'),
     ()=>'<p class="rc-k">Lo que más laburaste</p><div class="rc-map">'+bodyMap(I,{cls:'live'})+'</div><p class="rc-l" style="font-size:30px">'+(d.top?MUSC[d.top]:'—')+'</p>',
     ()=>'<p class="rc-k">Tu rango general</p><div class="rc-badge">'+badge(ov?ov.L:-1,140)+'</div><p class="rc-l" style="color:'+lvlColor(ov?ov.L:-1)+'">'+lvlName(ov?ov.L:-1)+'</p>'+(d.ach.length?'<p class="rc-s">+'+d.ach.length+(d.ach.length===1?' logro desbloqueado':' logros desbloqueados')+'</p>':'<p class="rc-s">¡Vamos por más esta semana!</p>')+'<button class="btn pri" data-a="recapClose" style="margin-top:18px">Arrancar la semana</button>'
