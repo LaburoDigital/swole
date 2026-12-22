@@ -406,12 +406,13 @@ function lvlInfo(ex,e){
 }
 const unitOf=ex=>ex.time?' s':' reps';
 const skFam=f=>EX.filter(e=>e.sk&&e.sk.f===f).sort((a,b)=>a.sk.b-b.sk.b);
-/* qué tenés que hacer para llegar al nivel L */
+/* el primer nivel que da un ejercicio si nunca lo hiciste: las habilidades no arrancan en Bronce, arrancan en la base de su escala (L-sit: Diamante II) */
+const firstL=ex=>ex.sk?Math.min(18,Math.floor(ex.sk.b)):0;
+/* qué tenés que hacer para llegar al nivel L (sale de la misma cuenta que el nivel: sostener 1 o 2 segundos todavía no llega a la base) */
 function needTxt(ex,L){
   if(ex.sk){
     const s=ex.sk;
-    if(L<=s.b)return '1'+unitOf(ex);
-    for(let e=1;e<=Math.max(400,s.t*8);e++)if(levelVal(ex,e)>=L)return e+unitOf(ex);
+    for(let e=1;e<=Math.max(400,s.t*8);e++)if(levelVal(ex,e)>=L)return e+(e===1&&!ex.time?' rep':unitOf(ex));
     const nx=skFam(s.f).find(e=>e.sk.b+e.sk.g>=L&&e.sk.b>s.b);
     return nx?'pasá a '+nx.n:'nivel máximo';
   }
