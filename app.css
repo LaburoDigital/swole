@@ -1598,12 +1598,7 @@ small{line-height:1.35}
 .sw{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .25s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
 .sw.on{background:var(--acc)}.sw.on::after{transform:translateX(18px)}
-.oneh .msheet .stick{position:sticky;bottom:12px;z-index:6}
-.oneh .msheet .btn.stick{box-shadow:0 14px 30px -8px rgba(0,0,0,.5),0 8px 22px -6px color-mix(in srgb,var(--acc) 55%,transparent)}
-.oneh .msheet .g2.stick{padding:8px;margin-left:-8px;margin-right:-8px;border-radius:20px;background:color-mix(in srgb,var(--surf) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line)}
 .sess-fin{margin-top:12px}
-.oneh .sess .sess-fin{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
-.sess-fin .btn{box-shadow:0 14px 30px -8px rgba(0,0,0,.5)}
 .nav button.pop .ic{animation:navIc .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes navIc{0%{transform:scale(.6) rotate(-14deg)}55%{transform:scale(1.18) rotate(5deg)}100%{transform:none}}
 .calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1744,10 +1739,6 @@ html.touring .nav,html.touring .top{z-index:auto}
 @media (max-width:480px){.ladder{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ladder div{font-size:12px;padding:8px 2px}.ladder b{font-size:14px}}
 /* SW-4: las filas de 2 campos (.g2: Series/Repeticiones, Peso/Reps, etc.) nunca se salen de la pantalla en 320 px */
 .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g2>*{min-width:0}
-/* la barra de Guardar que se pega abajo en las hojas tampoco lleva desenfoque (mismo temblor que arriba) */
-.oneh .msheet .g2.stick,.oneh .msheet .stick{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* el fondo liso es para la barra de dos botones: en un botón suelto (Guardar rutina, Guardar cambios) le borraba el color de principal */
-.oneh .msheet .stick:not(.btn){background:var(--surf)}
 /* las listas que se reordenan (ejercicios de una rutina, del entreno) no pueden ser más anchas que la hoja */
 .dlist{grid-template-columns:minmax(0,1fr)}.dlist>*{min-width:0}
 /* SW-4 final: en el entreno, el selector y las hojas de pantalla completa, la zona del reloj la cubre su barra pegada
@@ -2074,11 +2065,6 @@ html{background-color:var(--bg);background-image:
 
 /* v113: el contorno de brazos, piernas y torso: un polígono de piel con el borde del color del fondo (como el de las líneas) */
 .mk .mk-pz{fill:var(--mk-piel)}.mk polygon.mk-pz{stroke:var(--bg)!important;stroke-linejoin:round}
-/* v114 (Juan: en "Armame una rutina" la barra con "Siguiente" tapaba "¿Qué días entrenás?" en el iPhone instalado): la barra que flota abajo de
-   una hoja queda por encima de la zona segura, y abajo de la lista queda lugar para la barra y la zona segura, así lo último se ve y se toca */
-.oneh .msheet .stick{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-.oneh .msheet:has(> .mbody > .stick){padding-bottom:8px}
-.oneh .msheet .mbody:has(> .stick)::after{content:"";display:block;height:calc(12px + env(safe-area-inset-bottom,0px))}
 
 /* ===== v116 (Juan: "probá toda la app en busca de bugs de botones, tamaños y píxeles"): repaso a 390 y 320 px ===== */
 /* íconos en medio de un texto: .ic es block y partía el renglón en tres */
@@ -2173,3 +2159,47 @@ a.btn{text-decoration:none}
 }
 /* pantallas bajas (iPhone SE): la escalera de rangos y la carta medían más que su lugar y quedaban debajo del título */
 @media (max-height:700px){.st-row{height:180px}.st-logo svg{width:56px;height:56px}.onb-card{width:min(50vw,180px)}.onb-t{font-size:32px}}
+
+/* ===== v117 (Juan, en su iPhone: la barra con "Siguiente" era una caja flotante con la mitad vacía, tapaba las tarjetas y asomaban filas por debajo) =====
+   Una sola barra de botones para todas las hojas y para el entreno: ocupa todo el ancho, llega hasta el borde de abajo (incluida la zona segura), con el
+   mismo fondo que la hoja. Nada puede asomar por debajo, y lo que pasa por detrás se funde arriba en vez de cortarse. Va siempre última en su hoja;
+   el fundido mide lo mismo que la separación (24 px), así al llegar al final no tapa nada. Sin desenfoque (temblor). */
+.oneh .msheet .stick,.oneh .sess .sess-fin{position:sticky;bottom:0;z-index:6;padding-top:4px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+.oneh .msheet .stick{margin:10px -18px 0;padding-left:18px;padding-right:18px;background:var(--surf)}
+.oneh .sess .sess-fin{margin:24px -16px 0;padding-left:16px;padding-right:16px;background:var(--bg)}
+.oneh .msheet .stick::before,.oneh .sess .sess-fin::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;pointer-events:none}
+.oneh .msheet .stick::before{background:linear-gradient(to top,var(--surf),transparent)}
+.oneh .sess .sess-fin::before{background:linear-gradient(to top,var(--bg),transparent)}
+.oneh .msheet:has(> .mbody > .stick){padding-bottom:0;scroll-padding:76px 0 90px}
+.oneh .msheet:has(> .mbody > .stick) .mbody{padding-bottom:0}
+html.kb.oneh .msheet .stick,html.kb.oneh .sess .sess-fin{padding-bottom:10px}
+/* con el descanso (u otro aviso) abajo, "Terminar" deja de estar pegado: quedaba detrás con un borde asomando. Arriba sigue el otro "Terminar" */
+html.oneh:not(.dock-on) .sess-in:has(> .sess-fin){padding-bottom:0}
+html.oneh.dock-on .sess .sess-fin{position:static}
+html.oneh.dock-on .sess .sess-fin::before{display:none}
+/* y la barra de descanso flotante tampoco deja asomar filas por debajo ni a los costados */
+@media (max-width:899px){body.sessopen .dock::before{content:"";position:absolute;z-index:-1;left:-12px;right:-12px;top:-14px;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) calc(100% - 38px),transparent);pointer-events:none}
+html:not(.dock-on) body.sessopen .dock::before{display:none}}
+/* el encabezado pegado: lo que pasa por debajo se funde en vez de cortar un renglón por la mitad */
+.mh-bar{padding-top:14px;padding-bottom:18px;background:linear-gradient(to bottom,var(--surf) calc(100% - 18px),transparent)}
+.msheet.full .mh-bar{background:linear-gradient(to bottom,var(--surf) calc(100% - 12px),transparent)}
+/* la carta no tiene fondo de hoja: su título sube con ella en vez de quedar escrito encima */
+.carta-sheet .mh-bar{position:relative;background:transparent}
+.sess-top,.pick-top{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;background:linear-gradient(to bottom,var(--bg) calc(100% - 12px),transparent)}
+/* la bienvenida: en pantallas bajas "Siguiente" quedaba cortado abajo; ahora es la misma barra pegada al borde. Con el teclado abierto se suelta,
+   para no tapar el campo que se está llenando */
+.mback.onb .onb-in-wrap{padding-bottom:0}
+.onb-foot{position:sticky;bottom:0;z-index:3;margin:0 -20px;padding:4px 20px max(20px,env(safe-area-inset-bottom,0px));background:var(--bg)}
+.onb-foot::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;pointer-events:none;background:linear-gradient(to top,var(--bg),transparent)}
+html.kb .onb-foot{position:static}
+/* en la app instalada, lo que sube no pasa por detrás de la hora */
+.onb-in-wrap::before{content:"";flex:none;position:sticky;top:0;z-index:3;height:env(safe-area-inset-top,0px);margin:calc(-18px - env(safe-area-inset-top,0px)) -20px 18px;
+  background:radial-gradient(90% 50vh at 50% 0%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),var(--bg)}
+/* pantallas muy bajas (iPhone SE con las barras de Safari): el dibujo y los márgenes se achican para que el título no quede detrás de la barra */
+@media (max-height:560px){
+  .onb-c{padding:12px 0}.onb-back+.onb-c{padding-top:50px}
+  .st-row{height:122px}.st-bar{height:calc(var(--h)*.42)}.st-logo svg{width:36px;height:36px}.onb-art{min-height:0}
+  .onb-card{width:min(32vw,112px)}.onb-final .badge{width:72px;height:72px}.onb-cloud{width:72px;height:72px;border-radius:22px}.onb-cloud .ic{width:34px;height:34px}
+  .onb-t{font-size:26px}.onb-p{font-size:15px;margin-top:6px}
+  .onb-foot{gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}.onb-foot .btn{min-height:46px;padding-top:10px;padding-bottom:10px}
+}

@@ -8,8 +8,8 @@ const leer = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace
 const css = leer('app.css');
 
 test('v116: Guardar rutina y Guardar cambios no pierden el color de botón principal', () => {
-  assert.doesNotMatch(css, /\.oneh \.msheet \.stick\{[^}]*background/);
-  assert.match(css, /\.oneh \.msheet \.stick:not\(\.btn\)\{background:var\(--surf\)\}/);
+  /* desde la v117 el fondo es de la barra (.stick) y el botón va adentro: la clase nunca va en el botón mismo */
+  for (const f of ['js/entreno.js', 'js/pantallas.js', 'js/progreso.js', 'js/extras.js']) assert.doesNotMatch(leer(f), /class="btn[^"]*\bstick\b/, f);
 });
 
 test('v116: la barra de descanso no se pasa del ancho y sus botones contrastan', () => {

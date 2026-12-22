@@ -17,11 +17,10 @@ function app() {
   return { run };
 }
 
-test('v114: la barra de abajo de una hoja queda arriba de la zona segura y deja lugar abajo de la lista', () => {
+/* desde la v117 la barra ya no flota: llega hasta el borde y el botón queda arriba de la zona segura con su propio relleno (ver v117.test.js) */
+test('v114: la barra de abajo de una hoja deja el botón arriba de la zona segura', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'app.css'), 'utf8');
-  assert.match(css, /\.oneh \.msheet \.stick\{bottom:calc\(12px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
-  assert.match(css, /\.oneh \.msheet \.mbody:has\(> \.stick\)::after\{content:"";display:block;height:calc\(12px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
-  assert.match(css, /\.oneh \.msheet:has\(> \.mbody > \.stick\)\{padding-bottom:8px\}/);
+  assert.match(css, /\.oneh \.msheet \.stick,\.oneh \.sess \.sess-fin\{[^}]*padding-bottom:max\(14px,env\(safe-area-inset-bottom,0px\)\)/);
 });
 
 test('v114: ninguna rutina pasa sola a semana liviana; se pone y se saca a mano y dura 7 días', () => {

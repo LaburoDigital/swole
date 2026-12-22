@@ -517,9 +517,9 @@ function sessHTML(){
    '<p class="mut sm-t" style="margin:-4px 0 12px">Tocá el número de una serie para marcarla como calentamiento (C): no cuenta para niveles ni récords.</p>'+
    (a.entries.length?'<p class="mut sm-t lp-hint">Mantené apretado un ejercicio para más opciones, o arrastralo de la manija.</p><div class="dlist" data-dl="sess" data-noswipe>'+a.entries.map(entryHTML).join('')+'</div>':'<div class="card empty">'+emptyArt()+'<b>Sin ejercicios</b>Agregá el primero para empezar.</div>')+
    '<button class="btn wide" data-a="pickEx" data-v="sess">'+ic('plus',18)+' Agregar ejercicio</button>'+
-   (a.entries.some(en=>en.sets.some(s=>s.done))?'<div class="sess-fin stick"><button class="btn pri wide" data-a="sessFinish">'+ic('trophy',18)+' Terminar entrenamiento</button></div>':'')+
    '<div class="field" style="margin-top:14px"><span>Nota del entrenamiento</span><textarea data-i="anote" maxlength="400" placeholder="Cómo dormiste, energía, molestias…" style="min-height:70px;font:500 14px var(--f-b)">'+esc(a.note||'')+'</textarea></div>'+
-   '<button class="btn wide bad" style="margin-top:10px" data-a="sessCancel">Cancelar entrenamiento</button></div></div>';
+   '<button class="btn wide bad" style="margin-top:10px" data-a="sessCancel">Cancelar entrenamiento</button>'+
+   (a.entries.some(en=>en.sets.some(s=>s.done))?'<div class="sess-fin"><button class="btn pri wide" data-a="sessFinish">'+ic('trophy',18)+' Terminar entrenamiento</button></div>':'')+'</div></div>';
 }
 function finishSession(){
   const a=db.active;
@@ -600,7 +600,7 @@ function restNote(title,body,silent){try{if(!('Notification' in window)||Notific
 function restNoteClear(){try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'swole-rest'})).then(l=>l&&l.forEach(n=>n.close())).catch(()=>{});}catch(e){}}
 /* si salís de la app durante el descanso, el celu te avisa a qué hora termina y cuando termina */
 document.addEventListener('visibilitychange',()=>{if(!S.rest)return;if(document.hidden){const hm=new Date(S.rest.end).toTimeString().slice(0,5);restNote('Descansando','Termina a las '+hm,true);clearTimeout(S.restN);S.restN=setTimeout(()=>{if(S.rest&&document.hidden)restNote('Descanso terminado','Volvé a la siguiente serie',false);},Math.max(0,S.rest.end-Date.now()));}else{clearTimeout(S.restN);restNoteClear();}});
-function endRest(alarm){clearInterval(restT);clearTimeout(S.restN);const hid=document.hidden;S.rest=null;$('#restbar').innerHTML='';if(alarm){beep();toast('Descanso terminado');if(hid)restNote('Descanso terminado','Volvé a la siguiente serie',false);}else restNoteClear();}
+function endRest(alarm){clearInterval(restT);clearTimeout(S.restN);const hid=document.hidden;S.rest=null;$('#restbar').innerHTML='';ajustaDock();if(alarm){beep();toast('Descanso terminado');if(hid)restNote('Descanso terminado','Volvé a la siguiente serie',false);}else restNoteClear();}
 function renderRest(){
   if(!S.rest){$('#restbar').innerHTML='';ajustaDock();return;}
   const left=Math.max(0,Math.ceil((S.rest.end-Date.now())/1000));
@@ -708,7 +708,7 @@ function routineHTML(d){
       '<button class="ib flat" data-a="rSwap" data-v="'+i+'" aria-label="Cambiar '+esc(ex.n)+' por otro">'+ic('swap',18)+'</button><button class="ib flat" data-a="rUp" data-v="'+i+'" aria-label="Subir"'+(i?'':' disabled')+'>'+ic('up',18)+'</button><button class="ib flat" data-a="rDel" data-v="'+i+'" aria-label="Quitar">'+ic('x',18)+'</button></div>'+
       '<div class="g2" style="margin-top:10px"><label class="field">Series<input type="number" inputmode="numeric" min="1" max="12" value="'+it.sets+'" data-i="item" data-e="'+i+'" data-f="sets"></label><label class="field">'+(ex.time?'Segundos':'Repeticiones')+'<input type="number" inputmode="numeric" min="1" max="200" value="'+it.reps+'" data-i="item" data-e="'+i+'" data-f="reps"></label></div></div>';}).join('')+'</div>':'<p class="mut sm-t">Todavía no agregaste ejercicios.</p>')+
    '<button class="btn wide" data-a="pickEx" data-v="routine">'+ic('plus',18)+' Agregar ejercicio</button>'+
-   '<button class="btn pri wide stick" data-a="rSave">Guardar rutina</button>'+(d.id?'<button class="btn bad wide line" data-a="rDelAsk">Eliminar rutina</button>':'');
+   (d.id?'<button class="btn bad wide line" data-a="rDelAsk">Eliminar rutina</button>':'')+'<div class="stick"><button class="btn pri wide" data-a="rSave">Guardar rutina</button></div>';
 }
 function summaryHTML(m){
   return '<div class="sum-hero"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="sh-c" cx="32" cy="32" r="28"/><path class="sh-k" d="M20 33l8 8 16-17"/></svg><b>¡Entreno guardado!</b><span class="mut sm-t">'+esc(m.log.name)+'</span></div>'+(m.posted?'<div class="sum-post">'+ic('user',16)+'<span class="grow">Tus amigos lo ven en Novedades y te pueden dar fuego.</span><button class="btn sm line" data-a="postUndo" data-v="'+esc(m.log.id)+'">No publicar</button></div>':'')+'<div class="g3"><div class="stat"><b data-n="'+m.log.dur+'">'+m.log.dur+'</b><span>minutos</span></div><div class="stat"><b data-n="'+m.sets+'">'+m.sets+'</b><span>series</span></div><div class="stat"><b data-n="'+Math.round(m.vol)+'" data-fmt="1">'+nf(m.vol)+'</b><span>kg movidos</span></div></div>'+
@@ -731,7 +731,7 @@ function logEditHTML(d){
         '<button class="chk" data-a="leDelSet" data-e="'+i+'" data-s="'+j+'" aria-label="Borrar serie '+(j+1)+'">'+ic('x',20)+'</button></div>').join('')+
       '</div><button class="btn sm wide" style="margin-top:8px" data-a="leAddSet" data-e="'+i+'">'+ic('plus',16)+' Serie</button></div>';
    }).join(''):'<p class="mut sm-t">Este entrenamiento se quedó sin ejercicios.</p>')+
-   '<button class="btn pri wide stick" data-a="leSave">Guardar cambios</button>';
+   '<div class="stick"><button class="btn pri wide" data-a="leSave">Guardar cambios</button></div>';
 }
 /* el logo animado se guarda al arrancar (la pantalla de carga después se borra) */
 const LOGO_SVG=(document.getElementById('splash')||{innerHTML:''}).innerHTML.split('<b>')[0];
@@ -782,8 +782,9 @@ function markHTML(d){
     return '<div class="row">'+miniMap(mapOf(ex))+'<div class="grow"><h3 style="font:800 20px var(--f-d)">'+esc(ex.n)+'</h3><span class="mut sm-t">'+esc(ex.eq)+(ex.sk?' · '+esc(SKFAM[ex.sk.f]):'')+'</span></div><button class="btn sm line" data-a="markBack">Cambiar</button></div>'+
      '<div class="g2">'+(noKg?'':'<label class="field">'+(ex.ph?'Peso de UNA mancuerna (kg)':ex.bw||ex.sk?'Peso extra (kg)':'Peso (kg)')+'<input class="big-in" type="number" inputmode="decimal" step="any" min="0" value="'+esc(d.kg)+'" data-i="mk" data-f="kg" placeholder="0" enterkeyhint="next"></label>')+
      '<label class="field"'+(noKg?' style="grid-column:1/-1"':'')+'>'+(ex.time?'Segundos':'Repeticiones')+'<input class="big-in" type="number" inputmode="numeric" min="1" value="'+esc(d.reps)+'" data-i="mk" data-f="reps" placeholder="'+(ex.time?'30':'5')+'" enterkeyhint="done"></label></div>'+
-     '<div id="markPrev">'+markPrev(d)+'</div><button class="btn pri wide big-btn stick" data-a="markGo">'+ic('bolt',18)+' Guardar y ver mi nivel</button>'+
-     '<label class="mark-date">'+ic('cal',16)+'<span class="grow">¿Cuándo la hiciste?</span><input type="date" max="'+today()+'" value="'+esc(d.date)+'" data-i="mk" data-f="date"></label>';
+     '<div id="markPrev">'+markPrev(d)+'</div>'+
+     '<label class="mark-date">'+ic('cal',16)+'<span class="grow">¿Cuándo la hiciste?</span><input type="date" max="'+today()+'" value="'+esc(d.date)+'" data-i="mk" data-f="date"></label>'+
+     '<div class="stick"><button class="btn pri wide big-btn" data-a="markGo">'+ic('bolt',18)+' Guardar y ver mi nivel</button></div>';
   }
   /* reveal */
   const r=d.res,up=r.L>r.L0,first=r.L0==null||r.L0<0&&r.e0===0;
@@ -854,7 +855,7 @@ function modalBody(m,l2){
   }
   return '';
 }
-/* al redibujar, cada hoja mantiene su scroll (antes volvía arriba de todo) */
+/* al redibujar, cada hoja mantiene su scroll (antes volvía arriba de todo). Es solo para la MISMA hoja y el mismo paso: ver hojaId */
 function keepScroll(el,fn){const q='.msheet,.sess,.pick,.mback.onb',k=[...el.querySelectorAll(q)].map(x=>x.scrollTop);keepX(el,fn);el.querySelectorAll(q).forEach((x,i)=>{if(k[i])x.scrollTop=k[i];});}
 /* las tiras que se deslizan de costado (filtros) tampoco vuelven al principio, y el filtro elegido queda a la vista */
 function keepX(el,fn,fresh){const q='.scroll-x',k=fresh?[]:[...el.querySelectorAll(q)].map(x=>[x.scrollLeft,x.children.length]);fn();
@@ -880,12 +881,15 @@ if(window.visualViewport){const vv=visualViewport,rt=document.documentElement;co
 /* al tocar un número se selecciona entero: escribís encima sin tener que borrar */
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='number'&&t.value!=='')setTimeout(()=>{try{if(document.activeElement===t)t.select();}catch(x){}},0);});
 /* si la ventana ya estaba abierta y solo cambió su contenido, no repite la animación de entrada (evita el parpadeo) */
+/* qué hoja es: si cambia (otra ventana, otro ejercicio u otro paso) arranca de arriba; antes heredaba el scroll de la anterior y el título quedaba
+   metido debajo del encabezado */
+const hojaId=m=>m?[m.t,m.id||'',m.step!=null?m.step:'',m.d&&typeof m.d==='object'&&m.d.step!=null?m.d.step:''].join('|'):'';
 function renderModal(){syncLayers();
-  const put=(el,m,l2,k)=>{
+  const put=(el,m,l2,k)=>{const hid=hojaId(m),misma=el._hid===hid;el._hid=hid;
     /* al cerrar, la hoja baja y se desvanece antes de irse */
     if(!m){if(el.querySelector(':scope>.mback')&&!el.querySelector(':scope>.mback.leaving')){S[k]=null;if(S[k+'s']){S[k+'s']='';S.layT=performance.now();}leaveLayer(el,':scope>.mback',()=>!(k==='_mk'?S.modal:S.m2));return;}if(el.querySelector(':scope>.mback.leaving'))return;}
     else clearTimeout(el._lv);
-    if(m&&m.d&&typeof m.d==='object'&&(m._s==null||m._ss!==m.d.step)){m._ss=m.d.step;m._s=snapOf(m);}keepScroll(el,()=>{el.innerHTML=m?modalBody(m,l2):'';});const t=m?m.t:null,ke=el.querySelector('[key]'),kk=t?t+'|'+(ke?ke.getAttribute('key'):''):null,prev=S[k]||'';{const dg=el.querySelector('[role=dialog]'),sg=t?t+'|'+(dg?dg.getAttribute('aria-label'):''):'';if(sg!==(S[k+'s']||'')){S[k+'s']=sg;S.layT=performance.now();}}
+    if(m&&m.d&&typeof m.d==='object'&&(m._s==null||m._ss!==m.d.step)){m._ss=m.d.step;m._s=snapOf(m);}(misma?keepScroll:keepX)(el,()=>{el.innerHTML=m?modalBody(m,l2):'';});const t=m?m.t:null,ke=el.querySelector('[key]'),kk=t?t+'|'+(ke?ke.getAttribute('key'):''):null,prev=S[k]||'';{const dg=el.querySelector('[role=dialog]'),sg=t?t+'|'+(dg?dg.getAttribute('aria-label'):''):'';if(sg!==(S[k+'s']||'')){S[k+'s']=sg;S.layT=performance.now();}}
     /* misma ventana: sin fundido; mismo paso: el contenido no vuelve a animarse */
     if(t&&prev.split('|')[0]===t)el.querySelectorAll('.mback').forEach(x=>x.classList.add('stay'));if(kk&&prev===kk)el.querySelectorAll('.mback').forEach(x=>x.classList.add('same'));S[k]=kk;};
   put($('#modal'),S.modal,false,'_mk');put($('#modal2'),S.m2,true,'_m2k');

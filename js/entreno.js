@@ -772,7 +772,7 @@ function genHTML(d){
   const st='<div class="steps">'+[1,2,3,4].map(i=>'<i class="'+(d.step>=i?'on':'')+'"></i>').join('')+'</div>';
   const opt=(f,obj)=>'<div class="opt">'+Object.keys(obj).map(k=>{const o=obj[k],on=d[f]===k;
     return '<button class="'+(on?'on':'')+'" data-a="genSet" data-f="'+f+'" data-v="'+k+'" aria-pressed="'+on+'">'+(o.i?ic(o.i,18):'')+esc(o.n||o)+'</button>';}).join('')+'</div>';
-  const nav=(back,next,lbl)=>'<div class="g2 stick">'+(back?'<button class="btn" data-a="genStep" data-v="'+back+'">Atrás</button>':'<span></span>')+'<button class="btn pri" data-a="genStep" data-v="'+next+'">'+(lbl||'Siguiente')+'</button></div>';
+  const nav=(back,next,lbl)=>'<div class="'+(back?'g2 ':'')+'stick">'+(back?'<button class="btn" data-a="genStep" data-v="'+back+'">Atrás</button>':'')+'<button class="btn pri'+(back?'':' wide')+'" data-a="genStep" data-v="'+next+'">'+(lbl||'Siguiente')+'</button></div>';
   if(d.step===1){d.sports=(db.profile&&db.profile.sports||[]).slice();return st+'<h4>Tus deportes y tu semana</h4><p class="mut sm-t">Tus deportes y qué días entrenás. Se guarda en tu perfil.</p>'+weekEditor()+nav(0,2);}
   if(d.step===2)return st+'<h4>¿Qué querés lograr?</h4><p class="mut sm-t">Podés combinar varios: por ejemplo, ganar músculo y fuerza.</p><div class="ptiles">'+
     Object.keys(GEN_GOALS).filter(k=>k!=='cali').map(k=>photoTile(k,GEN_GOALS[k].n,GEN_GOALS[k].i,d.goals.includes(k),'genGoal',k)).join('')+'</div>'+
@@ -802,7 +802,7 @@ function genHTML(d){
    (db.profile&&db.profile.age<18?'<p><b>Menores de 18:</b> entrenar fuerza bien hecho es seguro y no frena el crecimiento, pero va primero la técnica y nada de máximos.</p>':'')+
    '<p>Fuentes: Schoenfeld y col. 2016-2017 (volumen y repeticiones), Grgic y col. 2022 (fallo), Singer y col. 2024 (descanso), NSCA 2009 (jóvenes).</p></div></details>'+
    (db.routines.some(r=>r.gen)?'<label class="row sm-t" style="gap:8px"><input type="checkbox" data-i="genRep" '+(d.replace?'checked':'')+'> Reemplazar las rutinas que armé antes</label>':'')+
-   '<div class="g2"><button class="btn" data-a="genStep" data-v="3">Cambiar</button><button class="btn pri" data-a="genSave">Guardar '+plan.length+' rutinas</button></div>'+
-   '<button class="btn line wide" data-a="genStep" data-v="4">'+ic('swap',16)+' Variar ejercicios</button>';
+   '<button class="btn line wide" data-a="genStep" data-v="4">'+ic('swap',16)+' Variar ejercicios</button>'+
+   '<div class="g2 stick"><button class="btn" data-a="genStep" data-v="3">Cambiar</button><button class="btn pri" data-a="genSave">Guardar '+plan.length+' rutinas</button></div>';
 }
 
