@@ -25,6 +25,20 @@ function cardStats(){
   out.OVR=vals.length?Math.round(vals.reduce((s,x)=>s+x,0)/vals.length):null;
   return out;
 }
+/* cuánto subió cada número de la carta entre dos momentos. Un número que aparece por primera vez no es una subida */
+function cardDiff(a,b){const o={};['OVR'].concat(ATTRS.map(x=>x[0])).forEach(k=>{if(a[k]!=null&&b[k]!=null&&b[k]>a[k])o[k]=b[k]-a[k];});return o;}
+/* lo que subió en los últimos 7 días. Sale de tus registros (la misma cuenta con lo que tenías hace una semana): si borrás una marca, el "+2" se va con ella */
+function cardUps(){
+  const m=dataMemo(),h=today();if(m.ups&&m.upsD===h)return m.ups;
+  const c=addDays(h,-7),v=x=>x.date<=c,l=db.logs.filter(v),t=(db.tests||[]).filter(v),u=l.length||t.length?cardDiff(conDatos(l,t,cardStats),cardStats()):{};
+  m.ups=u;m.upsD=h;return u;
+}
+const upTxt=n=>n?' <em class="up-n">+'+n+'</em>':'';
+const upsChips=u=>ATTRS.filter(([k])=>u[k]).map(([k])=>'<span class="up-c"><b>+'+u[k]+'</b> '+k+'</span>').join('');
+/* aviso en el resumen del entreno y al cargar una marca */
+const upsHTML=u=>u&&upsChips(u)?'<div class="card-up">'+ic('up',18)+'<span class="grow">Tu carta subió</span><span class="up-cs">'+upsChips(u)+'</span></div>':'';
+/* los 6 atributos con su barra (tu carta y el perfil de un amigo) */
+function attrList(s,ups){return '<div class="attr-list">'+ATTRS.map(([k,n])=>'<div><span>'+n+'</span><b>'+(s[k]==null?'--':s[k])+upTxt(ups&&ups[k])+'</b><i style="width:'+(s[k]==null?0:Math.round((s[k]-40)/59*100))+'%"></i></div>').join('')+'</div>';}
 /* la figura con colores puestos a mano (la imagen exportada no tiene el CSS de la página) */
 function bodyInline(levels,dark){
   const base=dark?'rgba(20,23,43,.55)':'rgba(255,255,255,.5)',off=dark?'rgba(20,23,43,.22)':'rgba(255,255,255,.2)';
@@ -44,14 +58,15 @@ function bodyInline(levels,dark){
 function cardSVG(){
   const ov=overall(),L=ov?ov.L:-1,t=L<0?-1:Math.min(6,Math.floor(L/3));
   const bg=t<0?CARD_NONE:CARD_BG[t],dark=t===1||t===2,fg=dark?'#1B1D2E':'#FFFFFF',sub=dark?'rgba(27,29,46,.7)':'rgba(255,255,255,.8)';
-  const st=cardStats(),p=db.profile||{},sp=SPORTS[(p.sports||[])[0]||p.sport];
+  const st=cardStats(),ups=cardUps(),p=db.profile||{},sp=SPORTS[(p.sports||[])[0]||p.sport];
   const nick=(p.nick||'Atleta').toUpperCase().slice(0,14);
   const defs=(document.querySelector('svg[focusable="false"] defs')||{innerHTML:''}).innerHTML;
   const F='Archivo,Arial Black,Arial,sans-serif';
   const badgeSvg=badge(L,132).replace('<svg class="badge"','<svg x="432" y="40"');
-  const attr=(k,i)=>{const x=110+(i%3)*190,y=i<3?715:768,v=st[k];
+  const attr=(k,i)=>{const x=110+(i%3)*190,y=i<3?711:771,v=st[k];
     return '<text x="'+x+'" y="'+y+'" font-family="'+F+'" font-weight="800" font-size="44" fill="'+fg+'" text-anchor="end">'+(v==null?'--':v)+'</text>'+
-     '<text x="'+(x+12)+'" y="'+y+'" font-family="'+F+'" font-weight="800" font-size="26" fill="'+sub+'">'+k+'</text>';};
+     '<text x="'+(x+12)+'" y="'+(ups[k]?y+3:y)+'" font-family="'+F+'" font-weight="800" font-size="'+(ups[k]?23:26)+'" fill="'+sub+'">'+k+'</text>'+
+     (ups[k]?'<text x="'+(x+12)+'" y="'+(y-21)+'" font-family="'+F+'" font-weight="800" font-size="28" fill="#fff" stroke="#0B6B43" stroke-width="7" stroke-linejoin="round" paint-order="stroke">+'+ups[k]+'</text>':'');};
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" class="carta-svg"><defs>'+defs+
    '<linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg[0]+'"/><stop offset="1" stop-color="'+bg[1]+'"/></linearGradient>'+
    '<radialGradient id="cgl" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
@@ -66,8 +81,8 @@ function cardSVG(){
    (sp?'<g transform="translate(64 222)"><circle cx="26" cy="26" r="26" fill="'+(dark?'rgba(27,29,46,.15)':'rgba(255,255,255,.18)')+'"/><g transform="translate(9 9) scale(1.42)" fill="none" stroke="'+fg+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[sp.i]+'</g></g>':'')+
    badgeSvg+
    '<svg x="110" y="226" width="380" height="362" viewBox="0 0 210 200">'+bodyInline(muscleLevels(),dark)+'</svg>'+
-   '<text x="300" y="660" font-family="'+F+'" font-weight="800" font-size="54" letter-spacing="2" fill="'+fg+'" text-anchor="middle">'+esc(nick)+'</text>'+
-   '<rect x="90" y="678" width="420" height="2" fill="'+sub+'" opacity=".5"/>'+
+   '<text x="300" y="646" font-family="'+F+'" font-weight="800" font-size="54" letter-spacing="2" fill="'+fg+'" text-anchor="middle">'+esc(nick)+'</text>'+
+   '<rect x="90" y="661" width="420" height="2" fill="'+sub+'" opacity=".5"/>'+
    ATTRS.map(([k],i)=>attr(k,i)).join('')+
    '<text x="300" y="805" font-family="'+F+'" font-weight="800" font-size="20" letter-spacing="3" fill="'+sub+'" text-anchor="middle">SWOLE · '+streak()+' DÍAS DE RACHA</text></svg>';
 }
@@ -120,26 +135,18 @@ function cartaHTML(big){
 }
 /* exporta la carta como imagen para historias (1080×1920) */
 async function shareCard(){
-  try{
-    const ov=overall(),t=ov?Math.min(6,Math.floor(ov.L/3)):-1,c=t<0?'#5B43F0':TCOL[t];
-    const card=(S.modal&&S.modal.t==='carta'&&S.cardBack?cardBackSVG():cardSVG()).replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" class="carta-svg">','<svg x="120" y="300" width="840" height="1176" viewBox="0 0 600 840">');
-    const F='Archivo,Arial Black,Arial,sans-serif';
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">'+
-     '<defs><radialGradient id="sbg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset="1" stop-color="#0D1020" stop-opacity="0"/></radialGradient></defs>'+
-     '<rect width="1080" height="1920" fill="#0D1020"/><rect width="1080" height="1920" fill="url(#sbg)"/>'+
-     '<text x="540" y="200" font-family="'+F+'" font-weight="800" font-size="64" fill="#FFFFFF" text-anchor="middle">Mi carta de Swole</text>'+
-     '<text x="540" y="252" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">Rango general: '+esc(lvlName(ov?ov.L:-1))+'</text>'+
-     card+
-     '<text x="540" y="1640" font-family="'+F+'" font-weight="800" font-size="44" fill="#FFFFFF" text-anchor="middle">¿Qué tan fuerte sos vos?</text>'+
-     '<text x="540" y="1700" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">laburodigital.github.io/swole</text></svg>';
-    const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
-    const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;cv.getContext('2d').drawImage(img,0,0);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name='swole-carta.png';
-    const file=new File([blob],name,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mi carta de Swole'});return;}
-    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
-    toast('Imagen descargada: '+name);
-  }catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo crear la imagen');}
+  const ov=overall(),t=ov?Math.min(6,Math.floor(ov.L/3)):-1,c=t<0?'#5B43F0':TCOL[t];
+  const card=(S.modal&&S.modal.t==='carta'&&S.cardBack?cardBackSVG():cardSVG()).replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" class="carta-svg">','<svg x="120" y="300" width="840" height="1176" viewBox="0 0 600 840">');
+  const F='Archivo,Arial Black,Arial,sans-serif';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">'+
+   '<defs><radialGradient id="sbg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset="1" stop-color="#0D1020" stop-opacity="0"/></radialGradient></defs>'+
+   '<rect width="1080" height="1920" fill="#0D1020"/><rect width="1080" height="1920" fill="url(#sbg)"/>'+
+   '<text x="540" y="200" font-family="'+F+'" font-weight="800" font-size="64" fill="#FFFFFF" text-anchor="middle">Mi carta de Swole</text>'+
+   '<text x="540" y="252" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">Rango general: '+esc(lvlName(ov?ov.L:-1))+'</text>'+
+   card+
+   '<text x="540" y="1640" font-family="'+F+'" font-weight="800" font-size="44" fill="#FFFFFF" text-anchor="middle">¿Qué tan fuerte sos vos?</text>'+
+   '<text x="540" y="1700" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">laburodigital.github.io/swole</text></svg>';
+  await pngShare(svg,'swole-carta.png','Mi carta de Swole');
 }
 /* ===== Movimiento con el celu (giroscopio), en un solo lugar =====
    - Android y compu: anda solo, sin permiso.
@@ -472,20 +479,6 @@ function pctFromV(v){
 }
 const whoTxt=()=>{const p=db.profile||{};return (p.sex==='f'?'mujeres':p.sex==='m'?'hombres':'personas')+' que entrenan, con tu edad y tu peso';};
 const pctLine=p=>p==null?'':'<span class="pctl">Más fuerte que el <b>'+p+' %</b></span>';
-/* el ejercicio que tenés más cerca de subir de rango (de los que cuentan para tu rango general) */
-function nextRankHint(){
-  const gl=groupLevels(),used=new Set([].concat(...Object.values(gl).filter(Boolean).map(x=>x.used.map(e=>e.id))));
-  let best=null;
-  rankedList().forEach(x=>{
-    if(!used.has(x.ex.id)||x.info.next==null)return;
-    const gap=1-clamp(x.info.pct,0,1);
-    if(!best||gap<best.gap)best={ex:x.ex,gap,L:x.info.next};
-  });
-  if(!best)return null;
-  /* el grupo más flojo: subirlo es lo que más mueve el promedio */
-  const weak=Object.keys(gl).filter(g=>gl[g]).sort((a,b)=>gl[a].v-gl[b].v)[0];
-  return{ex:best.ex,L:best.L,txt:needTxt(best.ex,best.L),weak:weak&&Object.values(gl).filter(Boolean).length>1?weak:null};
-}
 /* series efectivas por grupo en las últimas 8 semanas (de lunes a domingo) */
 function weeklyGroupSets(n){
   const mon=d=>{const x=parseK(d),w=(x.getDay()+6)%7;return addDays(d,-w);};
@@ -834,10 +827,6 @@ function friendsHTML(m){
      '<details class="why"><summary>¿Cómo se suman puntos?</summary><div class="mut sm-t"><p>Entreno (uno por día): '+SEASON_PTS.w+' · Misiones semanales: 20 a 40 cada una · Récord: '+SEASON_PTS.pr+' · Subir de nivel en un ejercicio: '+SEASON_PTS.up+' · Dominar una habilidad: '+SEASON_PTS.sk+' · Subir de rango general: '+SEASON_PTS.rank+' · Logro: '+SEASON_PTS.ach+'.</p><p>Gana el que más progresa en el mes, no el más fuerte: el que recién empieza puede ganarle a cualquiera. Cada mes arranca de cero.</p></div></details>'+nf0;
   }else if(tab==='feed'){
     body=feedHTML(sv)+nf0;
-  }else if(tab==='feedOld'){
-    const all=[];sv.friends.concat(sv.me?[sv.me]:[]).forEach(r=>((r.data||{}).ev||[]).forEach(e=>all.push({e,r,me:sv.me&&r.user_id===sv.me.user_id})));
-    all.sort((a,b)=>a.e.d<b.e.d?1:a.e.d>b.e.d?-1:0);
-    body=all.length?'<div class="feed">'+all.slice(0,50).map(x=>'<div class="fd"><span class="fd-ic">'+ic(evIc(x.e.k),16)+'</span><span class="grow"><b>'+(x.me?'Vos':esc(x.r.nick||'Atleta'))+'</b> '+evTxt(x.e)+'</span><small class="mut">'+dayAgo(x.e.d)+'</small></div>').join('')+'</div>':'<p class="mut sm-t">Todavía no hay novedades.</p>'+nf0;
   }else{
     const rout=(sv.req||[]).filter(r=>r.dir==='out');
     body=(rin.length?'<h4 class="soc-h">Solicitudes</h4><div class="lb">'+rin.map(r=>'<div class="lb-r soc-req"><span class="grow"><b>'+esc(r.nick)+'</b><small class="mut">Quiere ser tu amigo</small></span><button class="ib flat" data-a="socUser" data-v="'+r.user_id+'" data-x="'+esc(r.nick)+'" aria-label="Bloquear o denunciar a '+esc(r.nick)+'">'+ic('flag',16)+'</button><button class="btn sm" data-a="socNo" data-v="'+r.user_id+'">Rechazar</button><button class="btn sm pri" data-a="socYes" data-v="'+r.user_id+'">Aceptar</button></div>').join('')+'</div>':'')+
@@ -855,8 +844,9 @@ function notifItems(){
   const me=sv.me&&sv.me.user_id,t=today(),seen=db.settings.compSeen||[],out=[];
   (sv.req||[]).filter(r=>r.dir==='in').forEach(r=>out.push({k:'req',id:r.user_id,i:'user',txt:'<b>'+esc(r.nick)+'</b> quiere ser tu amigo'}));
   (sv.comps||[]).forEach(c=>{const ms=c.swole_comp_member||[],mine=ms.find(x=>x.user_id===me);if(!mine)return;
-    if(!mine.joined&&c.end_day>=t)out.push({k:'inv',id:c.id,i:'flag',txt:'Te invitaron al torneo <b>'+esc(c.name)+'</b>'});
-    else if(mine.joined&&c.end_day<t&&!seen.includes(c.id))out.push({k:'end',id:c.id,i:'trophy',txt:'Terminó el torneo <b>'+esc(c.name)+'</b>: mirá el podio'});});
+    const riv=duelOf(c),met=(COMP_MET[c.metric]||COMP_MET.w)[0].toLowerCase();
+    if(!mine.joined&&c.end_day>=t)out.push({k:'inv',id:c.id,i:'flag',txt:riv?'<b>'+esc(riv.nick)+'</b> te desafió: quién suma más '+met:'Te invitaron al torneo <b>'+esc(c.name)+'</b>'});
+    else if(mine.joined&&c.end_day<t&&!seen.includes(c.id))out.push({k:'end',id:c.id,i:'trophy',txt:riv?'Terminó tu desafío con <b>'+esc(riv.nick)+'</b>: mirá cómo salió':'Terminó el torneo <b>'+esc(c.name)+'</b>: mirá el podio'});});
   const sp=db.settings.seasonPass;if(sp&&sp.m===monthKey()&&!sp.seen)out.push({k:'pass',i:'up',txt:'<b>'+esc(sp.by)+'</b> te pasó en la temporada. ¡A recuperar el lugar!'});
   return out;
 }
@@ -865,7 +855,7 @@ function notifHTML(){
   if(!Social.on())return '<div class="card empty" style="margin:0">'+ic('bell',30)+'<b>Sin avisos</b>Cuando actives Amigos, acá te avisamos de solicitudes, torneos y quién te pasó.</div>';
   return (it.length?'<div class="nt-list">'+it.map(n=>'<div class="nt"><span class="nt-i">'+ic(n.i,17)+'</span><span class="grow">'+n.txt+'</span>'+
     (n.k==='req'?'<button class="btn sm" data-a="socNo" data-v="'+n.id+'">No</button><button class="btn sm pri" data-a="socYes" data-v="'+n.id+'">Aceptar</button>':
-     n.k==='inv'?'<button class="btn sm pri" data-a="compYes" data-v="'+n.id+'">Sumarme</button>':
+     n.k==='inv'?'<button class="btn sm pri" data-a="compYes" data-v="'+n.id+'">Aceptar</button>':
      n.k==='end'?'<button class="btn sm pri" data-a="podium" data-v="'+n.id+'">Ver</button>':'<button class="btn sm" data-a="passSeen">Ok</button>')+'</div>').join('')+'</div>'
     :'<div class="card empty" style="margin:0">'+ic('bell',30)+'<b>Estás al día</b>No tenés avisos nuevos.</div>')+
    '<p class="mut sm-t" style="margin-top:12px">'+(db.settings.push&&db.settings.push.on?'Con los recordatorios activados, estos avisos también te llegan al celular aunque Swole esté cerrada.':'Activá los recordatorios en Perfil y estos avisos te llegan al celular aunque Swole esté cerrada.')+'</p>'+
@@ -878,9 +868,22 @@ function podiumHTML(id){
   const pos=ms.findIndex(x=>x.user_id===me),top=[ms[1],ms[0],ms[2]];
   return '<div class="pod-h"><b>'+esc(c.name)+'</b><span class="mut sm-t">'+met[0]+' · terminó el '+shortDate(parseK(c.end_day).getTime())+'</span></div>'+
    '<div class="podium">'+top.map((x,k)=>{const place=[2,1,3][k];return x?'<div class="pod p'+place+(x.user_id===me?' me':'')+'"><span class="pod-n">'+esc(x.user_id===me?'Vos':x.nick)+'</span><span class="pod-s">'+nf(+x.score)+'</span><div class="pod-b">'+(place===1?ic('crown',22):'')+'<b>'+place+'</b></div></div>':'<div class="pod p'+place+' empty"></div>';}).join('')+'</div>'+
-   '<p class="pod-msg">'+(pos===0?'¡Ganaste! Nadie te paró.':pos>0&&pos<3?'Quedaste '+(pos+1)+'º: en el podio.':pos>=0?'Quedaste '+(pos+1)+'º de '+ms.length+'. El próximo es tuyo.':'')+'</p>'+
+   '<p class="pod-msg">'+(duelOf(c)?duelTxt(c,1)+'.':pos===0?'¡Ganaste! Nadie te paró.':pos>0&&pos<3?'Quedaste '+(pos+1)+'º: en el podio.':pos>=0?'Quedaste '+(pos+1)+'º de '+ms.length+'. El próximo es tuyo.':'')+'</p>'+
    (ms.length>3?'<div class="trn-rows">'+ms.slice(3).map((x,i)=>'<div class="trn-r'+(x.user_id===me?' me':'')+'"><span class="lb-n">'+(i+4)+'</span><span class="grow">'+esc(x.user_id===me?'Vos':x.nick)+'</span><b>'+nf(+x.score)+'</b></div>').join('')+'</div>':'')+
-   '<div class="g2" style="margin-top:14px"><button class="btn" data-a="compNew">Revancha</button><button class="btn pri" data-a="close" data-v="m2">Listo</button></div>';
+   '<div class="g2" style="margin-top:14px"><button class="btn" data-a="compRev" data-v="'+c.id+'">Revancha</button><button class="btn pri" data-a="close" data-v="m2">Listo</button></div>';
+}
+/* desafío: un torneo de a dos. Devuelve el rival (o null si es un torneo de varios) */
+function duelOf(c){const me=S.social&&S.social.me&&S.social.me.user_id,ms=c&&c.swole_comp_member||[];return ms.length===2&&ms.some(x=>x.user_id===me)?ms.find(x=>x.user_id!==me):null;}
+/* el desafío en curso con alguien */
+const duelWith=id=>((S.social&&S.social.comps)||[]).find(c=>c.end_day>=today()&&(r=>r&&r.user_id===id)(duelOf(c)));
+/* en el perfil de un amigo */
+const duelBtn=r=>!S.social||!S.social.friends.some(f=>f.user_id===r.user_id)?'':duelWith(r.user_id)?'<button class="btn wide duel-b" data-a="duelSee">'+ic('flag',16)+' Ver el desafío en curso</button>':'<button class="btn pri wide duel-b" data-a="duelNew" data-v="'+r.user_id+'">'+ic('flag',16)+' Desafiar</button>';
+/* quién va ganando, dicho corto */
+function duelTxt(c,fin){
+  const riv=duelOf(c),me=(c.swole_comp_member||[]).find(x=>x!==riv)||{},a=+me.score||0,b=+riv.score||0,n=esc(riv.nick);
+  if(!riv.joined)return fin?n+' no llegó a aceptar':'Esperando que '+n+' acepte';
+  if(a===b)return fin?'Empataron':'Van empatados';
+  return a>b?(fin?'¡Le ganaste a '+n+'!':'Vas ganando'):(fin?'Esta vez ganó '+n:'Va ganando '+n);
 }
 /* el feed: entrenos de tus amigos (y los tuyos) con fuego y comentarios, más otras novedades */
 const AV_COL=['#7A66FF','#FF4F93','#1F9E95','#E8A23C','#4FA8FF','#7BE35A','#D77BFF','#FF6B6B'];
@@ -923,34 +926,38 @@ function compsHTML(sv){
   const card=c=>{
     const ms=c.swole_comp_member||[],mine=ms.find(x=>x.user_id===me)||{},fin=c.end_day<t,left=Math.round((parseK(c.end_day)-parseK(t))/864e5)+1,met=COMP_MET[c.metric]||COMP_MET.w;
     const on=ms.filter(x=>x.joined).sort((a,b)=>b.score-a.score),wait=ms.filter(x=>!x.joined&&x.user_id!==me);
-    const inv=!mine.joined&&!fin;
+    const inv=!mine.joined&&!fin,riv=duelOf(c),pie=inv?'<div class="g2" style="margin-top:10px"><button class="btn sm" data-a="compNo" data-v="'+c.id+'">No, gracias</button><button class="btn sm pri" data-a="compYes" data-v="'+c.id+'">'+(riv?'Aceptar':'Sumarme')+'</button></div>':
+      (fin?'<button class="btn sm wide" style="margin-top:10px" data-a="compRev" data-v="'+c.id+'">'+ic('swap',15)+' Revancha</button>':'')+(c.owner===me?'<button class="trn-x" data-a="compDel" data-v="'+c.id+'">Borrar '+(riv?'desafío':'torneo')+'</button>':'<button class="trn-x" data-a="compLeave" data-v="'+c.id+'">Salir</button>');
+    if(riv){const a=+mine.score||0,b=+riv.score||0,lado=(x,n,s,g)=>'<div class="duel-p'+(g?' win':'')+'">'+avatar(n,x.user_id,44)+'<b>'+nf(s)+'</b><small>'+esc(n)+'</small></div>';
+      return '<div class="trn duel'+(fin?' fin':'')+'"><div class="duel-h"><span>'+(inv?'<b>'+esc(riv.nick)+'</b> te desafió':'Desafío')+' · '+met[0]+'</span><span class="mut">'+(fin?'Terminó':left===1?'Último día':'Quedan '+left+' días')+'</span></div>'+
+       '<div class="duel-m">'+lado(mine,'Vos',a,a>b&&riv.joined)+'<i>vs</i>'+lado(riv,riv.nick,b,b>a&&riv.joined)+'</div>'+(inv?'':'<p class="duel-t">'+duelTxt(c,fin)+'</p>')+pie+'</div>';}
     return '<div class="trn'+(fin?' fin':'')+'"><div class="row" style="gap:10px"><span class="trn-ic">'+ic(fin?'trophy':'flag',18)+'</span><span class="grow"><b>'+esc(c.name)+'</b><small class="mut">'+met[0]+' · '+(fin?'Terminó':left===1?'Último día':'Quedan '+left+' días')+'</small></span></div>'+
      (fin&&on.length?'<p class="trn-win">'+ic('crown',15)+(on[0].user_id===me?' <b>¡Ganaste!</b> Con ':' Ganó <b>'+esc(on[0].nick)+'</b> con ')+nf(+on[0].score)+' '+met[1]+'</p>':'')+
      '<div class="trn-rows">'+on.map((x,i)=>'<div class="trn-r'+(x.user_id===me?' me':'')+'"><span class="lb-n">'+(i+1)+'</span><span class="grow">'+esc(x.user_id===me?'Vos':x.nick)+'</span><b>'+nf(+x.score)+'</b></div>').join('')+
      (wait.length?'<p class="mut sm-t" style="margin:6px 0 0">Invitados: '+wait.map(x=>esc(x.nick)).join(', ')+'</p>':'')+'</div>'+
-     (inv?'<div class="g2" style="margin-top:10px"><button class="btn sm" data-a="compNo" data-v="'+c.id+'">No, gracias</button><button class="btn sm pri" data-a="compYes" data-v="'+c.id+'">Sumarme</button></div>':
-      c.owner===me?'<button class="trn-x" data-a="compDel" data-v="'+c.id+'">Borrar torneo</button>':'<button class="trn-x" data-a="compLeave" data-v="'+c.id+'">Salir</button>')+'</div>';};
+     pie+'</div>';};
   const act=cs.filter(c=>c.end_day>=t),old=cs.filter(c=>c.end_day<t);
-  return '<button class="btn pri wide" data-a="compNew" style="margin-bottom:12px">'+ic('plus',16)+' Crear torneo</button>'+
-   (act.length?act.map(card).join(''):'<p class="mut sm-t" style="margin:0 0 6px">Armá un torneo con los amigos que quieras: quién entrena más días, quién hace más series o quién suma más puntos en una semana o un mes.</p>')+
+  return '<div class="g2" style="margin-bottom:12px"><button class="btn pri" data-a="duelNew">'+ic('flag',16)+' Desafiar</button><button class="btn" data-a="compNew">'+ic('plus',16)+' Torneo</button></div>'+
+   (act.length?act.map(card).join(''):'<p class="mut sm-t" style="margin:0 0 6px">Desafiá a un amigo o armá un torneo con varios: quién entrena más días, quién hace más series o quién suma más puntos.</p>')+
    (old.length?'<h4 class="soc-h">Terminados</h4>'+old.map(card).join(''):'');
 }
 function compNewHTML(m){
   const fr=(S.social&&S.social.friends)||[];
-  if(!fr.length)return '<p>Primero agregá amigos: el torneo es entre ustedes.</p><button class="btn wide" data-a="close" data-v="m2">Volver</button>';
-  return '<label class="field">Nombre<input id="cmpName" type="text" maxlength="40" value="'+esc(m.name||'')+'" placeholder="Ej: Semana de piernas"></label>'+
+  if(!fr.length)return '<p>Primero agregá amigos: '+(m.duel?'el desafío':'el torneo')+' es entre ustedes.</p><button class="btn wide" data-a="close" data-v="m2">Volver</button>';
+  const quien='<div class="field"><span>'+(m.duel?'¿A quién?':'¿Con quién?')+'</span><div class="chips" style="flex-wrap:wrap">'+fr.map(r=>'<button class="chip '+(m.mem.includes(r.user_id)?'on':'')+'" data-a="compMem" data-v="'+r.user_id+'" aria-pressed="'+m.mem.includes(r.user_id)+'">'+(m.mem.includes(r.user_id)?ic('check',13)+' ':'')+esc(r.nick||'Atleta')+'</button>').join('')+'</div></div>',riv=m.duel&&fr.find(r=>r.user_id===m.mem[0]);
+  return (m.duel?quien:'<label class="field">Nombre<input id="cmpName" type="text" maxlength="40" value="'+esc(m.name||'')+'" placeholder="Ej: Semana de piernas"></label>')+
    '<div class="field"><span>¿Qué cuenta?</span><div class="seg">'+Object.keys(COMP_MET).map(k=>'<button class="'+(m.metric===k?'on':'')+'" data-a="compSet" data-v="metric|'+k+'">'+COMP_MET[k][0]+'</button>').join('')+'</div>'+
    '<small class="mut sm-t">'+(m.metric==='w'?'Gana el que entrena más días distintos.':m.metric==='sets'?'Gana el que hace más series (sin contar el calentamiento).':'Entrenos, récords, subidas de nivel y misiones: premia progresar, no ser el más fuerte.')+'</small></div>'+
    '<div class="field"><span>Duración</span><div class="seg">'+[[7,'1 semana'],[14,'2 semanas'],[30,'1 mes']].map(([d,n])=>'<button class="'+(m.days===d?'on':'')+'" data-a="compSet" data-v="days|'+d+'">'+n+'</button>').join('')+'</div></div>'+
-   '<div class="field"><span>¿Con quién?</span><div class="chips" style="flex-wrap:wrap">'+fr.map(r=>'<button class="chip '+(m.mem.includes(r.user_id)?'on':'')+'" data-a="compMem" data-v="'+r.user_id+'">'+(m.mem.includes(r.user_id)?ic('check',13)+' ':'')+esc(r.nick||'Atleta')+'</button>').join('')+'</div></div>'+
-   '<p class="mut sm-t">Arranca hoy. A tus amigos les llega la invitación en Amigos → Torneos.</p>'+
-   '<button class="btn pri wide" data-a="compSave">Crear torneo</button>';
+   (m.duel?'':quien)+
+   '<p class="mut sm-t">Arranca hoy. '+(m.duel?'Le':'A tus amigos les')+' llega la invitación en Amigos → Torneos.</p>'+
+   '<div class="stick"><button class="btn pri wide" data-a="compSave">'+(m.duel?ic('flag',16)+' Desafiar'+(riv?' a '+esc(riv.nick||'Atleta'):''):'Crear torneo')+'</button></div>';
 }
 function friendCardHTML(r){
   if(!r)return '';
   const d=r.data||{},L=d.ovr?d.ovr.L:-1,c=d.card||{};
   return '<div class="row" style="gap:14px">'+badge(L,72)+'<div class="grow"><h3 style="font:800 24px var(--f-d)">'+esc(r.nick||'Atleta')+'</h3><div>'+lvlSpan(L)+'</div>'+(d.pctl?'<span class="mut sm-t">Más fuerte que el '+d.pctl+' % (estimado)</span>':'')+'</div></div>'+
-   (c.OVR!=null?'<div class="attr-list" style="margin-top:14px">'+ATTRS.map(([k,n])=>'<div><span>'+n+'</span><b>'+(c[k]==null?'--':c[k])+'</b><i style="width:'+(c[k]==null?0:Math.round((c[k]-40)/59*100))+'%"></i></div>').join('')+'</div>':'')+
+   (duelBtn(r))+(c.OVR!=null?attrList(c):'')+
    (d.groups&&Object.keys(d.groups).length?'<h4 style="margin:16px 0 8px">Por grupo muscular</h4>'+Object.keys(GROUPS).filter(g=>d.groups[g]!=null).map(g=>{const v=d.groups[g],l=Math.min(18,Math.floor(v));return '<div class="rowline"><span>'+g+'</span>'+lvlSpan(l)+'</div>';}).join(''):'')+
    (d.sk&&d.sk.length?'<h4 style="margin:16px 0 8px">Habilidades dominadas ('+d.sk.length+')</h4><div class="chips">'+d.sk.slice(-12).map(id=>{const e=exById(id);return e?'<span class="chip">'+esc(shortN(e.n))+'</span>':'';}).join('')+'</div>':'')+
    (d.streak?'<p class="mut sm-t" style="margin-top:12px">Racha: '+d.streak+' días</p>':'');

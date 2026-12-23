@@ -9,10 +9,10 @@ function levelHero(){
    '<div class="lh-btns"><button class="btn pri sm" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button><button class="btn sm" data-a="startFree">'+ic('play',16)+' Entrenar</button></div></div></div>';
   const top=rankedList().filter(x=>x.info.L>=0)[0];
   return '<div class="lvl-hero" style="--c:'+col+'"><div class="lh-badge" data-a="cardOpen">'+ring+badge(L,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango general</span><h2 style="color:'+col+'">'+lvlName(L)+'</h2>'+
-   '<p class="mut sm-t">'+(L<18?Math.round(pct*100)+' % hacia '+lvlName(L+1):'Nivel máximo')+'</p>'+
-   '<div class="lh-chips"><span class="lh-ovr"><b data-n="'+st.OVR+'">'+st.OVR+'</b> puntaje</span>'+(top?'<span>'+ic('trophy',14)+' '+esc(top.ex.n)+'</span>':'')+'</div>'+
-   '<p class="lh-pct">Más fuerte que el <b>'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p>'+
-   (()=>{const nh=nextRankHint();return nh?'<p class="lh-next">'+ic('up',14)+' <span>Más cerca de subir: <b>'+esc(shortN(nh.ex.n))+'</b> a '+lvlName(nh.L)+' con '+esc(nh.txt)+'</span></p>':'';})()+
+   '<p class="mut sm-t">'+(L<18?Math.round(pct*100)+' % hacia '+lvlName(L+1)+((c=>c&&c.ok?' · a este ritmo, '+c.cuando:'')(caminoGeneral())):'Nivel máximo')+'</p>'+
+   '<div class="lh-chips"><span class="lh-ovr"><b data-n="'+st.OVR+'">'+st.OVR+'</b> puntaje'+upTxt(cardUps().OVR)+'</span>'+(top?'<span>'+ic('trophy',14)+' '+esc(top.ex.n)+'</span>':'')+'</div>'+
+   '<p class="lh-pct">Más fuerte que el <b>'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p></div><div class="lh-foot">'+
+   (nh=>nh?'<button class="lh-next" data-a="camOpen" data-v="'+nh.ex.id+'">'+ic('up',14)+' <span class="grow">Más cerca de subir: <b>'+esc(shortN(nh.ex.n))+'</b> a '+lvlName(nh.L)+' con '+esc(needTxt(nh.ex,nh.L))+'</span>'+ic('right',14)+'</button>':'')(cercaDeSubir()[0])+
    '<div class="lh-btns"><button class="btn pri sm" data-a="cardOpen">Ver mi carta</button><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Marca</button></div></div></div>';
 }
 const QUICK=[
@@ -110,45 +110,44 @@ function autoPlan(){
 }
 /* carta de muestra para la bienvenida (sin datos del usuario) */
 function demoCard(){
-  const keep=db.profile,tests=db.tests,lg=db.logs;
+  const keep=db.profile;
   try{
     db.profile=Object.assign({sex:'m',age:24,height:178,weight:78,activity:2,goal:'recomp'},keep||{},{nick:(keep&&keep.nick)||'Vos'});
-    db.tests=[{id:'d1',date:today(),ex:'bench',kg:100,reps:5},{id:'d2',date:today(),ex:'squat',kg:140,reps:5},{id:'d3',date:today(),ex:'pullup',kg:20,reps:6},{id:'d4',date:today(),ex:'deadlift',kg:170,reps:3},{id:'d5',date:today(),ex:'lsit',kg:0,reps:20}];
-    db.logs=[];
-    return cardSVG();
-  }finally{db.profile=keep;db.tests=tests;db.logs=lg;}
+    return conDatos([],[{id:'d1',date:today(),ex:'bench',kg:100,reps:5},{id:'d2',date:today(),ex:'squat',kg:140,reps:5},{id:'d3',date:today(),ex:'pullup',kg:20,reps:6},{id:'d4',date:today(),ex:'deadlift',kg:170,reps:3},{id:'d5',date:today(),ex:'lsit',kg:0,reps:20}],cardSVG);
+  }finally{db.profile=keep;}
 }
 
 /* ============ Objetivos ============ */
 /* un objetivo = llegar a un nivel en un ejercicio. El progreso va desde dónde estabas al fijarlo hasta la meta. */
 const curV=ex=>{const b=bestE1(ex.id);return b?Math.max(-1,levelVal(ex,b.e)):-1;};
 function goalProg(g){const ex=exById(g.ex);if(!ex)return null;const v=curV(ex),v0=Math.min(g.v0,g.L-.01);return{ex,v,pct:clamp((v-v0)/(g.L-v0),0,1)};}
+/* cumplido = marcado, o que la marca ya lo pasó (por ejemplo, si cargaste desde otro celu) */
+const goalDone=g=>{if(g.done)return g.done;const p=goalProg(g);return p&&p.v>=g.L?today():'';};
+const goalAct=()=>(db.goals||[]).filter(g=>exById(g.ex)&&!goalDone(g));
 function goalSuggest(){
-  const have=new Set((db.goals||[]).filter(g=>!g.done).map(g=>g.ex)),out=[];
+  const have=new Set(goalAct().map(g=>g.ex)),out=[];
   /* el próximo nivel de tus mejores ejercicios y del grupo más flojo */
   const r=rankedList().filter(x=>x.info.L>=0&&x.info.L<18&&!have.has(x.ex.id));
   const gl=groupLevels(),weak=Object.keys(gl).filter(g=>gl[g]).sort((a,b)=>gl[a].v-gl[b].v)[0];
-  if(weak){const x=r.find(y=>groupOf(y.ex)===weak);if(x)out.push({ex:x.ex,L:x.info.L+1,why:'Tu grupo más flojo: '+weak.toLowerCase()});}
-  r.forEach(x=>{if(out.length<3&&!out.some(o=>o.ex.id===x.ex.id))out.push({ex:x.ex,L:x.info.L+1,why:'Estás a '+Math.round((1-x.info.pct)*100)+' % del próximo rango'});});
+  if(weak){const x=r.find(y=>groupOf(y.ex)===weak);if(x)out.push({ex:x.ex,L:x.info.L+1,why:'Tu grupo más flojo'});}
+  cercaDeSubir().concat(r.map(x=>({ex:x.ex,L:x.info.L+1,gap:1-x.info.pct}))).forEach(x=>{if(out.length<3&&!have.has(x.ex.id)&&!out.some(o=>o.ex.id===x.ex.id))out.push({ex:x.ex,L:x.L,why:'A '+Math.round(x.gap*100)+' %'});});
   return out;
 }
 function goalRow(g){
   const p=goalProg(g);if(!p)return '';
-  return '<div class="goal-row'+(g.done?' done':'')+'">'+badge(g.L,40)+'<div class="grow"><b>'+esc(p.ex.n)+'</b> → '+lvlSpan(g.L)+
-   '<div class="bar" style="margin:6px 0 4px"><i style="width:'+Math.round((g.done?1:p.pct)*100)+'%;background:'+lvlColor(g.L)+'"></i></div>'+
-   '<span class="mut sm-t">'+(g.done?'¡Cumplido el '+esc(shortDate(parseK(g.done).getTime()))+'!':'Te falta: '+needTxt(p.ex,g.L))+'</span></div>'+
-   '<button class="ib flat" data-a="goalDel" data-v="'+g.id+'" aria-label="Quitar objetivo">'+ic('x',16)+'</button></div>';
+  return camRow(p.ex,g.L,{done:goalDone(g),pct:p.pct,btn:'<button class="ib flat" data-a="goalDel" data-v="'+g.id+'" aria-label="Quitar objetivo">'+ic('x',16)+'</button>'});
 }
+/* en Inicio, solo tus objetivos. En Nivel → Progreso, el camino entero: rango general, objetivos y los que te convienen */
 function goalsCard(home){
-  const act=(db.goals||[]).filter(g=>!g.done),done=(db.goals||[]).filter(g=>g.done).slice(-3).reverse();
-  if(home&&!act.length)return '';
-  let h='<div class="card"><div class="hd"><div><h3>Tus objetivos</h3><span class="mut sm-t">'+(act.length?'Hasta 3 a la vez':'Elegí qué rango querés alcanzar')+'</span></div><span class="tag">'+act.length+'/3</span></div><div class="gap">'+act.map(goalRow).join('')+'</div>';
-  if(!home){
-    const sug=act.length<3?goalSuggest():[];
-    if(sug.length)h+='<p class="mut sm-t" style="margin:12px 0 6px;font-weight:700">Sugeridos para vos</p><div class="gap">'+sug.map(s=>'<div class="row goal-sug">'+badge(s.L,34)+'<div class="grow"><b>'+esc(s.ex.n)+'</b> → '+lvlSpan(s.L)+'<br><span class="mut sm-t">'+esc(s.why)+' · '+needTxt(s.ex,s.L)+'</span></div><button class="btn sm" data-a="goalAdd" data-v="'+s.ex.id+'" data-l="'+s.L+'">'+ic('plus',14)+' Fijar</button></div>').join('')+'</div>';
-    else if(!act.length)h+='<p class="mut sm-t" style="margin-top:8px">Cargá alguna marca y te sugiero objetivos.</p>';
-    if(done.length)h+='<p class="mut sm-t" style="margin:12px 0 6px;font-weight:700">Cumplidos</p><div class="gap">'+done.map(goalRow).join('')+'</div>';
-  }
+  const act=goalAct(),done=(db.goals||[]).filter(goalDone).slice(-3).reverse(),sub=t=>'<p class="cam-sub">'+t+'</p>';
+  if(home)return act.length?'<div class="card"><div class="hd"><h3>Tus objetivos</h3><span class="tag">'+act.length+'/3</span></div><div class="gap">'+act.map(goalRow).join('')+'</div></div>':'';
+  const g=caminoGeneral();if(!g)return '<div class="card"><h3>Camino al próximo rango</h3><p class="mut sm-t" style="margin-top:6px">Cargá alguna marca y te digo cuándo llegás al próximo rango.</p><button class="btn pri wide" style="margin-top:12px" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button></div>';
+  const L=g.ov.L,sug=act.length<3?goalSuggest():[];
+  let h='<div class="card"><div class="hd"><h3>Camino al próximo rango</h3></div><div class="cam-gen">'+badge(L,56)+'<div class="grow"><div class="cam-gl"><b style="color:'+lvlColor(L)+'">'+lvlName(L)+'</b>'+(L<18?'<span class="mut">'+lvlName(L+1)+'</span>':'')+'</div><div class="bar"><i style="width:'+Math.round((L>=18?1:g.ov.pct)*100)+'%;background:'+lvlColor(L)+'"></i></div>'+(g.txt?etaHTML(g):'')+'</div></div>'+
+   (g.top?'<button class="lh-next" data-a="camOpen" data-v="'+g.top.ex.id+'">'+ic('bolt',14)+' <span class="grow">Lo que más lo acelera: <b>'+esc(shortN(g.top.ex.n))+'</b> a '+lvlName(g.top.L)+'</span>'+ic('right',14)+'</button>':'');
+  if(act.length)h+=sub('Tus objetivos · '+act.length+' de 3')+'<div class="gap">'+act.map(goalRow).join('')+'</div>';
+  if(sug.length)h+=sub(act.length?'También te convienen':'Elegí hasta 3 objetivos')+'<div class="gap">'+sug.map(s=>camRow(s.ex,s.L,{sug:1,why:s.why,pct:clamp(curV(s.ex)-s.L+1,0,1),btn:'<button class="ib" data-a="goalAdd" data-v="'+s.ex.id+'" data-l="'+s.L+'" aria-label="Fijar '+esc(shortN(s.ex.n))+' como objetivo">'+ic('plus',18)+'</button>'})).join('')+'</div>';
+  if(done.length)h+=sub('Cumplidos')+'<div class="gap">'+done.map(goalRow).join('')+'</div>';
   return h+'</div>';
 }
 /* revisa si cumpliste algún objetivo (después de entrenar o cargar una marca) */
@@ -239,8 +238,7 @@ function viewNiveles(){
     Object.keys(zl).map(z=>{const v=zl[z],L=v==null?-1:Math.min(18,Math.floor(v));return '<div class="zone">'+badge(L,46)+'<b>'+z+'</b>'+(v==null?'<span class="mut sm-t">Sin datos</span>':lvlSpan(L))+'</div>';}).join('')+'</div></div>';}
   if(T==='prog')h+=goalsCard(false)+improveCard()+recordsCard()+heatCard();
   /* tu carta */
-  if(T==='carta')h+='<div class="card carta-card">'+cartaHTML(false)+'<div class="carta-side"><h3>Tu carta</h3><p class="mut sm-t">'+(cardStats().OVR==null?'Todavía está vacía: cargá marcas o entrená para que se llene con tus números reales.':'Tu rango, tu cuerpo y 6 atributos del 40 al 99. Movela con el dedo.')+'</p>'+
-   '<div class="attr-list">'+(()=>{const s=cardStats();return ATTRS.map(([k,n])=>'<div><span>'+n+'</span><b>'+(s[k]==null?'--':s[k])+'</b><i style="width:'+(s[k]==null?0:Math.round((s[k]-40)/59*100))+'%"></i></div>').join('');})()+'</div>'+
+  if(T==='carta')h+='<div class="card carta-card">'+cartaHTML(false)+'<div class="carta-side"><h3>Tu carta</h3><p class="mut sm-t">'+(cardStats().OVR==null?'Todavía está vacía: cargá marcas o entrená para que se llene con tus números reales.':'Tu rango, tu cuerpo y 6 atributos del 40 al 99. Movela con el dedo.')+'</p>'+attrList(cardStats(),cardUps())+
    '<div class="row" style="margin-top:12px;gap:8px"><button class="btn pri sm grow" data-a="cardOpen">Ver grande</button><button class="btn sm grow" data-a="cardShare">Compartir</button></div></div></div>';
   /* el cuerpo pintado por nivel */
   if(T==='res')h+='<div class="card" style="padding-bottom:18px"><div class="hd"><div><h3>Tu cuerpo</h3><span class="mut sm-t">Cada músculo con el color de su mejor ejercicio. Tocá uno.</span></div>'+(ov?badge(ov.L,48):'')+'</div>'+
@@ -271,9 +269,6 @@ function viewNiveles(){
   if(T==='carta')h+='<div class="card"><div class="hd"><h3>Logros</h3><span class="tag">'+got+' de '+ACH.length+'</span></div><div class="ach">'+
    ACH.map(a=>'<div class="'+(db.ach[a.id]?(nw.includes(a.id)?'new':''):'off')+'" title="'+esc(a.n)+(db.ach[a.id]?' · '+esc(longDate(db.ach[a.id])):'')+'">'+achBadge(a,!!db.ach[a.id])+'<span>'+esc(a.n)+'</span></div>').join('')+'</div></div>';
   S.newAch=null;
-  const prs=[];
-  db.logs.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(l=>(l.prs||[]).forEach(id=>{const ex=exById(id);if(ex&&prs.length<5)prs.push({ex,l});}));
-  if(T==='prog'&&prs.length)h+='<div class="card"><h3 style="margin-bottom:6px">Récords recientes</h3>'+prs.map(p=>'<div class="rowline"><span>'+esc(p.ex.n)+'</span><span class="mut">'+shortDate(parseK(p.l.date).getTime())+'</span></div>').join('')+'</div>';
   if(T==='ej')h+='<div class="card"><h3 style="margin-bottom:8px">Cómo se calcula</h3><p class="mut sm-t">En pesas estimo tu 1RM (la fuerza máxima en una repetición) y lo comparo con una tabla de cada ejercicio que depende de tu peso, tu edad y tu sexo: Bronce 1 es un principiante, Oro 1 alguien intermedio (por ejemplo, press banca con tu propio peso) y Élite es nivel de competencia. En calistenia cuenta la variante que dominás y cuántas repeticiones o segundos hacés, así no te comparan con los kilos de nadie. Tu rango general toma tu mejor ejercicio de cada grupo muscular y los promedia: probar uno nuevo nunca te baja.</p></div>';
   return h;
 }
@@ -335,12 +330,14 @@ function macro(name,g,_,kcal,total){
 }
 
 /* ============ Sesión de entrenamiento ============ */
-function mkEntry(id,n,reps,warm){
-  const ls=(lastSets(id)||[]).filter(s=>!s.w),sets=[];
+/* arma un ejercicio del entreno con la progresión ya puesta. reps: las de la rutina (vacío = las de la última vez).
+   o.rid: la rutina; o.fijo: sin progresión (semana liviana, dormiste mal, movilidad, saltos y práctica de habilidades: ahí manda el plan) */
+function mkEntry(id,n,reps,warm,o){
+  o=o||{};const ex=exById(id),b=baseSets(id,o.rid),ls=b?b.s:[],g=o.fijo?null:goalFor(id,reps,o.rid,n),sets=[];
   /* series de calentamiento: ~50% y ~70% del peso de trabajo, no cuentan para el volumen */
-  if(warm){const l0=ls[0]&&+ls[0].kg;[[.5,10],[.7,5]].slice(0,warm).forEach(x=>sets.push({kg:l0?Math.max(0,Math.round(l0*x[0]/2.5)*2.5):'',reps:x[1],done:false,w:1}));}
-  for(let i=0;i<n;i++){const l=ls.length?(ls[i]||ls[ls.length-1]):null;sets.push({kg:l&&l.kg?l.kg:'',reps:reps,done:false});}
-  return{ex:id,sets,note:''};
+  if(warm){const k0=g?+g.sets[0].kg:ls[0]&&+ls[0].kg;[[.5,10],[.7,5]].slice(0,warm).forEach(x=>sets.push({kg:k0?Math.max(0,Math.round(k0*x[0]/2.5)*2.5):'',reps:x[1],done:false,w:1}));}
+  for(let i=0;i<n;i++){const l=ls[Math.min(i,ls.length-1)],s=g?g.sets[i]:{kg:l&&l.kg?l.kg:'',reps:reps||(l?+l.reps:ex&&ex.time?45:10)};sets.push({kg:s.kg,reps:s.reps,done:false});}
+  const en={ex:id,sets,note:'',goal:g};if(g)en.prev=ls.map(s=>({kg:s.kg||'',reps:+s.reps}));return en;
 }
 function startSession(rid,dk,adhoc){
   if(db.active){S.sessOpen=true;render();toast('Ya tenés un entrenamiento en curso');return;}
@@ -350,13 +347,13 @@ function startSession(rid,dk,adhoc){
   if(r&&r.skill&&!adhoc){const sp=skillPlan(r.skill);if(sp)r.items=sp.items;}
   if(r&&r.rest)db.settings.rest=r.rest;
   const bw=adhoc||(r&&r.pl)?null:blockWeek(r);
+  const sl=(db.settings.sleep||{})[dk||today()],mal=!!(sl&&sl<=2&&r),liv=mal||!!(bw&&bw.deload);
   const its=(r?r.items:[]).map(it=>bw&&bw.deload?Object.assign({},it,{sets:Math.max(2,Math.round(it.sets*.6))}):it);
-  db.active={id:uid(),date:dk||today(),routineId:r&&!adhoc?r.id:null,name:r?r.name+(bw&&bw.deload?' · liviana':''):'Entrenamiento libre',t0:Date.now(),note:'',entries:its.map(it=>mkEntry(it.ex,it.sets,it.reps,it.warm))};
+  db.active={id:uid(),date:dk||today(),routineId:r&&!adhoc?r.id:null,name:r?r.name+(bw&&bw.deload?' · liviana':''):'Entrenamiento libre',t0:Date.now(),note:'',entries:its.map(it=>{const ex=exById(it.ex)||{};return mkEntry(it.ex,it.sets,it.reps,it.warm,{rid:r&&!adhoc?r.id:null,fijo:liv||it.prehab||ex.power||ex.sk&&!!r.skill});})};
   if(r&&r.pl&&!adhoc)plApply(r,db.active);
   if(r&&r.p531&&!adhoc)apply531(r,db.active);
   /* si dormiste mal: un poco menos de peso y una serie menos; si dormiste bárbaro, a buscar récord */
-  const sl=(db.settings.sleep||{})[db.active.date];
-  if(sl&&sl<=2&&!(bw&&bw.deload)&&r){db.active.tired=1;db.active.entries.forEach(en=>{en.goal=null;const eff=en.sets.filter(s=>!s.w);if(eff.length>2)en.sets.splice(en.sets.lastIndexOf(eff[eff.length-1]),1);en.sets.forEach(s=>{if(+s.kg)s.kg=Math.round(+s.kg*.9/2.5)*2.5;});});
+  if(mal&&!(bw&&bw.deload)){db.active.tired=1;db.active.entries.forEach(en=>{en.goal=null;const eff=en.sets.filter(s=>!s.w);if(eff.length>2)en.sets.splice(en.sets.lastIndexOf(eff[eff.length-1]),1);en.sets.forEach(s=>{if(+s.kg)s.kg=Math.round(+s.kg*.9/2.5)*2.5;});});
     setTimeout(()=>toast('Dormiste mal: hoy bajé un 10 % el peso y una serie por ejercicio. Venir ya suma.'),400);}
   else if(sl===5)setTimeout(()=>toast('Dormiste bárbaro: buen día para ir por un récord'),400);
   /* semana de descarga: ~90 % del peso y sin meta de subir */
@@ -371,7 +368,7 @@ function quickSet(en,ex,i,j){
   const s=en.sets[j],p=en.sets[j-1],ls=lastSets(en.ex),l=ls&&ls.filter(x=>!x.w)[en.sets.slice(0,j).filter(x=>!x.w).length],b=[];
   const same=a=>a&&(ex.time||String(+a.kg||0)===String(+s.kg||0))&&String(a.reps)===String(s.reps);
   if(p&&p.done&&!same(p))b.push('<button data-a="setCopy" data-e="'+i+'" data-s="'+j+'" data-v="prev">Igual a la anterior</button>');
-  if(l&&!s.w&&!same(l))b.push('<button data-a="setCopy" data-e="'+i+'" data-s="'+j+'" data-v="last">Última vez: '+esc(setTxt(ex,l))+'</button>');
+  if(l&&!s.w&&!(en.goal&&en.goal.sets)&&!same(l))b.push('<button data-a="setCopy" data-e="'+i+'" data-s="'+j+'" data-v="last">Última vez: '+esc(setTxt(ex,l))+'</button>');
   return b.length?'<div class="stepr q">'+b.join('')+'</div>':'';
 }
 const kgLbl=ex=>ex.ph?'kg c/mano':ex.bw||ex.sk?'kg extra':'kg';
@@ -381,8 +378,6 @@ function entryHTML(en,i){
   const n=db.active.entries.length;
   const ls=lastSets(en.ex);
   const prev=ls?'<p class="mut sm-t" style="margin-top:6px">Última vez: '+ls.map(s=>setTxt(ex,s)).join(', ')+'</p>':'';
-  if(en.goal===undefined)en.goal=goalFor(en.ex);
-  const g=en.goal,goal=g?'<div class="goal'+(en.hit?' hit':'')+'"><span class="grow"><span class="mut sm-t">'+(en.hit?'¡Meta cumplida!':'Meta de hoy · '+esc(g.why))+'</span><br><b>'+goalTxt(ex,g)+'</b></span>'+(en.hit?ic('check',22):'<button class="btn sm" data-a="goalUse" data-e="'+i+'">Usar</button>')+'</div>':'';
   const ssPrev=i>0&&db.active.entries[i-1].ss,ssNext=en.ss&&i<n-1;
   const aj=en.sets.findIndex(s=>!s.done),inc=kgStep(ex);
   const rows=en.sets.map((s,j)=>'<div class="set'+(s.done?' done':'')+(s.w?' warm':'')+(S.justDone===i+':'+j?' just':'')+'">'+
@@ -399,7 +394,7 @@ function entryHTML(en,i){
    (i<n-1?'<button class="ib flat ex-x'+(en.ss?' on-ss':'')+'" data-a="ssTog" data-e="'+i+'" aria-pressed="'+!!en.ss+'" aria-label="Superserie con el siguiente">'+ic('link',18)+'</button>':'')+
    '<button class="ib flat ex-x" data-a="delEntry" data-e="'+i+'" aria-label="Quitar ejercicio">'+ic('trash',18)+'</button>'+
    '<button class="ib flat ex-more'+(en.ss?' on-ss':'')+'" data-a="exMenu" data-e="'+i+'" aria-label="Más opciones" aria-haspopup="dialog">'+ic('more',20)+'</button></div>'+prev+
-   goal+'<div class="sets">'+rows+'</div>'+
+   goalBox(en,i)+'<div class="sets">'+rows+'</div>'+
    '<div class="field" style="margin-top:10px"><input type="text" maxlength="120" placeholder="Nota (agarre, máquina…)" value="'+esc(en.note||'')+'" data-i="enote" data-e="'+i+'" aria-label="Nota del ejercicio" style="padding:9px 12px;font-size:14px"></div>'+
    '<div class="row" style="margin-top:10px"><button class="btn sm grow" data-a="addSet" data-e="'+i+'">'+ic('plus',16)+' Serie</button><button class="btn sm grow" data-a="delSet" data-e="'+i+'">'+ic('minus',16)+' Serie</button>'+
    (isBarbell(ex)?'<button class="btn sm" data-a="plates" data-e="'+i+'" aria-label="Calculadora de discos">'+ic('disc',16)+'</button>':'')+'</div></div>';
@@ -490,12 +485,11 @@ function bigCur(){const a=db.active,E=a.entries;if(S.bigE!=null&&E[S.bigE])retur
 function bigHTML(){
   const a=db.active,E=a.entries;if(!E.length)return '';
   const ci=bigCur(),en=E[ci],ex=exById(en.ex);if(!ex)return '';
-  if(en.goal===undefined)en.goal=goalFor(en.ex);
   const j=en.sets.findIndex(s=>!s.done),inc=kgStep(ex),allDone=E.every(x=>x.sets.every(s=>s.done)),ls=lastSets(en.ex);
   const eff=en.sets.filter(s=>!s.w).length,num_=j<0?0:en.sets.slice(0,j+1).filter(s=>!s.w).length;
   let h='<div class="bigm"><div class="big-nav"><button class="ib" data-a="bigNav" data-v="-1" aria-label="Ejercicio anterior"'+(ci?'':' disabled')+'>'+ic('left',22)+'</button><span>Ejercicio '+(ci+1)+' de '+E.length+'</span><button class="ib" data-a="bigNav" data-v="1" aria-label="Ejercicio siguiente"'+(ci<E.length-1?'':' disabled')+'>'+ic('right',22)+'</button></div>'+
    '<button class="big-name" data-a="exInfo" data-v="'+ex.id+'"><b>'+esc(ex.n)+'</b><span>'+(ls?'Última vez: '+ls.slice(0,3).map(s=>setTxt(ex,s)).join(', '):esc(ex.eq))+'</span></button>'+
-   (en.goal&&!en.hit?'<p class="big-goal">'+ic('target',15)+' Meta: <b>'+goalTxt(ex,en.goal)+'</b></p>':en.hit?'<p class="big-goal ok">'+ic('check',15)+' ¡Meta cumplida!</p>':'');
+   (en.goal&&!en.hit&&!en.back?'<p class="big-goal">'+ic('target',15)+' <span>Meta: <b>'+goalTxt(ex,en.goal)+'</b> · '+esc(en.goal.why)+'</span></p>':en.hit?'<p class="big-goal ok">'+ic('check',15)+' ¡Meta cumplida!</p>':'');
   if(j>=0){const s=en.sets[j];
     h+='<p class="big-set">'+(s.w?'Calentamiento':'Serie '+num_+' de '+eff)+'</p><div class="big-steps">'+
      (ex.time?'':'<div class="big-st"><button data-a="stepKg" data-e="'+ci+'" data-s="'+j+'" data-v="-'+inc+'" aria-label="Menos peso">−</button><label><input class="num" type="number" inputmode="decimal" step="0.5" min="0" value="'+esc(s.kg)+'" data-i="set" data-e="'+ci+'" data-s="'+j+'" data-f="kg" aria-label="Peso"><small>'+kgLbl(ex)+'</small></label><button data-a="stepKg" data-e="'+ci+'" data-s="'+j+'" data-v="'+inc+'" aria-label="Más peso">+</button></div>')+
@@ -529,10 +523,12 @@ function finishSession(){
   entries.forEach(en=>{const ex=exById(en.ex),b=bestE1(en.ex);before[en.ex]={e:b?b.e:0,L:hasRank(ex)?(b?levelIdx(ex,b.e):-1):null};});
   const log={id:a.id,date:a.date,name:a.name,routineId:a.routineId,dur:Math.max(1,Math.round((Date.now()-a.t0)/60000)),entries,prs:[]};
   if((a.note||'').trim())log.note=a.note.trim();
+  if(a.tired||a.deload)log.light=1;/* la próxima progresión no parte de acá (ver baseSets) */
   /* la vez anterior: la misma rutina, o el último entreno con esos ejercicios */
   const prevLog=db.logs.slice().sort((a,b)=>a.date<b.date?1:-1).find(l=>a.routineId?l.routineId===a.routineId:l.entries.some(en=>entries.some(x=>x.ex===en.ex)));
+  const st0=cardStats();
   db.logs.push(log);
-  const prs=[],ups=[];
+  const prs=[],ups=[],carta=cardDiff(st0,cardStats());
   entries.forEach(en=>{
     const ex=exById(en.ex),b=bestE1(en.ex),bf=before[en.ex];
     if(!ex||!b)return;
@@ -550,7 +546,7 @@ function finishSession(){
   const vs=prevLog?entries.map(en=>{const ex=exById(en.ex),p=prevLog.entries.find(x=>x.ex===en.ex);if(!ex||!p)return null;
     const top=ss=>ss.filter(s=>!s.w).reduce((b,s)=>!b||e1(ex,s.kg,s.reps)>e1(ex,b.kg,b.reps)?s:b,null),a1=top(p.sets),b1=top(en.sets);if(!a1||!b1)return null;
     const ea=e1(ex,a1.kg,a1.reps),eb=e1(ex,b1.kg,b1.reps);return{ex:en.ex,a:setTxt(ex,a1),b:setTxt(ex,b1),d:ea?eb/ea-1:0};}).filter(Boolean):[];
-  S.modal={t:'summary',log,prs,ups,vol,sets,goals:{hit:gHit,tot:gTot},posted,vs,vsD:prevLog&&prevLog.date};render();countUp($('#modal'));buzz([20,40,60]);
+  S.modal={t:'summary',log,prs,ups,vol,sets,goals:{hit:gHit,tot:gTot},carta,posted,vs,vsD:prevLog&&prevLog.date};render();countUp($('#modal'));buzz([20,40,60]);
   checkGoals();checkRankUp(900);checkMissions();
   if(ups.length||prs.length)setTimeout(()=>confetti(ups.length?70:36),250);
   checkAch();
@@ -625,14 +621,12 @@ function exDetail(id){
     if(fx&&fx.k==='vary'){const sim=similarEx(id,{lv:2}).slice(0,4);if(sim.length)h+='<div class="chips" style="margin-top:-4px">'+sim.map(e=>'<button class="chip sm" data-a="exInfo" data-v="'+e.id+'">'+esc(e.n)+'</button>').join('')+'</div>';}}
   if(hasRank(ex)&&db.profile){const off=noRank(id);
     h+='<button class="pref" data-a="rankTog" data-v="'+id+'" role="switch" aria-checked="'+!off+'"><span class="grow"><b>Cuenta para mi nivel</b><small>'+(off?'Apagado: no suma ni resta en tu rango por grupo ni en el general':'Si una marca vieja o un ejercicio que hacés poco te baja el grupo, apagalo')+'</small></span><i class="sw'+(off?'':' on')+'"></i></button>';
-    const cur=curV(ex),nextL=cur<0?firstL(ex):Math.min(18,Math.floor(cur)+1),has=(db.goals||[]).find(g=>g.ex===id&&!g.done);
-    if(cur<18)h+=has?'<div class="goal hit" style="border-style:dashed"><span class="grow"><span class="mut sm-t">Tu objetivo</span><br><b>'+lvlName(has.L)+'</b></span>'+ic('flag',20)+'</div>'
-      :'<div class="goal"><span class="grow"><span class="mut sm-t">Próximo objetivo</span><br><b>'+lvlName(nextL)+'</b> <span class="mut sm-t">· '+needTxt(ex,nextL)+'</span></span><button class="btn sm" data-a="goalAdd" data-v="'+id+'" data-l="'+nextL+'">'+ic('flag',14)+' Fijar</button></div>';
-    if(b){
-      const i=lvlInfo(ex,b.e);
-      h+='<div class="card" style="margin:0"><div class="row">'+badge(i.L,60)+'<div class="grow"><div style="font:800 24px var(--f-d)">'+lvlSpan(i.L)+'</div><span class="mut sm-t">Mejor serie: '+(b.kg?num(b.kg,1)+' kg × ':'')+b.reps+(ex.time?' s':'')+' · '+bestTxt(ex,b)+'</span></div></div>'+pctTxt(pctStronger(ex,b.e))+
-       (i.next!=null?'<div class="bar" style="margin:12px 0 6px"><i style="width:'+Math.round(clamp(i.pct,0,1)*100)+'%;background:'+lvlColor(i.L)+'"></i></div><span class="sm-t mut">Para '+lvlName(i.next||0)+': '+needTxt(ex,i.next||0)+'</span>':'')+(ex.st?'<p class="sm-t" style="margin-top:8px">'+pctLine(pctStronger(ex,b.e))+' <span class="mut">de '+whoTxt()+' (estimado)</span></p>':'')+'</div>';
-    }else h+='<div class="warn">Todavía no registraste este ejercicio. '+(ex.sk?'Con '+needTxt(ex,firstL(ex))+' ya entrás en '+lvlName(firstL(ex))+'.':'Para llegar a Bronce I necesitás un 1RM estimado de '+num(stdFor(ex).lo,1)+' kg.')+'</div>';
+    /* tu rango acá: dónde estás, qué falta, cuándo llegás y el objetivo, en una sola tarjeta */
+    const cur=curV(ex),L=cur<0?-1:Math.floor(cur),nextL=cur<0?firstL(ex):L+1,has=goalAct().find(g=>g.ex===id);
+    h+='<div class="card cam-ex">'+(b?'<div class="row">'+badge(L,60)+'<div class="grow"><div class="cam-h">'+lvlSpan(L)+'</div><span class="mut sm-t">Mejor serie: '+setTxt(ex,b)+(ex.sk||ex.time?'':' · 1RM estimado '+num(b.e,1)+' kg')+'</span></div></div>'+(ex.st?'<p class="pct">'+pctLine(pctStronger(ex,b.e))+' <span class="mut">de '+whoTxt()+' (estimado)</span></p>':pctTxt(pctStronger(ex,b.e)))
+      :'<p>Todavía no registraste este ejercicio. Con '+esc(needTxt(ex,nextL))+' ya entrás en <b>'+lvlName(nextL)+'</b>.</p>')+
+     (cur<18?(b?'<div class="bar"><i style="width:'+Math.round(clamp(cur-L,0,1)*100)+'%;background:'+lvlColor(L)+'"></i></div><p class="sm-t">Para <b>'+lvlName(nextL)+'</b>: '+esc(needTxt(ex,nextL))+'</p>'+(l=>l&&l.q&&(stallOf(id)||fixOf(id))?'':etaHTML(l))(llegada(ex,nextL)):'')+
+      '<div class="g2"><button class="btn sm" data-a="camOpen" data-v="'+id+'">'+ic('up',16)+' ¿Y si subo?</button>'+(has?'<span class="cam-has">'+ic('flag',15)+' Objetivo: '+lvlName(has.L)+'</span>':'<button class="btn sm" data-a="goalAdd" data-v="'+id+'" data-l="'+nextL+'">'+ic('flag',16)+' Fijar objetivo</button>')+'</div>':'')+'</div>';
     if(ex.sk){
       /* la escalera de la progresión */
       h+='<div><h4 style="margin-bottom:8px">Progresión: '+esc(SKFAM[ex.sk.f])+'</h4><div class="gap">'+skFam(ex.sk.f).map(v=>{
@@ -713,6 +707,7 @@ function routineHTML(d){
 function summaryHTML(m){
   return '<div class="sum-hero"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="sh-c" cx="32" cy="32" r="28"/><path class="sh-k" d="M20 33l8 8 16-17"/></svg><b>¡Entreno guardado!</b><span class="mut sm-t">'+esc(m.log.name)+'</span></div>'+(m.posted?'<div class="sum-post">'+ic('user',16)+'<span class="grow">Tus amigos lo ven en Novedades y te pueden dar fuego.</span><button class="btn sm line" data-a="postUndo" data-v="'+esc(m.log.id)+'">No publicar</button></div>':'')+'<div class="g3"><div class="stat"><b data-n="'+m.log.dur+'">'+m.log.dur+'</b><span>minutos</span></div><div class="stat"><b data-n="'+m.sets+'">'+m.sets+'</b><span>series</span></div><div class="stat"><b data-n="'+Math.round(m.vol)+'" data-fmt="1">'+nf(m.vol)+'</b><span>kg movidos</span></div></div>'+
    (m.ups.length?m.ups.map(u=>{const ex=exById(u.ex);return '<div class="card row pop" style="margin:0">'+badge(u.to,64)+'<div class="grow"><span class="mut sm-t">¡Subiste de nivel!</span><div style="font:800 20px var(--f-d)">'+esc(ex.n)+'</div><span class="sm-t">'+lvlName(u.from)+' a '+lvlSpan(u.to)+'</span></div></div>';}).join(''):'')+
+   upsHTML(m.carta)+
    (m.prs.length?'<div class="card" style="margin:0"><h4 style="margin-bottom:6px">Récords personales</h4>'+m.prs.map(p=>{const ex=exById(p.ex);if(!ex)return '';return '<div class="rowline"><span>'+esc(ex.n)+'</span><span class="mut">'+(ex.time||ex.sk?'Mejor: '+Math.round(p.e)+unitOf(ex):ex.st?'1RM est. '+num(p.e,1)+' kg':'Mejor serie superada')+'</span></div>';}).join('')+'</div>':'')+
    (m.vs&&m.vs.length?'<div class="card vs-card" style="margin:0"><h4 style="margin-bottom:6px">Contra la vez anterior <span class="mut sm-t">('+esc(shortDate(parseK(m.vsD).getTime()))+')</span></h4>'+m.vs.map(x=>{const ex=exById(x.ex),c=x.d>.005?'up':x.d<-.005?'down':'eq';
       return '<div class="rowline vs-r"><span>'+esc(shortN(ex.n))+'</span><span class="vs-v"><small>'+esc(x.a)+'</small>'+ic(c==='up'?'up':c==='down'?'down':'right',13)+'<b class="'+c+'">'+esc(x.b)+'</b></span></div>';}).join('')+'</div>':'')+
@@ -792,7 +787,7 @@ function markHTML(d){
   const msg=r.L<0?'Todavía no llegás a Bronce 1. ¡Seguí así!':up&&!first?'¡Subiste de '+lvlName(r.L0)+'!':r.rec&&!first?'¡Récord personal!':first?'Tu primer nivel en este ejercicio':r.eq?'Igualaste tu mejor marca':'Tu mejor marca sigue siendo la anterior';
   return '<div class="reveal'+(up?' up':'')+'" style="--c:'+col+'"><div class="rv-rays"></div><div class="rv-badge">'+badge(r.L,132)+'</div>'+
    '<div class="rv-name" style="color:'+col+'">'+[...name].map((ch,i)=>'<span style="animation-delay:'+(700+i*45)+'ms">'+(ch===' '?'&nbsp;':esc(ch))+'</span>').join('')+'</div>'+
-   '<p class="rv-msg">'+msg+'</p>'+(ex.st||REPS[ex.id]?'<div class="rv-pct">'+pctTxt(pctStronger(ex,(bestE1(ex.id)||{e:0}).e))+'</div>':'')+'<p class="mut sm-t tc">'+esc(ex.n)+' · '+((+d.kg?num(+d.kg,1)+' kg × ':'')+d.reps+(ex.time?' s':' reps'))+'</p>'+
+   '<p class="rv-msg">'+msg+'</p>'+upsHTML(r.carta)+(ex.st||REPS[ex.id]?'<div class="rv-pct">'+pctTxt(pctStronger(ex,(bestE1(ex.id)||{e:0}).e))+'</div>':'')+'<p class="mut sm-t tc">'+esc(ex.n)+' · '+((+d.kg?num(+d.kg,1)+' kg × ':'')+d.reps+(ex.time?' s':' reps'))+'</p>'+
    (r.L>=0&&r.L<18?'<div class="bar rv-bar"><i style="width:'+Math.round((r.L0===r.L?r.p0:0)*100)+'%;background:'+col+'" data-to="'+Math.round(r.pct*100)+'"></i></div><p class="mut sm-t tc">Para '+lvlName(r.L+1)+': '+needTxt(ex,r.L+1)+'</p>':'')+
    '</div><div class="g2"><button class="btn" data-a="markAgain">Cargar otra</button><button class="btn pri" data-a="close" data-v="m2">Listo</button></div>';
 }
@@ -826,7 +821,8 @@ function modalBody(m,l2){
     case 'notif':return sheet('Avisos',notifHTML(),{l2:true});
     case 'podium':return sheet('Podio',podiumHTML(m.id),{l2:true});
     case 'skmark':return sheet('Ya la logro',skMarkHTML(m),{l2:true});
-    case 'comp':return sheet('Nuevo torneo',compNewHTML(m),{l2:true});
+    case 'comp':return sheet(m.duel?'Desafiar':'Nuevo torneo',compNewHTML(m),{l2:true});
+    case 'camino':return sheet('Tu próximo rango',caminoHTML(m.d),{l2:true});
     case 'fcard':return sheet('Perfil',friendCardHTML(S.social&&S.social.friends.concat(S.social.me?[S.social.me]:[]).find(r=>r.user_id===m.id)),{l2:true});
     case 'cmd':return cmdHTML(m);
     case 'tools':return sheet('Herramientas',toolsHTML(m));
@@ -893,7 +889,6 @@ function renderModal(){syncLayers();
     /* misma ventana: sin fundido; mismo paso: el contenido no vuelve a animarse */
     if(t&&prev.split('|')[0]===t)el.querySelectorAll('.mback').forEach(x=>x.classList.add('stay'));if(kk&&prev===kk)el.querySelectorAll('.mback').forEach(x=>x.classList.add('same'));S[k]=kk;};
   put($('#modal'),S.modal,false,'_mk');put($('#modal2'),S.m2,true,'_m2k');
-  if(window.rtApply&&document.getElementById('rtSvg'))rtApply();
 }
 /* capas que entran y salen con movimiento: solo la primera vez entran (redibujar no repite la animación) y al cerrarse salen antes de borrarse */
 const calmMotion=()=>!!(db.settings&&db.settings.calm)||matchMedia('(prefers-reduced-motion: reduce)').matches;

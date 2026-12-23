@@ -379,11 +379,6 @@ function eOfPct(ex,p){
 }
 function thr(ex,L){return eOfPct(ex,pUngen(LToP(L)));}
 function stdFor(ex){return{lo:thr(ex,0),hi:thr(ex,18)};}
-function stdForOld(ex){
-  const p=db.profile,b=ex.bw||0,sf=sexF(p.sex,ex.reg)*ageF(p.age),W=p.weight,Wa=allo(W);
-  const f=x=>b*W+(x-b)*sf*Wa;
-  return{lo:f(b?ex.st[0]:ex.st[0]*1.6),hi:f(b?ex.st[1]:ex.st[1]*.95)};
-}
 /* nivel con decimales (puede ser negativo si todavía no llegás a Bronce 1) */
 function levelVal(ex,e){
   if(ex.sk){const s=ex.sk;if(!(e>=1))return -1;if(ex.time&&e<3)return Math.max(0,s.b-1+e/3*.99);
@@ -408,15 +403,20 @@ const unitOf=ex=>ex.time?' s':' reps';
 const skFam=f=>EX.filter(e=>e.sk&&e.sk.f===f).sort((a,b)=>a.sk.b-b.sk.b);
 /* el primer nivel que da un ejercicio si nunca lo hiciste: las habilidades no arrancan en Bronce, arrancan en la base de su escala (L-sit: Diamante II) */
 const firstL=ex=>ex.sk?Math.min(18,Math.floor(ex.sk.b)):0;
-/* qué tenés que hacer para llegar al nivel L (sale de la misma cuenta que el nivel: sostener 1 o 2 segundos todavía no llega a la base) */
+/* la marca que hace falta para el nivel L: 1RM estimado en pesas, repeticiones o segundos en habilidades (null: con esta variante no se llega).
+   Sale de la misma cuenta que el nivel: sostener 1 o 2 segundos todavía no llega a la base */
+function needE(ex,L){
+  if(!ex.sk)return thr(ex,L);
+  for(let e=1;e<=Math.max(400,ex.sk.t*8);e++)if(levelVal(ex,e)>=L)return e;
+  return null;
+}
+/* lo mismo, dicho para una persona */
 function needTxt(ex,L){
-  if(ex.sk){
-    const s=ex.sk;
-    for(let e=1;e<=Math.max(400,s.t*8);e++)if(levelVal(ex,e)>=L)return e+(e===1&&!ex.time?' rep':unitOf(ex));
-    const nx=skFam(s.f).find(e=>e.sk.b+e.sk.g>=L&&e.sk.b>s.b);
-    return nx?'pasá a '+nx.n:'nivel máximo';
-  }
-  return equiv(ex,thr(ex,L));
+  const e=needE(ex,L);
+  if(!ex.sk)return equiv(ex,e);
+  if(e!=null)return e+(e===1&&!ex.time?' rep':unitOf(ex));
+  const s=ex.sk,nx=skFam(s.f).find(x=>x.sk.b+x.sk.g>=L&&x.sk.b>s.b);
+  return nx?'pasá a '+nx.n:'nivel máximo';
 }
 function bestTxt(ex,b){return ex.sk||ex.time?'mejor: '+Math.round(b.e)+unitOf(ex):'1RM estimado de '+num(b.e,1)+' kg';}
 function equiv(ex,e){
@@ -489,9 +489,10 @@ function groupLevels(){
   if(RC&&RC.gl)return RC.gl;
   const out=groupLevels0();if(RC)RC.gl=out;return out;
 }
-function groupLevels0(){
+/* con otra lista de marcas responde "¿y si…?" (js/camino.js) sin tocar tus datos */
+function groupLevels0(list){
   const by={};
-  rankedList().filter(x=>x.info.L>=0).forEach(x=>{const v=x.info.L+clamp(x.info.pct,0,.999),gs=new Set(x.ex.p.map(k=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(k))).filter(Boolean));
+  (list||rankedList()).filter(x=>x.info.L>=0).forEach(x=>{const v=x.info.L+clamp(x.info.pct,0,.999),gs=new Set(x.ex.p.map(k=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(k))).filter(Boolean));
     if(!gs.size)gs.add(groupOf(x.ex));gs.forEach(g=>(by[g]=by[g]||[]).push({ex:x.ex,v}));});
   const out={};
   Object.keys(GROUPS).forEach(g=>{const l=(by[g]||[]).sort((a,b)=>b.v-a.v);if(!l.length){out[g]=null;return;}
@@ -508,8 +509,8 @@ function overall(){
   if(RC&&'ov' in RC)return RC.ov;
   const r=overall0();if(RC)RC.ov=r;return r;
 }
-function overall0(){
-  const gl=groupLevels(),ks=Object.keys(gl).filter(g=>gl[g]),vals=ks.map(g=>gl[g].v);
+function overall0(gl0){
+  const gl=gl0||groupLevels(),ks=Object.keys(gl).filter(g=>gl[g]),vals=ks.map(g=>gl[g].v);
   if(!vals.length)return null;
   const avg=ks.reduce((s,g)=>s+gl[g].v*GROUP_W[g],0)/ks.reduce((s,g)=>s+GROUP_W[g],0);
   const L=Math.min(18,Math.floor(avg));
@@ -523,6 +524,11 @@ function muscleLevels(){
   /* un músculo que solo trabajó como secundario muestra un rango estimado más bajo, en vez de quedar vacío */
   Object.keys(sec).forEach(k=>{if(m[k]==null)m[k]=Math.max(0,sec[k]-2);});
   return m;
+}
+/* una cuenta hecha con otros entrenos y marcas (la carta de hace una semana, la carta de muestra): tus datos vuelven a su lugar siempre */
+function conDatos(logs,tests,f){
+  const l=db.logs,t=db.tests,rc=RC,m=MEMO;
+  try{db.logs=logs;db.tests=tests;RC=null;return f();}finally{db.logs=l;db.tests=t;RC=rc;MEMO=m;}
 }
 function e1Points(id){
   const ex=exById(id),map={};

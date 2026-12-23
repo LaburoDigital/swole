@@ -1196,105 +1196,12 @@ function rimportHTML(m){
 }
 
 
-/* ============ Árbol radial: de vos (el centro) hacia afuera ============ */
+/* ============ Árbol de habilidades: ícono, nombre corto y color de cada rama ============ */
 const RT_IC={push:'dumb',pull:'up',dip:'down',legs:'muscle',lsit:'acro',hs:'up',fl:'lever',bl:'lever',pl:'planche',flag:'flag'};
 const RT_SHORT={kneepush:'De rodillas',pushup:'Flexiones',diamond:'Diamante',archerpush:'Arquero',pppush:'Pseudo planche',oapush:'A un brazo',planchepush:'En planche',austrow:'Remo invertido',pullup:'Dominadas',lpullup:'En L',archerpull:'Arquero',muscleup:'Muscle-up',oapull:'A un brazo',benchdip:'En banco',dips:'Paralelas',ringdip:'Anillas',airsquat:'Sentadilla',shrimp:'Shrimp',pistol:'Pistol',dragon:'Dragon pistol',tucklsit:'Encogido',lsit:'L-sit',vsit:'V-sit',wallhs:'En pared',freehs:'Libre',hspu:'Flexión en pared',freehspu:'Flexión libre',tuckfl:'Encogido',advfl:'Avanzado',straddlefl:'Abierto',fullfl:'Completo',tuckbl:'Encogido',straddlebl:'Abierto',fullbl:'Completo',tuckpl:'Encogida',advpl:'Avanzada',straddlepl:'Abierta',fullpl:'Completa',flag:'Completa',
   pikepush:'Pica',crow:'Cuervo',pllean:'Lean',onelegfl:'Una pierna',skincat:'Skin the cat',advbl:'Avanzado',onelegl:'Una pierna',russiandip:'Rusos',impdip:'Imposible',boxpistol:'Al cajón',vflag:'Vertical',tuckflag:'Encogida',straddleflag:'Abierta'};
 
-function rtLayout(){
-  const bs=branches(),N=bs.length,out=[];
-  bs.forEach((b,bi)=>{const ang=-Math.PI/2+bi*2*Math.PI/N;
-    b.nodes.forEach((n,i)=>{const r=150+i*94,a=ang+i*0.16+Math.sin(i*1.7+bi)*0.03;out.push({b,bi,i,n,ang:a,x:Math.cos(a)*r,y:Math.sin(a)*r,s:nodeState(b,i)});});});
-  return out;
-}
 const RT_HUE={push:'#A78BFF',pull:'#4FA8FF',dip:'#2FE0C8',legs:'#7BE35A',lsit:'#FFD36B',hs:'#FF9F43',fl:'#FF5FA2',bl:'#D77BFF',pl:'#FF6B6B',flag:'#5AE0FF'};
-function rtSky(){
-  let s='<g class="rt-sky">',seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  for(let i=0;i<90;i++){const a=rnd()*Math.PI*2,d=120+rnd()*860,r=rnd()<.15?2.2:1+rnd();s+='<circle cx="'+(Math.cos(a)*d).toFixed(0)+'" cy="'+(Math.sin(a)*d).toFixed(0)+'" r="'+r.toFixed(1)+'" style="animation-delay:-'+(rnd()*5).toFixed(1)+'s;animation-duration:'+(3+rnd()*4).toFixed(1)+'s"/>';}
-  return s+'</g><circle class="rt-neb a" cx="-260" cy="-200" r="420"/><circle class="rt-neb b" cx="300" cy="260" r="460"/>';
-}
-function radialHTML(m){
-  const L=rtLayout(),goal=db.settings.skillGoal,C=2*Math.PI*36;
-  let edges='',nodes='',labels='',arms='';
-  const byB={};L.forEach(p=>(byB[p.bi]=byB[p.bi]||[]).push(p));
-  Object.values(byB).forEach(ps=>{
-    const a=ps[0].ang,hue=RT_HUE[ps[0].b.f]||'var(--acc)',lp=ps[ps.length-1],lr=Math.hypot(lp.x,lp.y)+82,la=lp.ang+.05;
-    labels+='<text class="rt-bl" x="'+(Math.cos(la)*lr).toFixed(1)+'" y="'+(Math.sin(la)*lr+5).toFixed(1)+'" text-anchor="middle" style="fill:'+hue+'">'+esc(ps[0].b.n)+'</text>';
-    let full='',done='';
-    ps.forEach((p,i)=>{const px=i?ps[i-1].x:Math.cos(a)*58,py=i?ps[i-1].y:Math.sin(a)*58,on=p.s.done||p.s.avail;
-      /* punto de control corrido hacia un costado: el camino se curva (alternando, como una onda) */
-      const mx=(px+p.x)/2,my=(py+p.y)/2,dx=p.x-px,dy=p.y-py,L=Math.hypot(dx,dy)||1,k=(i%2?-1:1)*Math.min(26,L*.22);
-      const cx=mx-dy/L*k,cy=my+dx/L*k,seg='Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+p.x.toFixed(1)+' '+p.y.toFixed(1);
-      const d='M'+px.toFixed(1)+' '+py.toFixed(1)+seg;full+=(i?'':'M'+px.toFixed(1)+' '+py.toFixed(1))+seg;if(p.s.done)done+=(i?'':'M'+px.toFixed(1)+' '+py.toFixed(1))+seg;
-      edges+='<path class="rt-e'+(p.s.done?' done':on?' on':'')+'" d="'+d+'" pathLength="1" style="--d:'+(i*90+p.bi*25)+'ms;--h:'+hue+'"/>'+(on?'<path class="rt-flow'+(p.s.done?'':' weak')+'" d="'+d+'" pathLength="1" style="--h:'+hue+'"/>':'');
-    });
-    /* partículas de luz que viajan por lo que ya dominás */
-    arms+='<path class="rt-arm" d="'+full+'" style="--h:'+hue+'"/>';
-    if(done){const id='rtp'+ps[0].bi;edges+='<path id="'+id+'" d="'+done+'" fill="none" stroke="none"/>'+[0,1,2].map(j=>'<circle class="rt-pt" r="'+(j?2.6:3.6)+'" style="--h:'+hue+'"><animateMotion dur="'+(3.2+j*.4)+'s" begin="'+(-j*1.1)+'s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .6 1"><mpath href="#'+id+'"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="'+(3.2+j*.4)+'s" begin="'+(-j*1.1)+'s" repeatCount="indefinite"/></circle>').join('');}
-  });
-  L.forEach(p=>{
-    const s=p.s,ex=p.n.ex,col=TCOL[nodeTier(ex)],cls=s.done?'done':s.avail?'avail':'lock',sel=m.sel===p.n.id,id='rc'+p.bi+'_'+p.i;
-    nodes+='<g class="rt-n '+cls+(sel?' sel':'')+(goal&&goal.id===p.n.id?' goal':'')+'" data-a="treeSel" data-v="'+p.n.id+'" transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')" style="--c:'+col+';--d:'+(p.i*90+p.bi*25+120)+'ms;--fx:'+(-p.x).toFixed(0)+'px;--fy:'+(-p.y).toFixed(0)+'px" tabindex="0" role="button" aria-label="'+esc(shortN(ex.n))+'">'+
-     '<g class="rt-in">'+(sel?'<circle class="rt-rip" r="36"/><circle class="rt-rip b" r="36"/>':'')+'<circle class="rt-halo" r="46"/>'+(s.avail?'<circle class="rt-orb" r="45"/>':'')+(s.done?'<g class="rt-spk"><path d="M-40 -30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M38 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" style="animation-delay:-1.2s"/></g>':'')+'<circle class="rt-bg" r="36"/>'+
-     (techOf(ex)?techSVG(techOf(ex),true).replace('<svg class="tq st"','<svg class="tq st rt-fig" x="-27" y="-29" width="54" height="54"')
-        :'<g class="rt-ic" transform="translate(-13 -13) scale(1.1)">'+ic(RT_IC[p.b.f]||'acro',24).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')+'</g>')+
-     '<circle class="rt-ring" r="36" style="stroke-dasharray:'+(C*s.pct).toFixed(1)+' '+C.toFixed(1)+'"/>'+
-     (s.done?'<g class="rt-ok" transform="translate(24 -24)"><circle r="11"/><path d="M-5 0l3.5 3.5L5-4"/></g>':s.locked&&!s.best?'<g class="rt-lk" transform="translate(24 -24)"><circle r="11"/><rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5"/><path d="M-2.6-1.5v-2.2a2.6 2.6 0 0 1 5.2 0v2.2"/></g>':'')+
-     '<text class="rt-t" y="56" text-anchor="middle">'+esc(RT_SHORT[p.n.id]||shortN(ex.n).slice(0,16))+'</text></g></g>';
-  });
-  const mastered=L.filter(p=>p.s.done).length,ini=((db.profile&&db.profile.nick)||'V').trim().slice(0,1).toUpperCase(),ovr=db.profile?overall():null;
-  const ctr='<g class="rt-c"><g class="rt-rays">'+Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,l=i%2?120:170;return '<line x1="'+(Math.cos(a)*58).toFixed(1)+'" y1="'+(Math.sin(a)*58).toFixed(1)+'" x2="'+(Math.cos(a)*l).toFixed(1)+'" y2="'+(Math.sin(a)*l).toFixed(1)+'"/>';}).join('')+'</g><circle class="rt-c-orbit" r="82"/><circle class="rt-c-trk" r="62"/><circle class="rt-c-prog" r="62" pathLength="1" style="stroke-dasharray:'+(mastered/L.length).toFixed(3)+' 1"/><circle class="rt-c-glow" r="70"/><circle class="rt-c-bg" r="52"/>'+(ovr?badge(ovr.L,58).replace('<svg class="badge"','<svg class="badge rt-c-b" x="-29" y="-40"'):'<text class="rt-c-i" y="-2" text-anchor="middle">'+esc(ini)+'</text>')+'<text class="rt-c-n" y="'+(ovr?32:22)+'" text-anchor="middle">'+mastered+' de '+L.length+'</text></g>';
-  return '<div class="rt-wrap" id="rtWrap" data-noswipe><svg id="rtSky" class="rt-layer" viewBox="-1000 -1000 2000 2000" aria-hidden="true">'+rtSky()+'<line class="rt-shoot" x1="-700" y1="-600" x2="-560" y2="-540"/><line class="rt-shoot b" x1="300" y1="-750" x2="440" y2="-690"/></svg>'+
-   '<svg id="rtSvg" class="rt-layer" viewBox="-1000 -1000 2000 2000" aria-label="Árbol de habilidades">'+
-   '<defs><radialGradient id="rtNebA"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></radialGradient><radialGradient id="rtNebB"><stop offset="0" stop-color="var(--acc2)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc2)" stop-opacity="0"/></radialGradient><radialGradient id="rtBgG"><stop offset="0" stop-color="var(--acc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></radialGradient></defs>'+
-   '<circle r="900" fill="url(#rtBgG)"/>'+[185,293,401,509,617,725,833].map(r=>'<circle class="rt-ring-bg" r="'+r+'"/>').join('')+
-   arms+edges+labels+ctr+nodes+'</svg>'+
-   '<div class="rt-ctrl"><button class="ib" data-a="rtZoom" data-v="in" aria-label="Acercar">'+ic('plus',18)+'</button><button class="ib" data-a="rtZoom" data-v="out" aria-label="Alejar">'+ic('minus',18)+'</button><button class="ib" data-a="rtZoom" data-v="home" aria-label="Centrar">'+ic('home',18)+'</button></div>'+
-   '<p class="rt-hint">Arrastrá para moverte · pellizcá o usá + y − para el zoom</p></div>';
-}
-/* mover y hacer zoom: el árbol es un lienzo fijo y se mueve con transform (va por la placa de video, no se redibuja) */
-(()=>{const pts=new Map();let start=null,moved=false,vel=null,last=null,raf=0,idle=0;
-  const wrap=()=>$('#rtWrap'),svg=()=>$('#rtSvg'),sky=()=>$('#rtSky');
-  const st=()=>(S.rt=S.rt||{x:0,y:0,w:1600,fit:1});
-  /* al abrir: que entre el árbol entero (el radio llega a ~900 con los nombres de las ramas) */
-  const fitW=()=>{const w=wrap();if(!w||!w.clientHeight)return 1600;const W=w.clientWidth,H=w.clientHeight;
-    /* entra el árbol entero, salvo en pantallas angostas: ahí no achico tanto que los círculos queden ilegibles */
-    return Math.round(Math.min(1600*Math.max(1,W/H),Math.max(1000,W*2.7)));};
-  const apply=()=>{const w=wrap(),s=svg();if(!w||!s)return;const v=st();if(v.fit){v.w=fitW();v.x=0;v.y=0;delete v.fit;}const W=w.clientWidth,Hh=w.clientHeight,k=W/v.w;
-    s.style.transform='translate3d('+(W/2-(v.x+1000)*k).toFixed(2)+'px,'+(Hh/2-(v.y+1000)*k).toFixed(2)+'px,0) scale('+k.toFixed(4)+')';
-    const y=sky();if(y)y.style.transform='translate3d('+(W/2-(v.x*.55+1000)*k).toFixed(2)+'px,'+(Hh/2-(v.y*.55+1000)*k).toFixed(2)+'px,0) scale('+k.toFixed(4)+')';
-    /* mientras se mueve, capa aparte; al quedarse quieto se vuelve a dibujar nítido */
-    s.style.willChange='transform';if(y)y.style.willChange='transform';clearTimeout(idle);idle=setTimeout(()=>{s.style.willChange='auto';if(y)y.style.willChange='auto';},260);};
-  const unit=()=>{const w=wrap();return w?st().w/w.clientWidth:1;};
-  const center=()=>{const r=wrap().getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,W:r.width};};
-  /* zoom alrededor de un punto de la pantalla */
-  const zoomAt=(cx,cy,nw)=>{const v=st(),c=center(),u0=v.w/c.W,wx=v.x+(cx-c.x)*u0,wy=v.y+(cy-c.y)*u0;v.w=clamp(nw,320,Math.max(1900,fitW()));const u1=v.w/c.W;v.x=wx-(cx-c.x)*u1;v.y=wy-(cy-c.y)*u1;};
-  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rtWrap')||e.target.closest('.rt-ctrl'))return;cancelAnimationFrame(raf);vel=null;
-    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;last={x:e.clientX,y:e.clientY,t:performance.now()};
-    start={v:Object.assign({},st()),p:[...pts.values()].map(p=>({...p}))};},{passive:true});
-  document.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const P=[...pts.values()],v=st();
-    if(P.length===1&&start.p.length===1){const dx=P[0].x-start.p[0].x,dy=P[0].y-start.p[0].y,u=start.v.w/center().W;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
-      v.x=start.v.x-dx*u;v.y=start.v.y-dy*u;const t=performance.now();if(last){const dt=Math.max(1,t-last.t);vel={x:(e.clientX-last.x)/dt,y:(e.clientY-last.y)/dt};}last={x:e.clientX,y:e.clientY,t};}
-    else if(P.length>=2&&start.p.length>=2){const d0=Math.hypot(start.p[0].x-start.p[1].x,start.p[0].y-start.p[1].y),d1=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y);
-      if(d0>10){Object.assign(v,start.v);zoomAt((start.p[0].x+start.p[1].x)/2,(start.p[0].y+start.p[1].y)/2,start.v.w*d0/d1);
-        const u=v.w/center().W;v.x-=((P[0].x+P[1].x)-(start.p[0].x+start.p[1].x))/2*u;v.y-=((P[0].y+P[1].y)-(start.p[0].y+start.p[1].y))/2*u;moved=true;vel=null;}}
-    else{start={v:Object.assign({},v),p:P.map(p=>({...p}))};}
-    apply();},{passive:true});
-  const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
-    if(!pts.size){start=null;
-      /* inercia: sigue deslizando y frena de a poco */
-      if(vel&&last&&performance.now()-last.t<80&&Math.hypot(vel.x,vel.y)>.05&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t0=performance.now();
-        const step=t=>{const dt=t-t0;t0=t;const u=unit(),v=st();v.x-=vel.x*dt*u;v.y-=vel.y*dt*u;const f=Math.pow(.92,dt/16);vel.x*=f;vel.y*=f;apply();if(Math.hypot(vel.x,vel.y)>.02)raf=requestAnimationFrame(step);};
-        raf=requestAnimationFrame(step);}}
-    else start={v:Object.assign({},st()),p:[...pts.values()].map(p=>({...p}))};};
-  document.addEventListener('pointerup',end,{passive:true});document.addEventListener('pointercancel',end,{passive:true});
-  /* si arrastraste, no cuenta como toque en un nodo */
-  document.addEventListener('click',e=>{if(moved&&e.target.closest('#rtSvg')){e.stopPropagation();e.preventDefault();moved=false;}},true);
-  document.addEventListener('wheel',e=>{if(!e.target.closest('#rtWrap'))return;e.preventDefault();cancelAnimationFrame(raf);zoomAt(e.clientX,e.clientY,st().w*(e.deltaY>0?1.12:.89));apply();},{passive:false});
-  window.addEventListener('resize',()=>apply());
-  window.rtApply=apply;
-})();
-
 /* árbol estilo videojuego: una columna por rama, de lo fácil (abajo) a lo difícil (arriba) */
 function gameTreeHTML(m){
   const bs=branches(),goal=db.settings.skillGoal;let tot=0,dn=0;
@@ -1319,12 +1226,6 @@ function treeWrap(m){
   const v=m.view==='lista'?'lista':'game';
   return '<div key="tree-'+v+'"><div class="seg" style="margin-bottom:10px"><button class="'+(v==='game'?'on':'')+'" data-a="treeView" data-v="game">'+ic('tree',16)+' Árbol</button><button class="'+(v==='lista'?'on':'')+'" data-a="treeView" data-v="lista">'+ic('list',16)+' Lista</button></div>'+
    (v==='lista'?treeHTML(m):gameTreeHTML(m))+'</div>';
-}
-/* centrar suavemente en un nodo */
-function rtFocus(x,y,w){
-  S.rt=S.rt||{x:0,y:0,w:820};const a=Object.assign({},S.rt),b={x,y,w:w||Math.min(a.w,700)},t0=performance.now(),D=520;
-  const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);S.rt={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e};window.rtApply&&window.rtApply();if(p<1)requestAnimationFrame(step);};
-  requestAnimationFrame(step);
 }
 /* ============ Tiempo por sesión: cada rutina entra en el tiempo que tenés ============ */
 const BIGMOV=['squat','bench','deadlift','ohp','row','frontsquat','incbench','rdl','hipthrust','legpress','pullup','dips','muscleup'];
@@ -1609,30 +1510,69 @@ function athHTML(){
 }
 
 /* ============ Entrenar mejor ============ */
-/* Meta de hoy (sobrecarga progresiva): mira la última vez y propone un poquito más. */
-function goalFor(id){
-  const ex=exById(id),ls=(lastSets(id)||[]).filter(s=>!s.w&&+s.reps>0);
-  if(!ex||!ls.length)return null;
-  if(ex.time){const best=Math.max(...ls.map(s=>+s.reps));return{kg:0,reps:best+5,prev:best+' s',why:'+5 segundos'};}
-  const top=ls.reduce((a,s)=>e1(ex,s.kg,s.reps)>e1(ex,a.kg,a.reps)?s:a,ls[0]);
-  const prev=(+top.kg?num(+top.kg,1)+' kg × ':'')+top.reps;
-  /* plan para destrabar un estancamiento */
-  const fx=typeof fixOf==='function'&&fixOf(id),r25=v=>Math.round(v/2.5)*2.5;
-  if(fx&&fx.k==='deload')return{kg:+top.kg?r25(+top.kg*.9):0,reps:+top.reps,prev,why:'semana liviana: 90 % para recargar'};
-  if(fx&&fx.k==='reps'){const hi=+top.reps>=8;return{kg:+top.kg?r25(+top.kg*(hi?1.1:.85)):0,reps:hi?5:10,prev,why:hi?'más pesado a 5 repeticiones (3 semanas)':'más liviano a 10 repeticiones (3 semanas)'};}
-  if(ex.sk||ex.bw&&!+top.kg)return{kg:+top.kg||0,reps:+top.reps+1,prev,why:'+1 repetición'};
-  const allHit=ls.every(s=>+s.reps>=+top.reps);
-  if(!allHit)return{kg:+top.kg,reps:+top.reps,prev,why:'completá todas las series con este peso'};
-  const kg=+top.kg,low=LOWER.includes(ex.p[0]);
-  let inc=ex.ph?(kg>=12?2:1):low?(kg>=60?5:2.5):(kg>=20?2.5:1);
+/* de qué entreno parte la progresión: el último de la misma rutina (el día pesado no se mezcla con el de volumen) o, si no hay, el último que hiciste.
+   Las semanas livianas y los días que dormiste mal no cuentan: después de aflojar volvés a tu peso, no al de la semana liviana */
+function baseSets(id,rid){
+  const f=(db.settings.fix||{})[id],liv=l=>l.light||f&&f.k==='deload'&&l.date>=f.from&&l.date<=f.until,ses=[];
+  db.logs.forEach(l=>{const en=l.entries.find(e=>e.ex===id);if(!en)return;const s=en.sets.filter(x=>!x.w&&+x.reps>0);if(s.length)ses.push({date:l.date,rid:l.routineId,s,liv:!!liv(l)});});
+  if(!ses.length)return null;
+  ses.reverse().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const full=ses.filter(x=>!x.liv),L=full.length?full:ses,min=addDays(L[0].date,-28),mia=rid&&L.find(x=>x.rid===rid&&x.date>=min);
+  return Object.assign({mia:!!mia},mia||L[0]);
+}
+/* Progresión de hoy: mira de dónde venís y propone un poquito más. R = repeticiones que pide la rutina (sin rutina, las de la última vez).
+   Devuelve la meta y las series ya armadas (n), que mkEntry pone solas en el entreno. */
+function goalFor(id,R,rid,n){
+  const ex=exById(id),b=ex&&baseSets(id,rid);if(!b)return null;
+  const ls=b.s,fin=(g,step)=>Object.assign(g,{prev,sets:goalSets(ex,g,ls,top,n||ls.length,step)});
+  const top=ls.reduce((a,s)=>e1(ex,s.kg,s.reps)>e1(ex,a.kg,a.reps)?s:a,ls[0]),tk=+top.kg||0,tr=+top.reps,prev=setTxt(ex,top);
+  R=+R||0;
+  /* tiempo y peso del cuerpo: un poco más que la última vez en cada serie. Si la rutina pide bastante menos de lo que hacés, manda la rutina */
+  if(ex.time){if(R&&!b.mia&&tr>R*1.3)return null;return fin({kg:0,reps:tr+5,why:'+5 segundos'},5);}
+  /* plan para destrabar un estancamiento: parte de lo que hacías antes de empezarlo */
+  const fx=fixOf(id),r25=v=>Math.round(v/2.5)*2.5;
+  if(fx&&fx.k==='deload')return fin({kg:tk?r25(tk*.9):0,reps:tr,why:'semana liviana: 90 % para recargar'});
+  if(fx&&fx.k==='reps'){if(b.date>=fx.from)R=tr;else{const hi=tr>=8;return fin({kg:tk?r25(tk*(hi?1.1:.85)):0,reps:hi?5:10,why:hi?'más pesado a 5 repeticiones (3 semanas)':'más liviano a 10 repeticiones (3 semanas)'});}}
+  if(ex.sk||!tk){if(R&&!b.mia&&tr>=R+3)return null;return fin({kg:tk,reps:tr+1,why:'+1 repetición'},1);}
+  R=R||tr;
+  /* venís de otra cantidad de repeticiones: el mismo esfuerzo, pasado a las de hoy */
+  if(Math.abs(tr-R)>=3){const st=ex.ph?1:2.5,k=e1(ex,tk,tr)/(1+Math.min(R,15)/30)-(ex.bw||0)*((db.profile&&db.profile.weight)||70);
+    return fin({kg:Math.max(st,Math.round(clamp(k,tk*.6,tk*1.2)/st)*st),reps:R,why:'ajustado a '+R+' repeticiones'});}
+  const dias=Math.round((parseK(today())-parseK(b.date))/864e5);
+  if(dias>28)return fin({kg:tk,reps:R,why:'volvés después de '+Math.round(dias/7)+' semanas: mismo peso'});
+  if(!ls.every(s=>+s.reps>=R))return fin({kg:tk,reps:R,why:'completá todas las series con este peso'});
+  const low=LOWER.includes(ex.p[0]),inc=ex.ph?(tk>=12?2:1):low?(tk>=60?5:2.5):(tk>=20?2.5:1);
   /* si la última vez te sobraban 3 o más, el salto es doble; si llegaste al fallo, se mantiene el peso */
   const rr=ls.filter(s=>s.rir!=null).map(s=>+s.rir);
-  if(rr.length&&Math.min(...rr)>=3)return{kg:Math.round((kg+inc*2)*4)/4,reps:+top.reps,prev,why:'+'+num(inc*2,2)+' kg (te sobraba)'};
-  if(rr.length&&Math.max(...rr)===0)return{kg,reps:+top.reps+1,prev,why:'+1 repetición (llegaste al fallo)'};
-  return{kg:Math.round((kg+inc)*4)/4,reps:+top.reps,prev,why:'+'+num(inc,2)+' kg'};
+  if(rr.length&&Math.max(...rr)===0)return fin({kg:tk,reps:tr+1,why:'+1 repetición (llegaste al fallo)'});
+  const x=rr.length&&Math.min(...rr)>=3?2:1;
+  return fin({kg:Math.round((tk+inc*x)*4)/4,reps:R,why:'+'+num(inc*x,2)+' kg'+(x>1?' (te sobraba)':'')});
+}
+/* las series de hoy: si venís haciendo pirámide o bajando el peso, se respeta el dibujo y sube todo parejo */
+function goalSets(ex,g,ls,top,n,step){
+  const st=ex.ph?1:2.5,tk=+top.kg||0,out=[];
+  for(let i=0;i<n;i++){const l=ls[Math.min(i,ls.length-1)],k=+l.kg||0;
+    out.push({kg:!g.kg?(l.kg||''):!k||k===tk?g.kg:Math.max(st,Math.round(k*g.kg/tk/st)*st),reps:step?Math.min(g.reps,+l.reps+step):g.reps});}
+  return out;
 }
 const goalTxt=(ex,g)=>ex.time?g.reps+' s':(g.kg?num(g.kg,2)+' kg × ':'')+g.reps+(ex.time?'':' reps');
-const hitGoal=(g,s)=>g&&+s.reps>=g.reps&&(+s.kg||0)>=g.kg-1e-9;
+const hitGoal=(g,s)=>+s.reps>=g.reps&&(+s.kg||0)>=g.kg-1e-9;
+/* meta cumplida: todas las series como estaban puestas (es lo mismo que mira la próxima vez para subir).
+   En powerlifting y 5/3/1 la meta es una serie sola */
+function goalMet(en){
+  const g=en.goal,w=en.sets.filter(s=>!s.w);if(!g||!w.length)return false;
+  return g.sets?w.slice(0,g.sets.length).every((s,i)=>s.done&&hitGoal(g.sets[i],s)):w.some(s=>s.done&&hitGoal(g,s));
+}
+/* la meta en el entreno: ya viene puesta; un toque vuelve a lo de la última vez (y otro la repone) */
+function goalBox(en,i){
+  const ex=exById(en.ex),g=en.goal;if(!g)return '';
+  if(en.hit)return '<div class="goal hit"><span class="grow"><span class="mut sm-t">¡Meta cumplida!</span><br><b>'+goalTxt(ex,g)+'</b></span>'+ic('check',22)+'</div>';
+  const puede=g.sets&&en.sets.some(s=>!s.done&&!s.w)&&g.sets.some((s,k)=>{const l=goalPrev(en,k);return l&&(String(+s.kg||0)!==String(+l.kg||0)||+s.reps!==+l.reps);});
+  return '<div class="goal"><span class="grow"><span class="mut sm-t">'+(en.back?'Hoy repetís la última vez':(g.sets?'Ya puesta · ':'Meta de hoy · ')+esc(g.why))+'</span><br><b>'+(en.back?esc(g.prev):goalTxt(ex,g))+'</b></span>'+
+   (puede?'<button class="btn sm" data-a="goalTog" data-e="'+i+'">'+(en.back?'Poner la meta':'Repetir la última')+'</button>':'')+'</div>';
+}
+/* lo que hiciste la última vez en la serie k */
+const goalPrev=(en,k)=>{const l=en.prev||[];return l[Math.min(k,l.length-1)];};
 /* descanso propio: los básicos piden más */
 const BIG=['squat','bench','deadlift','ohp','row','frontsquat','incbench','rdl','hipthrust','legpress','pullup','dips','muscleup'];
 const restFor=ex=>ex&&(BIG.includes(ex.id)||ex.st&&isBarbell(ex))?Math.max(db.settings.rest,150):db.settings.rest;

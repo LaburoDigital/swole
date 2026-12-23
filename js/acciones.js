@@ -177,12 +177,12 @@ const ACTIONS={
     /* sin peso en un ejercicio con carga no hay nivel que calcular: antes se guardaba igual y la pantalla quedaba trabada */
     if(!(e1(ex,kg,reps)>0))return toast(ex.ph?'Poné el peso de una mancuerna':'Poné el peso');
     const b0=bestE1(ex.id),e0=b0?b0.e:0,L0=b0?levelIdx(ex,e0):null,i0=b0?lvlInfo(ex,e0):null;
-    const date=d.date&&d.date<=today()?d.date:today();
+    const date=d.date&&d.date<=today()?d.date:today(),st0=cardStats();
     /* la misma marca el mismo día se guarda una sola vez */
     if(!db.tests.some(t=>t.ex===ex.id&&t.date===date&&(+t.kg||0)===kg&&+t.reps===reps)){db.tests.push({id:uid(),date,ex:ex.id,kg,reps});save();}
     d.kg=kg||'';d.reps=String(reps);
     const e=e1(ex,kg,reps),b=bestE1(ex.id)||{e},L=levelIdx(ex,b.e),i=lvlInfo(ex,b.e);
-    d.res={L,L0,p0:i0?clamp(i0.pct,0,1):0,pct:clamp(i.pct,0,1),rec:e0>0&&e>e0+.01,eq:e0>0&&Math.abs(e-e0)<=.01,e0};
+    d.res={L,L0,p0:i0?clamp(i0.pct,0,1):0,pct:clamp(i.pct,0,1),rec:e0>0&&e>e0+.01,eq:e0>0&&Math.abs(e-e0)<=.01,e0,carta:cardDiff(st0,cardStats())};
     if(L>(L0==null?-1:L0)&&L>=0)addEv({k:'up',x:ex.id,L});else if(d.res.rec)addEv({k:'pr',x:ex.id});save();
     d.step='reveal';renderModal();
     setTimeout(()=>{const bi=document.querySelector('.rv-bar i');if(bi)bi.style.width=bi.dataset.to+'%';},900);
@@ -306,11 +306,16 @@ const ACTIONS={
   onbPlan(){S.modal=null;goTab('rutinas');S.rtab='rut';render();},
   onbFirst(){S.modal=null;goTab('niveles');render();ACTIONS.markOpen();},
   goalAdd(v,el){
-    const act=(db.goals||[]).filter(g=>!g.done);if(act.length>=3)return toast('Ya tenés 3 objetivos: quitá uno para sumar otro');
+    if(goalAct().length>=3)return toast('Ya tenés 3 objetivos: quitá uno para sumar otro');
     const ex=exById(v),L=+el.dataset.l;if(!ex)return;
     db.goals=(db.goals||[]).filter(g=>!(g.ex===v&&!g.done));
     db.goals.push({id:uid(),ex:v,L,v0:curV(ex),since:today()});save();render();toast('Objetivo: '+ex.n+' → '+lvlName(L));
   },
+  camOpen(v){if(!db.profile||!hasRank(exById(v)))return;S.m2={t:'camino',id:v,d:Object.assign({id:v},simNew(v))};render();},
+  camPaso(v){const d=S.m2.d,m=simLims(exById(d.id),d);buzz(5);camMueve(d.v+(+v)*m.st);},
+  camIr(v){const d=S.m2.d,ex=exById(d.id),x=Object.assign({},d);simIr(ex,x,+v);camMueve(x.v);},
+  /* al cambiar las repeticiones se mantiene el esfuerzo: 100 kg × 5 pasa a su equivalente × 3 */
+  camReps(v){const d=S.m2.d,ex=exById(d.id),e=simE(ex,d);d.reps=+v;const m=simLims(ex,d);d.v=clamp(m.lo+Math.round((kgDe(ex,e,d.reps)-m.lo)/m.st)*m.st,m.lo,m.hi);renderModal();},
   goalDel(v){db.goals=(db.goals||[]).filter(g=>g.id!==v);save();render();},
   sportTog(v){const p=db.profile;if(!p)return;p.sports=p.sports||[];const i=p.sports.indexOf(v);if(i>=0){p.sports.splice(i,1);Object.keys(p.week||{}).forEach(d=>{if((p.week[d].act||'').endsWith(':'+v))p.week[d].act='';});}else p.sports.push(v);save();render();},
   weekAct(v){const[d,a]=v.split('|'),p=db.profile;p.week=p.week||{};const w=p.week[d]=p.week[d]||{};w.act=a;if(a&&w.gym==='solo')w.gym='ask';if(!a&&w.gym&&w.gym!=='solo')w.gym='solo';save();render();},
@@ -329,7 +334,7 @@ const ACTIONS={
   leDelEntry(v,el){S.modal.d.entries.splice(+el.dataset.e,1);renderModal();},
   leSave(){
     const d=S.modal.d;
-    const entries=d.entries.map(en=>({ex:en.ex,sets:en.sets.map(s=>{const r={kg:Math.max(0,+s.kg||0),reps:Math.max(0,Math.round(+s.reps||0))};if(s.w)r.w=1;return r;}).filter(s=>s.reps>0),note:en.note})).filter(en=>en.sets.length);
+    const entries=d.entries.map(en=>({ex:en.ex,sets:en.sets.map(s=>{const r={kg:Math.max(0,+s.kg||0),reps:Math.max(0,Math.round(+s.reps||0))};if(s.w)r.w=1;if(s.rir!=null)r.rir=s.rir;return r;}).filter(s=>s.reps>0),note:en.note})).filter(en=>en.sets.length);
     if(!entries.length){S.m2={t:'confirm',title:'Entrenamiento vacío',msg:'No quedó ninguna serie. ¿Querés borrar este entrenamiento?',act:'delLogGo',arg:d.id,ok:'Borrar'};render();return;}
     const l=db.logs.find(x=>x.id===d.id);if(!l){S.modal=null;render();return;}
     l.name=(d.name||'').trim()||l.name;l.dur=clamp(Math.round(+d.dur||l.dur),1,600);l.entries=entries;
@@ -359,7 +364,7 @@ const ACTIONS={
       const j=+el.dataset.s;if(!s.w)en.sets.forEach((x,k)=>{if(k>j&&!x.done&&!x.w&&(x.kg===''||x.kg==null)&&s.kg!=='')x.kg=s.kg;});
       if(!s.w&&!ex.time)S.rirAsk=ei+':'+j;
       if(db.settings.big&&en.sets.every(x=>x.done))S.bigE=null;
-      if(!s.w&&!en.hit&&hitGoal(en.goal,s)){en.hit=1;setTimeout(()=>{toast('¡Meta cumplida en '+(ex?ex.n:'')+'!');confetti(24);},150);}
+      if(!s.w&&!en.hit&&goalMet(en)){en.hit=1;setTimeout(()=>{toast('¡Meta cumplida en '+(ex?ex.n:'')+'!');confetti(24);},150);}
       if(en.ss&&nx){endRest(false);const nxe=exById(nx.ex);toast('Superserie: ahora '+(nxe?nxe.n:'el siguiente'));}
       else startRest(s.w?Math.min(45,restFor(ex)):restFor(ex)); /* después de un calentamiento, descanso corto */
     }
@@ -388,16 +393,25 @@ const ACTIONS={
   socNo(v){Social.answer(v,false).then(()=>{renderModal();toast('Solicitud rechazada');}).catch(e=>toast(Social.errTxt(e)));},
   socCancel(v){Social.cancel(v).then(()=>{renderModal();toast('Solicitud cancelada');}).catch(e=>toast(Social.errTxt(e)));},
   compNew(){S.m2={t:'comp',name:'',metric:'w',days:7,mem:[]};render();},
+  /* un desafío es un torneo de a dos: el mismo cálculo y la misma invitación, sin tener que armarlo */
+  duelNew(v){if(v&&duelWith(v))return ACTIONS.duelSee();S.m2={t:'comp',duel:1,name:'',metric:'w',days:7,mem:v?[v]:[]};render();},
+  duelSee(){S.m2=null;S.modal={t:'friends',tab:'comp',met:'ovr'};render();},
+  /* revancha: los mismos rivales, lo mismo que contaba y la misma duración */
+  compRev(v){const c=(S.social&&S.social.comps||[]).find(x=>x.id===v);if(!c)return ACTIONS.compNew();const me=S.social.me&&S.social.me.user_id,ms=c.swole_comp_member||[];
+    const mem=ms.filter(x=>x.user_id!==me&&S.social.friends.some(f=>f.user_id===x.user_id)).map(x=>x.user_id),d=Math.round((parseK(c.end_day)-parseK(c.start_day||c.end_day))/864e5)+1;
+    if(!mem.length)return toast('Ya no son amigos en Swole');if(duelOf(c)&&duelWith(mem[0]))return ACTIONS.duelSee();
+    S.m2={t:'comp',duel:duelOf(c)?1:0,name:duelOf(c)?'':c.name,metric:COMP_MET[c.metric]?c.metric:'w',days:[7,14,30].reduce((a,x)=>Math.abs(x-d)<Math.abs(a-d)?x:a,7),mem};render();},
   compSet(v){const[k,x]=v.split('|');const n=$('#cmpName');if(n)S.m2.name=n.value;S.m2[k]=k==='days'?+x:x;renderModal();},
-  compMem(v){const n=$('#cmpName');if(n)S.m2.name=n.value;const a=S.m2.mem,i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);renderModal();},
-  compSave(){const m=S.m2,n=$('#cmpName'),name=(n?n.value:m.name).trim()||(COMP_MET[m.metric][0]+' en '+(m.days===7?'1 semana':m.days===14?'2 semanas':'1 mes'));
-    if(!m.mem.length)return toast('Elegí al menos un amigo');
-    toast('Creando…');Social.compCreate(name,m.metric,m.days,m.mem).then(()=>{S.m2=null;if(S.modal&&S.modal.t==='friends')S.modal.tab='comp';render();toast('Torneo creado: ya les llegó la invitación');}).catch(e=>toast(Social.errTxt(e)));},
+  compMem(v){const n=$('#cmpName');if(n)S.m2.name=n.value;if(S.m2.duel){S.m2.mem=[v];renderModal();return;}const a=S.m2.mem,i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);renderModal();},
+  compSave(){const m=S.m2,n=$('#cmpName');if(!m.mem.length)return toast(m.duel?'Elegí a quién desafiar':'Elegí al menos un amigo');if(m.busy)return;
+    const f=S.social.friends.find(x=>x.user_id===m.mem[0])||{},yo=(S.social.me&&S.social.me.nick)||(db.profile&&db.profile.nick)||'Atleta';
+    const name=m.duel?yo.slice(0,18)+' vs '+String(f.nick||'Atleta').slice(0,18):(n?n.value:m.name).trim()||(COMP_MET[m.metric][0]+' en '+(m.days===7?'1 semana':m.days===14?'2 semanas':'1 mes'));
+    m.busy=1;toast(m.duel?'Mandando…':'Creando…');Social.compCreate(name,m.metric,m.days,m.mem).then(()=>{S.m2=null;if(S.modal&&S.modal.t==='friends')S.modal.tab='comp';render();toast(m.duel?'Desafío mandado: a '+(f.nick||'tu amigo')+' ya le llegó la invitación':'Torneo creado: ya les llegó la invitación');}).catch(e=>{m.busy=0;toast(Social.errTxt(e));});},
   compYes(v){Social.compJoin(v,true).then(()=>{renderModal();toast('¡Adentro! Que gane el mejor');}).catch(e=>toast(Social.errTxt(e)));},
   compNo(v){Social.compJoin(v,false).then(()=>{renderModal();toast('Listo');}).catch(e=>toast(Social.errTxt(e)));},
-  compLeave(v){S.m2={t:'confirm',title:'Salir del torneo',msg:'Dejás de aparecer en la tabla de este torneo.',act:'compNo',arg:v,ok:'Salir'};render();},
-  compDel(v){S.m2={t:'confirm',title:'Borrar torneo',msg:'Se borra para todos los que están adentro.',act:'compDelGo',arg:v,ok:'Borrar'};render();},
-  compDelGo(v,el){const id=el&&el.dataset.v||v;S.m2=null;Social.compDel(id).then(()=>{render();toast('Torneo borrado');}).catch(e=>toast(Social.errTxt(e)));},
+  compLeave(v){const d=duelOf((S.social&&S.social.comps||[]).find(x=>x.id===v));S.m2={t:'confirm',title:d?'Salir del desafío':'Salir del torneo',msg:d?'Dejás de competir y no cuenta para nadie.':'Dejás de aparecer en la tabla de este torneo.',act:'compNo',arg:v,ok:'Salir'};render();},
+  compDel(v){const d=duelOf((S.social&&S.social.comps||[]).find(x=>x.id===v));S.m2={t:'confirm',title:d?'Borrar desafío':'Borrar torneo',msg:d?'Se borra para los dos.':'Se borra para todos los que están adentro.',act:'compDelGo',arg:v,ok:'Borrar'};render();},
+  compDelGo(v,el){const id=el&&el.dataset.v||v;S.m2=null;Social.compDel(id).then(()=>{render();toast('Listo, borrado');}).catch(e=>toast(Social.errTxt(e)));},
   socMet(v){S.modal.met=v;renderModal();},
   socOn(){toast('Activando…');Social.enable().then(ok=>{if(ok){render();toast('Listo: invitá a tus amigos con tu código');}}).catch(e=>toast(Social.errTxt(e)));},
   socOff(){S.m2={t:'confirm',title:'Dejar de compartir',msg:'Tus amigos dejan de ver tus rangos y novedades. Podés volver a activarlo cuando quieras (con un código nuevo).',act:'socOffGo',ok:'Dejar de compartir'};render();},
@@ -477,12 +491,11 @@ const ACTIONS={
   todayGo(){const pl=todayPlan(S.todaySeed||0);startSession(null,null,pl);},
   todayAlt(){S.todaySeed=(S.todaySeed||0)+1;render();},
   sumShare(){if(S.modal&&S.modal.t==='summary')pngShare(summarySVG(S.modal),'swole-entreno.png','Mi entreno en Swole');},
-  treeOpen(){S.rt={x:0,y:0,w:1600,fit:1};S.modal={t:'tree',sel:null,view:'game'};render();
+  treeOpen(){S.modal={t:'tree',sel:null,view:'game'};render();
     /* al abrir: que se vea por dónde vas (la primera habilidad disponible) */
     setTimeout(()=>{const n=document.querySelector('.gt-n.avail')||document.querySelector('.gt-base');if(n)n.scrollIntoView({block:'center',inline:'center'});},60);},
   treeView(v){S.modal.view=v;renderModal();},
-  rtZoom(v){S.rt=S.rt||{x:0,y:0,w:820};if(v==='home')rtFocus(0,0,820);else rtFocus(S.rt.x,S.rt.y,clamp(S.rt.w*(v==='in'?.72:1.38),320,1800));},
-  treeSel(v){S.modal.sel=S.modal.sel===v?null:v;renderModal();if(S.modal.view==='radial'&&S.modal.sel){const p=rtLayout().find(q=>q.n.id===v);if(p)rtFocus(p.x*.85,p.y*.85+60);}const d=document.getElementById('tdDet');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'});},
+  treeSel(v){S.modal.sel=S.modal.sel===v?null:v;renderModal();const d=document.getElementById('tdDet');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'});},
   postFire(v){const rr=()=>{if(S.modal&&S.modal.t==='friends')renderModal();else render();};const p=(S.social&&S.social.posts||[]).find(x=>x.id===v);const was=p&&p.likes.includes(Sync.user().id);
     Social.fire(v).then(()=>{rr();if(!was)buzz(15);}).catch(e=>{rr();toast(Social.errTxt(e));});rr();},
   postCmt(v){S.cOpen=S.cOpen===v?null:v;renderModal();if(S.cOpen)setTimeout(()=>{const i=document.getElementById('cmt-'+v);if(i){i.focus();i.scrollIntoView({block:'center'});}},80);},
@@ -519,14 +532,15 @@ const ACTIONS={
     S.m2={t:'podium',id:v};render();updNotif();const me=S.social.me&&S.social.me.user_id,ms=(c.swole_comp_member||[]).filter(x=>x.joined).sort((a,b)=>b.score-a.score);if(ms.slice(0,3).some(x=>x.user_id===me))setTimeout(()=>confetti(60),350);},
   skMark(v){const f=findNode(v);if(!f)return;const n=f.b.nodes[f.i];S.m2={t:'skmark',id:v,n:Math.max(n.t,bestRep(v))};render();},
   skMarkStep(v){const i=$('#skMarkN'),m=S.m2;m.n=Math.max(1,(parseInt(i&&i.value,10)||m.n)+(+v));renderModal();},
-  skMarkSave(){const i=$('#skMarkN'),m=S.m2,n=Math.round(+String(i?i.value:m.n).replace(',','.'));if(!(n>0))return toast('Poné cuánto hacés');
+  skMarkSave(){const i=$('#skMarkN'),m=S.m2,st0=cardStats(),n=Math.round(+String(i?i.value:m.n).replace(',','.'));if(!(n>0))return toast('Poné cuánto hacés');
     const f=findNode(m.id);if(!f)return;const node=f.b.nodes[f.i],was=nodeDone(f.b,f.i);
     db.tests.push({id:uid(),date:today(),ex:m.id,kg:0,reps:Math.min((exById(m.id)||{}).time?900:200,n)});save();S.m2=null;render();checkMissions();try{checkGoals();checkAch();checkRankUp(2200);}catch(e){}Social.schedule();
     const now=nodeDone(f.b,f.i),nx=f.b.nodes[f.i+1];
-    if(now&&!was){confetti(40);toast('¡Dominada!'+(nx?' Se desbloqueó '+shortN(nx.ex.n):' Terminaste la rama'));if(nx&&S.modal&&S.modal.t==='tree'){S.modal.sel=nx.id;renderModal();}}
-    else toast(now?'Guardado':'Guardado: te faltan '+(node.t-n)+(node.time?' s':' reps')+' para dominarla');},
+    const cu=cardDiff(st0,cardStats()),ct=ATTRS.filter(([k])=>cu[k]).map(([k])=>'+'+cu[k]+' '+k).join(' · ');
+    if(now&&!was){confetti(40);toast('¡Dominada!'+(ct?' '+ct+'.':'')+(nx?' Se desbloqueó '+shortN(nx.ex.n):' Terminaste la rama'));if(nx&&S.modal&&S.modal.t==='tree'){S.modal.sel=nx.id;renderModal();}}
+    else toast(now?'Guardado'+(ct?': '+ct:''):'Guardado: te faltan '+(node.t-n)+(node.time?' s':' reps')+' para dominarla');},
   skGoal(v){S.m2={t:'skplan',id:v};render();},
-  skStart(v){const p=skillPlan(v);if(!p)return;db.settings.skillGoal={id:v,since:today()};S.m2=null;S.modal=null;save();startSession(null,null,{name:'Camino a '+shortN(p.tg.n),items:p.items,rest:150});},
+  skStart(v){const p=skillPlan(v);if(!p)return;db.settings.skillGoal={id:v,since:today()};S.m2=null;S.modal=null;save();startSession(null,null,{name:'Camino a '+shortN(p.tg.n),items:p.items,rest:150,skill:v});},
   skSave(v){const p=skillPlan(v);if(!p)return;
     db.routines=db.routines.filter(r=>!r.skill);
     db.routines.push({id:uid(),name:'Camino a '+shortN(p.tg.n),days:pick3(weekGymDays()),since:today(),items:p.items,rest:150,skill:v,note:'Se actualiza sola a medida que progresás'});
@@ -536,7 +550,8 @@ const ACTIONS={
     en.sets.push({kg:l.kg,reps:l.reps,done:false});save();sessPatch([+el.dataset.e]);
   },
   delSet(v,el){const en=db.active.entries[+el.dataset.e];if(en.sets.length<2)return;if(en.sets[en.sets.length-1].done)return toast('La última serie ya está hecha: destildala si la querés borrar');const ei=+el.dataset.e,gone=en.sets.pop();save();sessPatch([ei]);buzz(6);toast('Serie quitada',()=>{en.sets.push(gone);save();sessPatch([ei]);});},
-  goalUse(v,el){const en=db.active.entries[+el.dataset.e];const g=en.goal;if(!g)return;en.sets.forEach(s=>{if(!s.done&&!s.w){if(g.kg)s.kg=g.kg;s.reps=g.reps;}});save();sessPatch([+el.dataset.e]);toast('Meta puesta en las series que faltan');},
+  goalTog(v,el){const i=+el.dataset.e,en=db.active.entries[i],g=en.goal;if(!g||!g.sets)return;en.back=en.back?0:1;let k=0;
+    en.sets.forEach(s=>{if(s.w)return;const x=en.back?goalPrev(en,k):g.sets[Math.min(k,g.sets.length-1)];k++;if(s.done||!x)return;s.kg=x.kg;s.reps=x.reps;});save();sessPatch([i]);buzz(8);},
   ssTog(v,el){const en=db.active.entries[+el.dataset.e];en.ss=en.ss?0:1;save();renderSess();if(en.ss)toast('Superserie: alternás este ejercicio con el siguiente, sin descanso entre medio');},
   recapOpen(){openRecap();},
   recapNext(){const m=S.modal;if(m.i<RECAP_N-1){m.i++;renderModal();recapTimer();countUp($('#modal'));}else ACTIONS.recapClose();},
@@ -597,8 +612,8 @@ const ACTIONS={
       S.picker=null;renderPicker();renderModal();toast('Cambiado por '+ex.n+(canDo(v)?'':' (ojo: todavía no la tenés desbloqueada)'));return;}
     if(S.picker.target==='rswap'){const it=S.modal&&S.modal.d.items[S.picker.idx];if(it){if(S.modal.d.items.some(x=>x!==it&&x.ex===v)){toast('Ese ya está en esta rutina');return;}it.ex=v;}S.picker=null;renderPicker();renderModal();toast('Cambiado por '+ex.n);return;}
     if(S.picker.target==='routine'){S.modal.d.items.push({ex:v,sets:3,reps:reps});renderModal();}
-    else if(S.picker.target==='replace'){const old=db.active.entries[S.picker.idx];const ne=mkEntry(v,old?Math.max(1,old.sets.filter(s=>!s.done).length||old.sets.length):3,reps);if(old){const dn=old.sets.filter(s=>s.done);/* lo que ya hiciste del anterior queda anotado */if(dn.length){old.sets=dn;db.active.entries.splice(S.picker.idx+1,0,ne);}else db.active.entries[S.picker.idx]=ne;}S.picker=null;save();renderPicker();renderSess();toast('Cambiado por '+ex.n);return;}
-    else{db.active.entries.push(mkEntry(v,3,reps));save();renderSess();}
+    else if(S.picker.target==='replace'){const old=db.active.entries[S.picker.idx];const ne=mkEntry(v,old?Math.max(1,old.sets.filter(s=>!s.done).length||old.sets.length):3);if(old){const dn=old.sets.filter(s=>s.done);/* lo que ya hiciste del anterior queda anotado */if(dn.length){old.sets=dn;db.active.entries.splice(S.picker.idx+1,0,ne);}else db.active.entries[S.picker.idx]=ne;}S.picker=null;save();renderPicker();renderSess();toast('Cambiado por '+ex.n);return;}
+    else{db.active.entries.push(mkEntry(v,3));save();renderSess();}
     toast('Agregado: '+ex.n);
   },
   pickDone(){S.picker=null;renderPicker();},
@@ -742,6 +757,7 @@ document.addEventListener('input',e=>{
   else if(i==='phSel'){S.modal[f]=el.value;renderModal();}
   else if(i==='photoAdd'){const file=el.files&&el.files[0];el.value='';if(!file)return;
     shrinkPhoto(file).then(blob=>PhotoDB.put({id:uid(),date:today(),t:Date.now(),blob})).then(()=>{loadPhotos();toast('Foto guardada en este dispositivo');}).catch(()=>toast('No se pudo guardar la foto'));}
+  else if(i==='cam')camMueve(+el.value);
   else if(i==='mq'){S.m2.d.q=el.value;const l=$('#markList');if(l)l.innerHTML=markList(S.m2.d);}
   else if(i==='mk'){const ex0=exById(S.m2.d.ex),mx=f==='kg'?300:ex0&&ex0.time?900:200;
     if(f!=='date'&&+el.value<0)el.value='';
