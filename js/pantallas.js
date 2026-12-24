@@ -304,7 +304,7 @@ function viewNiveles(){
   if(T==='carta')h+='<div class="card"><div class="hd"><h3>Logros</h3><span class="tag">'+got+' de '+ACH.length+'</span></div><div class="ach">'+
    ACH.map(a=>'<div class="'+(db.ach[a.id]?(nw.includes(a.id)?'new':''):'off')+'" title="'+esc(a.n)+(db.ach[a.id]?' · '+esc(longDate(db.ach[a.id])):'')+'">'+achBadge(a,!!db.ach[a.id])+'<span>'+esc(a.n)+'</span></div>').join('')+'</div></div>';
   S.newAch=null;
-  if(T==='ej')h+='<div class="card"><h3 style="margin-bottom:8px">Cómo se calcula</h3><p class="mut sm-t">En pesas estimo tu 1RM (la fuerza máxima en una repetición) y lo comparo con una tabla de cada ejercicio que depende de tu peso, tu edad y tu sexo: Bronce 1 es un principiante, Oro 1 alguien intermedio (por ejemplo, press banca con tu propio peso) y Élite es nivel de competencia. En calistenia cuenta la variante que dominás y cuántas repeticiones o segundos hacés, así no te comparan con los kilos de nadie. Tu rango general toma tu mejor ejercicio de cada grupo muscular y los promedia: probar uno nuevo nunca te baja.</p></div>';
+  if(T==='ej')h+='<div class="card"><h3 style="margin-bottom:8px">Cómo se calcula</h3><p class="mut sm-t">En pesas estimo tu 1RM (la fuerza máxima en una repetición) y lo comparo con una tabla de cada ejercicio que depende de tu peso, tu edad y tu sexo: Bronce 1 es un principiante, Oro 1 alguien intermedio (por ejemplo, press banca con tu propio peso) y Élite es nivel de competencia. En calistenia cuenta la variante y cuántas repeticiones o segundos hacés: las difíciles valen más, y en las fáciles cada repetición suma cada vez menos hasta llegar a Élite. Tu rango general toma tu mejor ejercicio de cada grupo muscular y los promedia: probar uno nuevo nunca te baja.</p></div>';
   return h;
 }
 
@@ -729,11 +729,11 @@ function markPrev(d){
   return '<div class="row mark-prev">'+badge(L,44)+'<div class="grow"><span class="mut sm-t">Esto sería</span><br>'+lvlSpan(L)+(ex.sk||ex.time?'':'<span class="mut sm-t"> · 1RM estimado '+num(e,1)+' kg</span>')+'</div>'+
    (b?'<span class="tag" style="color:'+(e>b.e?'var(--ok)':'var(--mut)')+'">'+(e>b.e?'Récord':'Tu mejor: '+lvlName(bl))+'</span>':'')+'</div>'+skCapTxt(ex,e);
 }
-/* cuando ya sacaste todo lo que da una variante: decir cuál sigue */
+/* cuando ya pasaste la meta de una variante: decir cuál sigue */
 function skCapTxt(ex,e){
-  if(!ex.sk||e<ex.sk.t)return '';
+  if(!ex.sk||e<ex.sk.t||levelVal(ex,e)>=18)return '';
   const nx=skFam(ex.sk.f).find(x=>x.sk.b>ex.sk.b);
-  return '<p class="mark-cap">'+ic('up',14)+' <span>Con '+esc(shortN(ex.n).toLowerCase())+' el máximo es <b>'+lvlName(Math.min(18,ex.sk.b+ex.sk.g))+'</b>'+'. '+(nx?'Para subir más, probá <b>'+esc(nx.n)+'</b>.':'Ya estás en lo más alto.')+'</span></p>';
+  return nx?'<p class="mark-cap">'+ic('up',14)+' <span>Ya pasaste la meta de esta variante. Para subir más rápido, probá <b>'+esc(nx.n)+'</b>.</span></p>':'';
 }
 function markHTML(d){
   if(d.step==='pick')return '<div class="field"><input type="search" placeholder="Buscar ejercicio" value="'+esc(d.q)+'" data-i="mq" aria-label="Buscar ejercicio"></div>'+

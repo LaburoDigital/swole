@@ -336,9 +336,9 @@ function summarySVG(m){
 /* cada rama va de lo más fácil a lo más difícil; "id:n" = ejercicio con meta propia de n repeticiones */
 const TREE=[
   {f:'push',n:'Empuje',ids:['kneepush','pushup','diamond','archerpush','pppush','oapush','planchepush']},
-  {f:'pull',n:'Tirón',ids:['austrow','pullup:10','lpullup','archerpull','muscleup','oapull']},
+  {f:'pull',n:'Tirón',ids:['austrow','pullup:10','lpullup','muscleup:5','archerpull','oapull']},
   {f:'dip',n:'Fondos',ids:['benchdip','dips:15','ringdip','russiandip','impdip']},
-  {f:'legs',n:'Piernas',ids:['airsquat','shrimp','boxpistol','pistol','dragon']},
+  {f:'legs',n:'Piernas',ids:['airsquat','boxpistol','shrimp','pistol','dragon']},
   {f:'lsit',n:'L-sit',ids:['tucklsit','onelegl','lsit','vsit']},
   {f:'hs',n:'Vertical',ids:['pikepush','wallhs','freehs','hspu','freehspu']},
   {f:'fl',n:'Front lever',ids:['tuckfl','advfl','onelegfl','straddlefl','fullfl']},
@@ -354,9 +354,11 @@ function treeNode(s){const [id,t]=s.split(':'),ex=exById(id);return ex?{id,ex,t:
 const branches=()=>TREE.map(b=>Object.assign({},b,{nodes:b.ids.map(treeNode).filter(Boolean)}));
 /* dominada = llegaste a la meta de esta o de cualquier variante más difícil de la misma rama */
 /* si hacés una variante más difícil, las más fáciles se estiman solas: cada escalón hacia abajo duplica el avance (tope: 125 % de la meta) */
-function estBest(b,i){let fr=0;for(let j=i+1;j<b.nodes.length;j++){const m=b.nodes[j],r=bestRep(m.id);if(r>0)fr=Math.max(fr,r/m.t*Math.pow(2,j-i));}return fr>0?Math.round(b.nodes[i].t*Math.min(1.25,fr)):0;}
+/* el muscle-up es otra habilidad: solo cuenta si lo hiciste */
+const PROPIA=['muscleup'];
+function estBest(b,i){let fr=0;if(PROPIA.includes(b.nodes[i].id))return 0;for(let j=i+1;j<b.nodes.length;j++){const m=b.nodes[j],r=bestRep(m.id);if(r>0)fr=Math.max(fr,r/m.t*Math.pow(2,j-i));}return fr>0?Math.round(b.nodes[i].t*Math.min(1.25,fr)):0;}
 function effBest(id){const f=findNode(id),o=bestRep(id);return f?Math.max(o,estBest(f.b,f.i)):o;}
-const nodeDone=(b,i)=>b.nodes.slice(i).some(n=>bestRep(n.id)>=n.t)||estBest(b,i)>=b.nodes[i].t;
+const nodeDone=(b,i)=>b.nodes.slice(i,PROPIA.includes(b.nodes[i].id)?i+1:undefined).some(n=>bestRep(n.id)>=n.t)||estBest(b,i)>=b.nodes[i].t;
 function nodeState(b,i){
   const n=b.nodes[i],own=bestRep(n.id),best=Math.max(own,estBest(b,i)),done=nodeDone(b,i);
   const prevOk=i===0||nodeDone(b,i-1)||best>0;

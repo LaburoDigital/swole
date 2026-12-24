@@ -20,7 +20,7 @@ E('incbench','Press inclinado con barra','Barra',['pecho'],['hombros','triceps']
 E('dbpress','Press plano con mancuernas','Mancuernas',['pecho'],['triceps','hombros'],'Banco plano: empujá las mancuernas hacia arriba juntándolas sin chocarlas.',[.12,.85],{ph:1}),
 E('dbfly','Aperturas con mancuernas','Mancuernas',['pecho'],['hombros'],'Abrí los brazos con codos semiflexionados y volvé apretando el pecho.',[.04,.38],{ph:1}),
 E('cablefly','Cruce de poleas','Polea',['pecho'],['hombros'],'Juntá las manos al frente con los codos levemente flexionados.',[.08,.55],{ph:1}),
-E('pushup','Flexiones','Peso corporal',['pecho'],['triceps','hombros','abs'],'Cuerpo en línea recta. Bajá el pecho al piso y empujá.',null,{sk:{f:'push',b:2.2,u:11.1,t:30}}),
+E('pushup','Flexiones','Peso corporal',['pecho'],['triceps','hombros','abs'],'Cuerpo en línea recta. Bajá el pecho al piso y empujá.',null,{sk:{f:'push',b:2.2,t:30}}),
 /* SW-7, nuevos de pecho */
 E('declbench','Press declinado con barra','Barra',['pecho'],['triceps','hombros'],'Banco declinado con las piernas trabadas: bajá la barra a la parte baja del pecho y empujá.',[.32,2.15]),
 E('incdbpress','Press inclinado con mancuernas','Mancuernas',['pecho'],['hombros','triceps'],'Banco a 30°: empujá las mancuernas hacia arriba y adentro desde la altura de los hombros.',[.10,.75],{ph:1}),
@@ -33,7 +33,7 @@ E('latpull','Jalón al pecho','Polea',['dorsales'],['biceps','trapecio'],'Tirá 
 E('row','Remo con barra','Barra',['dorsales','trapecio'],['biceps','lumbar','hombros'],'Torso inclinado y espalda neutra. Llevá la barra hacia el abdomen.',[.30,1.70]),
 E('dbrow','Remo con mancuerna a una mano','Mancuerna',['dorsales'],['biceps','trapecio'],'Apoyá una mano en el banco y tirá la mancuerna hacia la cadera.',[.12,.85],{ph:1}),
 E('cablerow','Remo sentado en polea baja','Polea',['dorsales','trapecio'],['biceps'],'Sentado, tirá del agarre hacia el abdomen juntando los omóplatos.',[.35,1.50]),
-E('deadlift','Peso muerto','Barra',['lumbar','gluteos','isquios'],['trapecio','antebrazos','cuadriceps'],'Arrancá con la barra en el piso sobre el medio del pie: empujá con las piernas y extendé la cadera con la barra pegada al cuerpo.',[.50,3.0]),
+E('deadlift','Peso muerto','Barra',['lumbar','gluteos','cuadriceps','isquios'],['trapecio','antebrazos'],'Arrancá con la barra en el piso sobre el medio del pie: empujá con las piernas y extendé la cadera con la barra pegada al cuerpo.',[.50,3.0]),
 E('facepull','Face pull','Polea',['hombros','trapecio'],['dorsales'],'Polea alta con cuerda: tirá hacia la cara con los codos altos, separando las manos.',[.10,.60]),
 E('shrug','Encogimientos de hombros','Barra',['trapecio'],['antebrazos'],'Subí los hombros hacia las orejas y bajá controlado.',[.40,2.20]),
 /* SW-7, nuevos de espalda */
@@ -60,7 +60,7 @@ E('preacher','Curl en banco Scott','Barra Z',['biceps'],['antebrazos'],'Brazos a
 E('cablecurl','Curl en polea baja','Polea',['biceps'],['antebrazos'],'De pie frente a la polea baja: subí el agarre con los codos pegados al cuerpo.',[.12,.80]),
 E('ohtri','Extensión de tríceps sobre la cabeza','Mancuerna',['triceps'],[],'Una mancuerna con las dos manos: bajala detrás de la cabeza y estirá los brazos.',[.08,.60]),
 E('kickback','Patada de tríceps','Mancuernas',['triceps'],[],'Inclinado, brazo pegado al cuerpo: estirá el codo llevando la mancuerna hacia atrás.',[.03,.30],{ph:1}),
-E('squat','Sentadilla con barra','Barra',['cuadriceps','gluteos'],['isquios','lumbar','abs'],'Barra en la espalda alta. Bajá con la espalda firme y subí empujando el piso.',[.40,2.60]),
+E('squat','Sentadilla con barra','Barra',['cuadriceps','gluteos'],['aductores','lumbar','abs'],'Barra en la espalda alta. Bajá con la espalda firme y subí empujando el piso.',[.40,2.60]),
 E('frontsquat','Sentadilla frontal','Barra',['cuadriceps'],['gluteos','abs'],'Barra sobre los hombros al frente, codos altos y torso erguido.',[.30,2.0]),
 E('legpress','Prensa de piernas a 45°','Máquina',['cuadriceps','gluteos'],['isquios'],'Bajá la plataforma controlado y empujá sin bloquear las rodillas.',[.80,5.0]),
 E('legext','Extensión de cuádriceps','Máquina',['cuadriceps'],[],'Sentado en la máquina con el rodillo en el tobillo: estirá las rodillas y pausá arriba.',[.35,2.45]),
@@ -78,7 +78,7 @@ E('bulgarian','Sentadilla búlgara','Mancuernas',['cuadriceps','gluteos'],['isqu
 E('hacksquat','Sentadilla hack en máquina','Máquina',['cuadriceps'],['gluteos'],'Espalda contra el respaldo: bajá profundo y subí empujando la plataforma.',[.50,3.0]),
 E('goblet','Sentadilla goblet','Mancuerna',['cuadriceps','gluteos'],['abs'],'Una mancuerna parada contra el pecho: bajá profundo con el torso derecho.',[.10,.80]),
 E('stepup','Subida al cajón','Mancuernas',['cuadriceps','gluteos'],['isquios'],'Subí al cajón empujando con la pierna de arriba, sin impulso de la de abajo.',[.06,.60],{ph:1}),
-E('smithsquat','Sentadilla en Smith','Máquina',['cuadriceps','gluteos'],['isquios'],'La barra del Smith en la espalda alta, pies un poco adelante: bajá y subí controlado.',[.35,2.30]),
+E('smithsquat','Sentadilla en Smith','Máquina',['cuadriceps','gluteos'],['aductores'],'La barra del Smith en la espalda alta, pies un poco adelante: bajá y subí controlado.',[.35,2.30]),
 E('calf','Elevación de gemelos de pie','Máquina',['gemelos'],[],'Subí en puntas de pie con pausa arriba y bajá estirando.',[.50,2.80]),
 E('seatedcalf','Elevación de gemelos sentado','Máquina',['gemelos'],[],'Subí los talones con las rodillas a 90° y pausá arriba.',[.30,1.80]),
 /* SW-7, nuevo de pantorrilla */
@@ -93,25 +93,25 @@ E('deadbug','Dead bug (bicho muerto)','Peso corporal',['abs'],['lumbar'],'Boca a
 E('russian','Giro ruso','Peso corporal',['oblicuos'],['abs'],'Sentado con el torso inclinado atrás, girá el torso y llevá las manos de un costado de la cadera al otro.',null,{bw:.3}),
 E('hyper','Hiperextensiones','Banco romano',['lumbar','gluteos'],['isquios'],'Bajá el torso con la espalda recta y subí hasta alinear el cuerpo.'),
 /* ---- Calistenia: progresiones. sk = {f: familia, b: nivel donde empieza la variante, t: reps o segundos para llegar a la siguiente} ---- */
-E('kneepush','Flexiones de rodillas','Peso corporal',['pecho'],['triceps','hombros'],'Rodillas apoyadas, cuerpo recto de rodillas a cabeza. La base para llegar a la flexión completa.',null,{sk:{f:'push',b:0.2,u:3.7,t:20}}),
-E('diamond','Flexiones diamante','Peso corporal',['triceps','pecho'],['hombros'],'Manos juntas formando un rombo debajo del pecho. Codos pegados al cuerpo.',null,{sk:{f:'push',b:5.1,u:12.2,t:20}}),
-E('archerpush','Flexiones arquero','Peso corporal',['pecho'],['triceps','hombros'],'Manos bien abiertas: bajás hacia un lado con ese brazo flexionado y el otro estirado.',null,{sk:{f:'push',b:11.1,u:15.2,t:12}}),
+E('kneepush','Flexiones de rodillas','Peso corporal',['pecho'],['triceps','hombros'],'Rodillas apoyadas, cuerpo recto de rodillas a cabeza. La base para llegar a la flexión completa.',null,{sk:{f:'push',b:0.2,t:20}}),
+E('diamond','Flexiones diamante','Peso corporal',['triceps','pecho'],['hombros'],'Manos juntas formando un rombo debajo del pecho. Codos pegados al cuerpo.',null,{sk:{f:'push',b:5.1,t:20}}),
+E('archerpush','Flexiones arquero','Peso corporal',['pecho'],['triceps','hombros'],'Manos bien abiertas: bajás hacia un lado con ese brazo flexionado y el otro estirado.',null,{sk:{f:'push',b:12.7,t:12}}),
 E('pppush','Flexiones pseudo planche','Peso corporal',['hombros','pecho'],['triceps','abs'],'Manos a la altura de la cintura, dedos hacia atrás y el cuerpo inclinado hacia adelante.',null,{sk:{f:'push',b:14.7,u:16.7,t:15}}),
-E('oapush','Flexión a un brazo','Peso corporal',['pecho','triceps'],['hombros','oblicuos'],'Piernas abiertas, una mano en la espalda. Bajá sin rotar la cadera.',null,{sk:{f:'push',b:15.7,u:16.9,t:10}}),
+E('oapush','Flexión a un brazo','Peso corporal',['pecho','triceps'],['hombros','oblicuos'],'Piernas abiertas, una mano en la espalda. Bajá sin rotar la cadera.',null,{sk:{f:'push',b:16,t:10}}),
 E('planchepush','Flexión en planche','Peso corporal',['hombros','pecho'],['triceps','abs'],'Sin apoyar los pies: flexión completa sostenido en planche.',null,{sk:{f:'push',b:18,u:18,t:5}}),
-E('austrow','Remo australiano','Barra fija',['dorsales'],['biceps','trapecio'],'Debajo de una barra baja, cuerpo recto, tirá del pecho hacia la barra.',null,{sk:{f:'pull',b:1.4,u:8.9,t:20}}),
-E('lpullup','Dominadas en L','Barra fija',['dorsales','abs'],['biceps'],'Dominada con las piernas rectas a 90° todo el recorrido.',null,{sk:{f:'pull',b:12.2,u:15.7,t:12}}),
-E('archerpull','Dominada arquero','Barra fija',['dorsales'],['biceps','hombros'],'Agarre muy abierto: subís hacia una mano con el otro brazo casi recto.',null,{sk:{f:'pull',b:15.2,u:16.7,t:10}}),
-E('muscleup','Muscle-up','Barra fija',['dorsales','triceps'],['pecho','biceps','hombros'],'Dominada explosiva que termina pasando el pecho por encima de la barra en un fondo.',null,{sk:{f:'pull',b:15.7,u:17.3,t:10}}),
+E('austrow','Remo australiano','Barra fija',['dorsales'],['biceps','trapecio'],'Debajo de una barra baja, cuerpo recto, tirá del pecho hacia la barra.',null,{sk:{f:'pull',b:1.4,t:20}}),
+E('lpullup','Dominadas en L','Barra fija',['dorsales','abs'],['biceps'],'Dominada con las piernas rectas a 90° todo el recorrido.',null,{sk:{f:'pull',b:8,t:12}}),
+E('archerpull','Dominada arquero','Barra fija',['dorsales'],['biceps','hombros'],'Agarre muy abierto: subís hacia una mano con el otro brazo casi recto.',null,{sk:{f:'pull',b:15.2,t:10}}),
+E('muscleup','Muscle-up','Barra fija',['dorsales','triceps'],['pecho','biceps','hombros'],'Dominada explosiva que termina pasando el pecho por encima de la barra en un fondo.',null,{sk:{f:'pull',b:12,t:10}}),
 E('oapull','Dominada a un brazo','Barra fija',['dorsales','biceps'],['antebrazos','abs'],'Colgado de una mano, subí hasta pasar el mentón.',null,{sk:{f:'pull',b:17.8,u:18,t:5}}),
-E('benchdip','Fondos en banco','Banco',['triceps'],['pecho','hombros'],'Manos en un banco detrás tuyo, bajá doblando los codos a 90°.',null,{sk:{f:'dip',b:0.6,u:5.7,t:25}}),
-E('ringdip','Fondos en anillas','Anillas',['triceps','pecho'],['hombros','abs'],'Como el fondo en paralelas pero en anillas: hay que estabilizar todo el recorrido.',null,{sk:{f:'dip',b:13.2,u:16.9,t:40}}),
-E('airsquat','Sentadilla sin peso','Peso corporal',['cuadriceps','gluteos'],['isquios'],'Bajá hasta romper el paralelo con el pecho arriba.',null,{sk:{f:'legs',b:0.1,u:4.4,t:40}}),
-E('shrimp','Sentadilla shrimp','Peso corporal',['cuadriceps','gluteos'],['isquios','abs'],'Sobre una pierna, agarrás el pie de atrás y bajás hasta tocar la rodilla al piso.',null,{sk:{f:'legs',b:8.9,u:14.2,t:10}}),
-E('pistol','Sentadilla pistol (a una pierna)','Peso corporal',['cuadriceps','gluteos'],['abs','gemelos'],'Sentadilla completa a una pierna con la otra estirada adelante.',null,{sk:{f:'legs',b:13.2,u:15.9,t:15}}),
-E('dragon','Dragon pistol','Peso corporal',['cuadriceps','gluteos'],['abs','aductores'],'Pistol con la pierna libre cruzada por detrás de la de apoyo.',null,{sk:{f:'legs',b:16.9,u:17.8,t:8}}),
-E('tucklsit','L-sit encogido (segundos)','Paralelas',['abs'],['triceps','hombros'],'Sostenete con los brazos rectos y las rodillas al pecho.',null,{time:1,sk:{f:'lsit',b:5.7,u:8.9,t:20}}),
-E('lsit','L-sit (segundos)','Paralelas',['abs','oblicuos'],['triceps','hombros','cuadriceps'],'Brazos rectos y piernas estiradas a 90° del torso.',null,{time:1,sk:{f:'lsit',b:13.2,u:15.9,t:30}}),
+E('benchdip','Fondos en banco','Banco',['triceps'],['pecho','hombros'],'Manos en un banco detrás tuyo, bajá doblando los codos a 90°.',null,{sk:{f:'dip',b:0.6,t:25}}),
+E('ringdip','Fondos en anillas','Anillas',['triceps','pecho'],['hombros','abs'],'Como el fondo en paralelas pero en anillas: hay que estabilizar todo el recorrido.',null,{sk:{f:'dip',b:8,t:15}}),
+E('airsquat','Sentadilla sin peso','Peso corporal',['cuadriceps','gluteos'],['aductores'],'Bajá hasta romper el paralelo con el pecho arriba.',null,{sk:{f:'legs',b:0.1,t:40}}),
+E('shrimp','Sentadilla shrimp','Peso corporal',['cuadriceps','gluteos'],['isquios','abs'],'Sobre una pierna, agarrás el pie de atrás y bajás hasta tocar la rodilla al piso.',null,{sk:{f:'legs',b:6,t:10}}),
+E('pistol','Sentadilla pistol (a una pierna)','Peso corporal',['cuadriceps','gluteos'],['abs','gemelos'],'Sentadilla completa a una pierna con la otra estirada adelante.',null,{sk:{f:'legs',b:6.1,t:15}}),
+E('dragon','Dragon pistol','Peso corporal',['cuadriceps','gluteos'],['abs','aductores'],'Pistol con la pierna libre cruzada por detrás de la de apoyo.',null,{sk:{f:'legs',b:12,t:8}}),
+E('tucklsit','L-sit encogido (segundos)','Paralelas',['abs'],['triceps','hombros'],'Sostenete con los brazos rectos y las rodillas al pecho.',null,{time:1,sk:{f:'lsit',b:2.5,t:20}}),
+E('lsit','L-sit (segundos)','Paralelas',['abs'],['cuadriceps','triceps','hombros'],'Brazos rectos y piernas estiradas a 90° del torso. Las sostienen el abdomen y los flexores de la cadera.',null,{time:1,sk:{f:'lsit',b:8,t:30}}),
 E('vsit','V-sit (segundos)','Paralelas',['abs'],['hombros','triceps'],'Como el L-sit pero con las piernas subiendo hacia la cara.',null,{time:1,sk:{f:'lsit',b:16.9,u:17.8,t:15}}),
 E('wallhs','Vertical contra la pared (segundos)','Peso corporal',['hombros'],['triceps','trapecio','abs'],'Parado de manos con el pecho mirando a la pared.',null,{time:1,sk:{f:'hs',b:8.2,u:13.2,t:60}}),
 E('freehs','Vertical libre (segundos)','Peso corporal',['hombros'],['triceps','trapecio','abs','antebrazos'],'Parado de manos sin apoyo, cuerpo alineado.',null,{time:1,sk:{f:'hs',b:14.7,u:16.9,t:30}}),
@@ -121,23 +121,23 @@ E('tuckfl','Front lever encogido (segundos)','Barra fija',['dorsales'],['abs','b
 E('advfl','Front lever avanzado (segundos)','Barra fija',['dorsales'],['abs','biceps','lumbar'],'Como el encogido pero con la espalda plana.',null,{time:1,sk:{f:'fl',b:14.7,u:16.2,t:15}}),
 E('straddlefl','Front lever abierto (segundos)','Barra fija',['dorsales','abs'],['biceps','lumbar'],'Piernas estiradas y abiertas, cuerpo horizontal.',null,{time:1,sk:{f:'fl',b:16.9,u:17.6,t:10}}),
 E('fullfl','Front lever completo (segundos)','Barra fija',['dorsales','abs'],['biceps','lumbar','gluteos'],'Cuerpo totalmente recto y horizontal colgado de la barra.',null,{time:1,sk:{f:'fl',b:17.6,u:18,t:10}}),
-E('tuckbl','Back lever encogido (segundos)','Barra fija',['dorsales','pecho'],['biceps','hombros'],'Horizontal boca abajo con las rodillas al pecho.',null,{time:1,sk:{f:'bl',b:11.1,u:13.6,t:20}}),
-E('straddlebl','Back lever abierto (segundos)','Barra fija',['dorsales','pecho'],['biceps','hombros','lumbar'],'Piernas abiertas y estiradas, cuerpo horizontal boca abajo.',null,{time:1,sk:{f:'bl',b:15.9,u:16.9,t:15}}),
-E('fullbl','Back lever completo (segundos)','Barra fija',['dorsales','pecho'],['biceps','hombros','gluteos'],'Cuerpo recto y horizontal boca abajo.',null,{time:1,sk:{f:'bl',b:16.9,u:17.8,t:30}}),
+E('tuckbl','Back lever encogido (segundos)','Barra fija',['hombros','pecho','biceps'],['dorsales','abs'],'Horizontal boca abajo con las rodillas al pecho.',null,{time:1,sk:{f:'bl',b:11.1,u:13.6,t:20}}),
+E('straddlebl','Back lever abierto (segundos)','Barra fija',['hombros','pecho','biceps'],['dorsales','lumbar'],'Piernas abiertas y estiradas, cuerpo horizontal boca abajo.',null,{time:1,sk:{f:'bl',b:15.9,u:16.9,t:15}}),
+E('fullbl','Back lever completo (segundos)','Barra fija',['hombros','pecho','biceps'],['dorsales','gluteos'],'Cuerpo recto y horizontal boca abajo.',null,{time:1,sk:{f:'bl',b:16.9,u:17.8,t:30}}),
 E('tuckpl','Planche encogida (segundos)','Peso corporal',['hombros'],['pecho','triceps','abs'],'Brazos rectos, cuerpo en el aire con las rodillas al pecho.',null,{time:1,sk:{f:'pl',b:15.2,u:16.4,t:20}}),
 E('advpl','Planche avanzada (segundos)','Peso corporal',['hombros'],['pecho','triceps','abs'],'Como la encogida pero con la espalda plana.',null,{time:1,sk:{f:'pl',b:16.7,u:17.6,t:15}}),
 E('straddlepl','Planche abierta (segundos)','Peso corporal',['hombros','pecho'],['triceps','abs','gluteos'],'Piernas abiertas y estiradas, cuerpo horizontal sobre las manos.',null,{time:1,sk:{f:'pl',b:17.9,u:18,t:10}}),
 E('fullpl','Planche completa (segundos)','Peso corporal',['hombros','pecho'],['triceps','abs','gluteos'],'Cuerpo totalmente recto y horizontal sobre las manos. Nivel élite.',null,{time:1,sk:{f:'pl',b:18,u:18,t:5}}),
-E('pikepush','Flexiones en pica','Peso corporal',['hombros'],['triceps','trapecio'],'Cadera bien arriba, cuerpo en V invertida: bajás la cabeza hacia el piso entre las manos. La base para la vertical.',null,{sk:{f:'hs',b:3.7,u:8.9,t:15}}),
+E('pikepush','Flexiones en pica','Peso corporal',['hombros'],['triceps','trapecio'],'Cadera bien arriba, cuerpo en V invertida: bajás la cabeza hacia el piso, por delante de las manos. La base para la vertical.',null,{sk:{f:'hs',b:3.7,u:8.9,t:15}}),
 E('crow','Cuervo (segundos)','Peso corporal',['hombros','abs'],['triceps','antebrazos'],'Manos en el piso, rodillas apoyadas arriba de los codos y los pies en el aire.',null,{time:1,sk:{f:'pl',b:7.3,u:11.1,t:30}}),
 E('pllean','Planche lean (segundos)','Peso corporal',['hombros'],['pecho','abs','antebrazos'],'En plancha de flexión con los brazos rectos, llevá los hombros bien adelante de las manos.',null,{time:1,sk:{f:'pl',b:8.2,u:11.1,t:30}}),
 E('onelegfl','Front lever a una pierna (segundos)','Barra fija',['dorsales','abs'],['biceps','lumbar'],'Cuerpo horizontal boca arriba con una pierna estirada y la otra encogida.',null,{time:1,sk:{f:'fl',b:15.9,u:16.9,t:12}}),
-E('skincat','Skin the cat','Barra fija',['dorsales','hombros'],['pecho','biceps','abs'],'Colgado, pasás las piernas entre los brazos y girás hasta quedar colgado de espaldas. Volvés despacio.',null,{sk:{f:'bl',b:8.9,u:12.2,t:5}}),
-E('advbl','Back lever avanzado (segundos)','Barra fija',['dorsales','pecho'],['biceps','hombros','lumbar'],'Horizontal boca abajo con la espalda plana y las rodillas dobladas a 90°.',null,{time:1,sk:{f:'bl',b:13.6,u:15.7,t:15}}),
-E('onelegl','L-sit a una pierna (segundos)','Paralelas',['abs'],['triceps','hombros','cuadriceps'],'Como el L-sit pero con una pierna estirada y la otra doblada.',null,{time:1,sk:{f:'lsit',b:10,u:13.2,t:20}}),
+E('skincat','Skin the cat','Barra fija',['dorsales','hombros'],['pecho','biceps','abs'],'Colgado, pasás las piernas entre los brazos y girás hasta quedar colgado de espaldas. Volvés despacio.',null,{sk:{f:'bl',b:6,t:5}}),
+E('advbl','Back lever avanzado (segundos)','Barra fija',['hombros','pecho','biceps'],['dorsales','lumbar'],'Horizontal boca abajo con la espalda plana y las rodillas dobladas a 90°.',null,{time:1,sk:{f:'bl',b:13.6,u:15.7,t:15}}),
+E('onelegl','L-sit a una pierna (segundos)','Paralelas',['abs'],['triceps','hombros','cuadriceps'],'Como el L-sit pero con una pierna estirada y la otra doblada.',null,{time:1,sk:{f:'lsit',b:5.5,t:20}}),
 E('russiandip','Fondos rusos','Paralelas',['triceps','pecho'],['hombros','abs'],'Bajás en el fondo hasta apoyar los antebrazos en las barras y volvés a subir a brazos rectos.',null,{sk:{f:'dip',b:15.2,u:16.7,t:10}}),
-E('impdip','Fondo imposible','Paralelas',['triceps'],['pecho','hombros','abs'],'Bajás hasta apoyar los antebrazos y subís a brazos rectos sin que los codos se separen de la barra.',null,{sk:{f:'dip',b:17.3,u:18,t:5}}),
-E('boxpistol','Pistol a un cajón','Cajón',['cuadriceps','gluteos'],['abs'],'Pistol bajando hasta sentarte en un cajón o banco bajo y volviendo a subir con una pierna.',null,{sk:{f:'legs',b:11.1,u:14.2,t:12}}),
+E('impdip','Fondo imposible','Paralelas',['triceps'],['pecho','hombros','abs'],'Con los antebrazos apoyados en las barras, subís a brazos rectos solo con los tríceps: sin impulso y sin tirarte hacia adelante.',null,{sk:{f:'dip',b:17.3,u:18,t:5}}),
+E('boxpistol','Pistol a un cajón','Cajón',['cuadriceps','gluteos'],['abs'],'Pistol bajando hasta sentarte en un cajón o banco bajo y volviendo a subir con una pierna.',null,{sk:{f:'legs',b:4,t:12}}),
 E('vflag','Bandera vertical (segundos)','Barra vertical',['oblicuos','dorsales'],['hombros','abs'],'Agarrado del poste, el cuerpo queda casi vertical con los pies arriba. El primer paso hacia la bandera.',null,{time:1,sk:{f:'flag',b:15.7,u:16.4,t:15}}),
 E('tuckflag','Bandera encogida (segundos)','Barra vertical',['oblicuos','dorsales'],['hombros','abs'],'Cuerpo horizontal de costado con las rodillas al pecho.',null,{time:1,sk:{f:'flag',b:16.2,u:16.9,t:10}}),
 E('straddleflag','Bandera abierta (segundos)','Barra vertical',['oblicuos','dorsales'],['hombros','abs'],'Horizontal de costado con las piernas estiradas y abiertas.',null,{time:1,sk:{f:'flag',b:17.1,u:17.7,t:10}}),
@@ -150,8 +150,8 @@ E('sissy','Sentadilla sissy','Peso corporal',['cuadriceps'],[],'En puntas de pie
 E('boxjump','Saltos al cajón','Cajón',['cuadriceps','gluteos'],['gemelos','isquios'],'Saltá con los dos pies y caé suave arriba del cajón. Bajá caminando.',null,{sport:1}),
 E('jumpsquat','Sentadilla con salto','Peso corporal',['cuadriceps','gluteos'],['gemelos'],'Sentadilla y salto explosivo. Caé amortiguando con las rodillas.',null,{sport:1}),
 E('kbswing','Swing con pesa rusa','Pesa rusa',['gluteos','isquios'],['lumbar','hombros','abs'],'Bisagra de cadera: la pesa sube por la fuerza de la cadera, no de los brazos.',null,{sport:1}),
-E('nordic','Curl nórdico','Peso corporal',['isquios'],['gluteos'],'De rodillas con los tobillos sujetos, bajá el torso lo más lento posible. Previene desgarros.',null,{sport:1}),
-E('copenhagen','Plancha Copenhague (segundos)','Banco',['aductores'],['oblicuos','abs'],'Plancha lateral con la pierna de arriba apoyada en un banco. Previene pubalgia.',null,{time:1,sport:1}),
+E('nordic','Curl nórdico','Peso corporal',['isquios'],['gluteos'],'De rodillas con los tobillos sujetos, bajá el torso lo más lento posible. Baja cerca de la mitad las lesiones de isquios.',null,{sport:1}),
+E('copenhagen','Plancha Copenhague (segundos)','Banco',['aductores'],['oblicuos','abs'],'Plancha lateral con la pierna de arriba apoyada en un banco. Puede bajar las molestias de ingle.',null,{time:1,sport:1}),
 E('pallof','Press Pallof','Polea',['oblicuos','abs'],['hombros'],'De costado a la polea, empujá el agarre al frente sin dejar que te gire.',null,{sport:1}),
 E('medslam','Balón medicinal contra el piso','Balón medicinal',['abs','dorsales'],['hombros','triceps'],'Subí el balón sobre la cabeza y estrellalo contra el piso con todo.',null,{sport:1}),
 E('farmer','Paseo del granjero (segundos)','Mancuernas',['antebrazos','trapecio'],['abs','gluteos'],'Caminá con una mancuerna pesada en cada mano, torso firme.',null,{time:1,sport:1}),
@@ -166,7 +166,7 @@ E('sidepl','Plancha lateral (segundos)','Peso corporal',['oblicuos'],['abs','glu
 E('birddog','Bird dog','Peso corporal',['lumbar'],['gluteos','abs'],'En cuatro patas: estirá brazo y pierna contrarios sin mover la cadera. Pausa de 5 segundos.',null,{joint:1}),
 E('curlup','Curl-up de McGill','Peso corporal',['abs'],['oblicuos'],'Acostado con una pierna doblada y manos bajo la zona lumbar: levantá apenas la cabeza y los hombros, sin flexionar la espalda baja.',null,{joint:1}),
 E('biering','Extensión isométrica de espalda (segundos)','Banco romano',['lumbar'],['gluteos','isquios'],'Torso en el aire, cuerpo en línea con las piernas: sostené sin arquear.',null,{time:1,joint:1}),
-E('deadhang','Colgarse de la barra (segundos)','Barra fija',['antebrazos'],['dorsales','hombros'],'Colgado con los brazos estirados y los hombros activos. Descomprime y fortalece el agarre.',null,{time:1,joint:1}),
+E('deadhang','Colgarse de la barra (segundos)','Barra fija',['antebrazos'],['dorsales','hombros'],'Colgado con los brazos estirados y los hombros activos. Fortalece el agarre.',null,{time:1,joint:1}),
 E('extrot','Rotación externa con banda','Banda',['hombros'],['trapecio'],'Codo pegado al cuerpo a 90°: llevá la mano hacia afuera contra la banda, lento.',null,{joint:1}),
 E('wallslide','Deslizamiento en la pared','Peso corporal',['hombros'],['trapecio'],'Espalda y brazos contra la pared: subí los brazos sin despegarlos. Movilidad de hombro.',null,{joint:1}),
 E('cmj','Salto vertical','Peso corporal',['cuadriceps','gluteos'],['gemelos'],'Bajá rápido a un cuarto de sentadilla y saltá lo más alto que puedas usando los brazos. Caé suave.',null,{power:1}),
@@ -194,9 +194,8 @@ const KW={
   dbfly:'aperturas abiertas fly',cablefly:'cruce de poleas cruces crossover',pecdeck:'contractora peck deck aperturas maquina',chestpress:'press pecho maquina',declpushup:'flexiones declinadas lagartijas',pushup:'lagartijas push up'
 };
 EX.forEach(e=>{if(KW[e.id])e.kw=KW[e.id];});
-/* largo de cada variante de calistenia: hasta dónde empieza la siguiente de su familia */
-(()=>{const fam={};EX.forEach(e=>{if(e.sk)(fam[e.sk.f]=fam[e.sk.f]||[]).push(e);});
-  Object.values(fam).forEach(l=>{l.sort((a,b)=>a.sk.b-b.sk.b);l.forEach((e,i)=>{e.sk.g=e.sk.u!=null?Math.max(.5,e.sk.u-e.sk.b):Math.min(4,i<l.length-1?l[i+1].sk.b-e.sk.b:Math.max(1,18-e.sk.b));});});})();
+/* cuánto sube cada variante de calistenia de la primera repetición a la meta (las que no están en CURVA ni en LARGA) */
+EX.forEach(e=>{if(e.sk&&e.sk.u!=null)e.sk.g=Math.max(.5,e.sk.u-e.sk.b);});
 const SKFAM={push:'Flexiones',pull:'Dominadas y muscle-up',dip:'Fondos',legs:'Piernas a una pierna',lsit:'L-sit',hs:'Vertical',fl:'Front lever',bl:'Back lever',pl:'Planche',flag:'Bandera humana'};
 const TPL=[
 {name:'Empuje: pecho, hombros y tríceps',items:[['bench',4,8],['dbohp',3,10],['incbench',3,10],['lateral',3,15],['pushdown',3,12]]},
@@ -311,18 +310,23 @@ const groupOf=ex=>{const p=ex.p[0];for(const g in GROUPS)if(GROUPS[g].includes(p
    Dos sistemas, misma escala de 19 niveles (Bronce 1 a Élite):
    - Pesas (ex.st): se estima tu 1RM y se compara con una tabla que depende de tu peso, edad y sexo.
    - Calistenia (ex.sk): cada habilidad es una progresión (flexión → diamante → arquero → un brazo...).
-     La variante que dominás te da el piso del nivel y las repeticiones o segundos te suben dentro de ella.
+     La variante te da el piso y las repeticiones o segundos te suben hasta Élite, que es el tope. En las fáciles cada repetición
+     suma cada vez menos, así las difíciles pesan más: 5 arqueras valen más que 100 flexiones (v124, decidido con Juan).
      Así alguien que hace calistenia no queda comparado contra los kilos de un powerlifter. */
 const hasRank=ex=>!!(ex&&(ex.st||ex.sk));
 /* calibrado con tablas de referencia: Bronce 1 ≈ principiante (press banca 0,5× tu peso), Oro 1 ≈ intermedio (1×), Élite ≈ competitivo (2×) */
 function ageF(a){if(a<=13)return .7;if(a<18)return .7+(a-13)*.05;if(a<23)return .95+(a-18)*.01;if(a<=39)return 1;return Math.max(.55,1-(a-39)*.012);}
 function sexF(s,reg){const u=reg==='u';if(s==='m')return 1;if(s==='f')return u?.6:.72;return u?.8:.86;}
+/* series muy largas con tu peso: desde cierta repetición cada una suma menos, pero sigue sumando (antes se cortaba en 45 y no se llegaba a Élite) */
+const REP_CAE={dips:[45,.585]},caeDe=ex=>REP_CAE[ex.id]||[30,.609];
+const repEf=(ex,r)=>{const [a,k]=caeDe(ex);return r<=a?r:a+(r-a)*k;};
+const repDe=(ex,x)=>{const [a,k]=caeDe(ex);return x<=a?x:a+(x-a)/k;};
 function e1(ex,kg,reps){
   if(ex.time)return Math.max(0,+reps||0); /* tiempo: el récord son los segundos */
   if(ex.sk){const bw=db.profile&&db.profile.weight||75;return Math.max(0,(+reps||0)*(1+Math.max(0,+kg||0)/bw));} /* calistenia: reps, y el lastre suma */
   const bw=db.profile?db.profile.weight:70;
   const load=(ex.bw||0)*bw+(+kg||0);
-  const r=Math.min(+reps||0,ex.bw?45:15);
+  const r=ex.bw?repEf(ex,+reps||0):Math.min(+reps||0,15);
   return r>0?load*(1+r/30):0;
 }
 /* La fuerza no crece igual que el peso corporal: crece aprox. con el peso elevado a 2/3 (escala alométrica,
@@ -334,18 +338,32 @@ const ANCH={bench:[.70,.93,1.22,1.53,1.87],squat:[.94,1.26,1.64,2.09,2.56],deadl
   curl:[.27,.41,.57,.78,1.0],row:[.60,.82,1.09,1.41,1.74],
   /* dominadas 1/7/13/22/34 reps y fondos 2/9/20/33/48 reps (StrengthLevel), pasadas a carga total con Epley */
   pullup:[1.03,1.23,1.43,1.73,2.13],dips:[1.07,1.30,1.67,2.10,2.60],
+  /* supinas: StrengthLevel les da las mismas repeticiones que a las dominadas (1/7/13/21/30). Sin tabla propia, 10 daban Bronce */
+  chinup:[1.03,1.23,1.43,1.73,2.13],
   /* máquinas de aislamiento (StrengthLevel: contractora, abductores, aductores, extensión de cuádriceps): antes daban Campeón con cargas de intermedio */
   pecdeck:[.46,.73,1.07,1.49,1.94],hipabd:[.43,.74,1.16,1.67,2.24],hipadd:[.47,.81,1.25,1.79,2.39],legext:[.54,.85,1.25,1.73,2.26]};
-/* Repeticiones con tu peso (hombre de 75 kg, 18 a 39 años) en los percentiles 5/20/50/80/95 de gente que entrena.
-   Fuente: tablas de StrengthLevel (flexiones 5/19/39/62, sentadilla sin peso 5/23/55/93/137); el resto, proporcional. */
-const REPS={pushup:[5,19,39,62,90],kneepush:[10,28,50,75,105],diamond:[2,10,24,42,64],benchdip:[8,20,38,58,85],
-  austrow:[3,10,20,32,48],airsquat:[5,23,55,93,137],pistol:[1,3,8,15,25],shrimp:[1,3,8,15,24]};
+/* Repeticiones con tu peso (hombre de 75 kg, 18 a 39 años) en los percentiles 5/20/50/80/95 de gente que entrena: de acá sale "más fuerte que el X %".
+   Fuente: tablas de StrengthLevel (12/2026). De rodillas (menos carga, ver CURVA) y shrimp (como la pistol) no tienen tabla: son proporcionales. */
+const REPS={pushup:[6,20,39,62,87],kneepush:[8,26,51,81,114],diamond:[2,11,24,38,53],benchdip:[1,14,31,52,74],
+  austrow:[1,9,20,33,47],airsquat:[3,24,55,92,134],pistol:[1,5,13,23,35],shrimp:[1,5,13,23,35]};
+/* Nivel de las variantes fáciles según las repeticiones: [repeticiones, nivel], en línea recta entre puntos. La subida se achica
+   y Élite (18) es el último punto. Flexiones: hasta 30 igual que siempre, 50 = Diamante I, 100 = Diamante III, 200 = Élite.
+   De rodillas se mueve el 49 % del cuerpo contra 64 % (Ebben 2011), por eso piden más. */
+const CURVA={pushup:[[0,2.2],[30,11.1],[50,12],[100,14.2],[150,16.2],[200,18]],kneepush:[[0,.2],[20,3.7],[50,11.2],[100,13.2],[200,16.4],[260,18]],
+  diamond:[[0,5.1],[20,12.2],[35,14.8],[50,16.4],[70,18]],austrow:[[0,1.4],[20,8.9],[30,12.1],[50,14.2],[100,18]],
+  benchdip:[[0,.6],[25,5.7],[30,8.1],[50,10.1],[100,14.3],[150,18]],airsquat:[[0,.1],[40,4.4],[50,7.6],[100,10.2],[200,14.3],[300,18]]};
+/* Variantes que arrancan en su base y suben rápido al principio y lento después, hasta Élite en estas repeticiones o segundos.
+   El orden de dificultad sale de las tablas de Overcoming Gravity (Steven Low); las repeticiones de Élite, de StrengthLevel (percentil 95 y un poco más). */
+const LARGA={archerpush:40,oapush:33,lpullup:39,muscleup:22,archerpull:25,ringdip:42,boxpistol:60,shrimp:46,pistol:46,dragon:30,skincat:40,
+  tucklsit:300,onelegl:200,lsit:120};
+/* el resto: Élite a 2,5 veces la meta en repeticiones y a 4 veces en segundos, salvo estas */
+const TOPE={hspu:43,pikepush:56,crow:300,pllean:300},topeDe=ex=>TOPE[ex.id]||ex.sk.t*(ex.time?4:2.5);
 /* las repeticiones bajan más que la fuerza con el peso (movés todo tu cuerpo), con la edad y entre mujeres en el tren superior */
-function repAnch(ex){
+function repK(ex){
   const p=db.profile||{},W=+p.weight||75,lo=ex.reg==='l',sx=p.sex==='f'?(lo?.8:.5):p.sex==='m'?1:(lo?.9:.75);
-  const k=sx*ageF(+p.age||25)*clamp(Math.pow(75/W,lo?.33:.6),.6,1.3);
-  return REPS[ex.id].map(x=>Math.max(1,x*k));
+  return sx*ageF(+p.age||25)*clamp(Math.pow(75/W,lo?.33:.6),.6,1.3);
 }
+const repAnch=ex=>{const k=repK(ex);return REPS[ex.id].map(x=>Math.max(1,x*k));};
 function repPct(ex,r){
   const A=repAnch(ex);
   if(r<A[0])return Math.max(0,5*r/A[0]);
@@ -379,14 +397,26 @@ function eOfPct(ex,p){
 }
 function thr(ex,L){return eOfPct(ex,pUngen(LToP(L)));}
 function stdFor(ex){return{lo:thr(ex,0),hi:thr(ex,18)};}
-/* nivel con decimales (puede ser negativo si todavía no llegás a Bronce 1) */
-function levelVal(ex,e){
-  if(ex.sk){const s=ex.sk;if(!(e>=1))return -1;if(ex.time&&e<3)return Math.max(0,s.b-1+e/3*.99);
-    const top=s.b+s.g,x=e/s.t;let v=x<=1?s.b+s.g*x:top+(18-top)*(1-Math.exp(-1.1*(x-1)));
-    if(REPS[ex.id]&&!ex.time)v=Math.max(v,pToL(pGen(repPct(ex,e))));
-    return Math.min(18,v);}
-  return Math.min(18,pToL(pGen(pctOf(ex,e))));
+/* si por edad, peso o sexo te cuesta más, tus repeticiones valen más (hasta un 25 %); nunca menos.
+   El mismo ajuste va en las fáciles y en las difíciles, para que 100 flexiones nunca valgan más que 5 arqueras */
+const skK=ex=>clamp(repK(ex),.8,1);
+/* nivel de una habilidad: 'e' son repeticiones o segundos */
+function skVal(ex,e){
+  const s=ex.sk,L=LARGA[ex.id],C=CURVA[ex.id];
+  if(!(e>=1))return -1;
+  /* sostener 1 o 2 segundos todavía no llega a la base */
+  if(ex.time&&e<3){const d=L?3:1;return Math.max(0,s.b-d+e/3*(d-.01));}
+  if(C){
+    const x=e/skK(ex);
+    for(let i=1;i<C.length;i++)if(x<=C[i][0]){const a=C[i-1],b=C[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}
+    return 18;
+  }
+  if(L){const r0=ex.time?3:1;return s.b+(18-s.b)*Math.log(e/r0/(ex.time?1:skK(ex)))/Math.log(L/r0);}
+  const top=s.b+s.g,x=e/s.t,f=y=>1-Math.exp(-1.1*(y-1));
+  return x<=1?s.b+s.g*x:top+(18-top)*Math.min(1,f(x)/f(topeDe(ex)/s.t));
 }
+/* nivel con decimales (puede ser negativo si todavía no llegás a Bronce 1) */
+function levelVal(ex,e){return Math.min(18,ex.sk?skVal(ex,e):pToL(pGen(pctOf(ex,e))));}
 function levelIdx(ex,e){
   if(!hasRank(ex)||!db.profile)return null;
   const v=levelVal(ex,e);return v<0?-1:Math.min(18,Math.floor(v));
@@ -401,9 +431,9 @@ function lvlInfo(ex,e){
 }
 const unitOf=ex=>ex.time?' s':' reps';
 const skFam=f=>EX.filter(e=>e.sk&&e.sk.f===f).sort((a,b)=>a.sk.b-b.sk.b);
-/* el primer nivel que da un ejercicio si nunca lo hiciste: las habilidades no arrancan en Bronce, arrancan en la base de su escala (L-sit: Diamante II) */
+/* el primer nivel que da un ejercicio si nunca lo hiciste: las habilidades no arrancan en Bronce, arrancan en la base de su escala (muscle-up: Diamante I) */
 const firstL=ex=>ex.sk?Math.min(18,Math.floor(ex.sk.b)):0;
-/* la marca que hace falta para el nivel L: 1RM estimado en pesas, repeticiones o segundos en habilidades (null: con esta variante no se llega).
+/* la marca que hace falta para el nivel L: 1RM estimado en pesas, repeticiones o segundos en habilidades.
    Sale de la misma cuenta que el nivel: sostener 1 o 2 segundos todavía no llega a la base */
 function needE(ex,L){
   if(!ex.sk)return thr(ex,L);
@@ -414,17 +444,15 @@ function needE(ex,L){
 function needTxt(ex,L){
   const e=needE(ex,L);
   if(!ex.sk)return equiv(ex,e);
-  if(e!=null)return e+(e===1&&!ex.time?' rep':unitOf(ex));
-  const s=ex.sk,nx=skFam(s.f).find(x=>x.sk.b+x.sk.g>=L&&x.sk.b>s.b);
-  return nx?'pasá a '+nx.n:'nivel máximo';
+  return e==null?'nivel máximo':e+(e===1&&!ex.time?' rep':unitOf(ex));
 }
 function bestTxt(ex,b){return ex.sk||ex.time?'mejor: '+Math.round(b.e)+unitOf(ex):'1RM estimado de '+num(b.e,1)+' kg';}
 function equiv(ex,e){
   const bw=db.profile.weight;
   if(ex.bw){
-    const base=ex.bw*bw,n=Math.ceil(30*(e/base-1));
+    const base=ex.bw*bw,n=Math.ceil(repDe(ex,30*(e/base-1))-1e-9),kg=kgUp(e/(1+5/30)-base)+' kg extra × 5';
     if(n>=1&&n<=25)return n+' repeticiones con tu peso';
-    return kgUp(e/(1+5/30)-base)+' kg extra × 5 repeticiones';
+    return n<=300?n+' repeticiones o '+kg:kg+' repeticiones';
   }
   return kgUp(e/(1+5/30))+' kg'+(ex.ph?' por mancuerna':'')+' × 5 repeticiones';
 }

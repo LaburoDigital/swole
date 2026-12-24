@@ -165,7 +165,7 @@ const ACTIONS={
   markAgain(){const d=S.m2.d;d.step='pick';d.res=null;d.ex=null;d.kg='';d.reps='';renderModal();const sh=document.querySelector('#modal2 .msheet');if(sh)sh.scrollTop=0;},
   markGo(){
     const d=S.m2.d,ex=exById(d.ex);if(!ex)return;
-    const noKg=ex.time&&!ex.bw,reps=Math.min(ex.time?900:200,Math.round(+d.reps||0)),kg=noKg?0:Math.min(300,Math.max(0,+d.kg||0));
+    const noKg=ex.time&&!ex.bw,reps=Math.min(ex.time?900:300,Math.round(+d.reps||0)),kg=noKg?0:Math.min(300,Math.max(0,+d.kg||0));
     if(!(reps>0))return toast(ex.time?'Poné los segundos':'Poné las repeticiones');
     if(!db.profile)return toast('Completá tu perfil primero');
     /* sin peso en un ejercicio con carga no hay nivel que calcular: antes se guardaba igual y la pantalla quedaba trabada */
@@ -526,7 +526,7 @@ const ACTIONS={
   skMarkStep(v){const i=$('#skMarkN'),m=S.m2;m.n=Math.max(1,(parseInt(i&&i.value,10)||m.n)+(+v));renderModal();},
   skMarkSave(){const i=$('#skMarkN'),m=S.m2,st0=cardStats(),n=Math.round(+String(i?i.value:m.n).replace(',','.'));if(!(n>0))return toast('Poné cuánto hacés');
     const f=findNode(m.id);if(!f)return;const node=f.b.nodes[f.i],was=nodeDone(f.b,f.i);
-    db.tests.push({id:uid(),date:today(),ex:m.id,kg:0,reps:Math.min((exById(m.id)||{}).time?900:200,n)});save();S.m2=null;render();checkRetos();try{checkGoals();checkAch();checkRankUp(2200);}catch(e){}Social.schedule();
+    db.tests.push({id:uid(),date:today(),ex:m.id,kg:0,reps:Math.min((exById(m.id)||{}).time?900:300,n)});save();S.m2=null;render();checkRetos();try{checkGoals();checkAch();checkRankUp(2200);}catch(e){}Social.schedule();
     const now=nodeDone(f.b,f.i),nx=f.b.nodes[f.i+1];
     const cu=cardDiff(st0,cardStats()),ct=ATTRS.filter(([k])=>cu[k]).map(([k])=>'+'+cu[k]+' '+k).join(' · ');
     if(now&&!was){confetti(40);toast('¡Dominada!'+(ct?' '+ct+'.':'')+(nx?' Se desbloqueó '+shortN(nx.ex.n):' Terminaste la rama'));if(nx&&S.modal&&S.modal.t==='tree'){S.modal.sel=nx.id;renderModal();}}
@@ -753,9 +753,9 @@ document.addEventListener('input',e=>{
     shrinkPhoto(file).then(blob=>PhotoDB.put({id:uid(),date:today(),t:Date.now(),blob})).then(()=>{loadPhotos();toast('Foto guardada en este dispositivo');}).catch(()=>toast('No se pudo guardar la foto'));}
   else if(i==='cam')camMueve(+el.value);
   else if(i==='mq'){S.m2.d.q=el.value;const l=$('#markList');if(l)l.innerHTML=markList(S.m2.d);}
-  else if(i==='mk'){const ex0=exById(S.m2.d.ex),mx=f==='kg'?300:ex0&&ex0.time?900:200;
+  else if(i==='mk'){const ex0=exById(S.m2.d.ex),mx=f==='kg'?300:ex0&&ex0.time?900:300;
     if(f!=='date'&&+el.value<0)el.value='';
-    if(f!=='date'&&+el.value>mx){el.value=mx;toast(f==='kg'?'Máximo 300 kg':ex0&&ex0.time?'Máximo 900 segundos (15 minutos)':'Máximo 200 repeticiones seguidas');}
+    if(f!=='date'&&+el.value>mx){el.value=mx;toast(f==='kg'?'Máximo 300 kg':ex0&&ex0.time?'Máximo 900 segundos (15 minutos)':'Máximo 300 repeticiones seguidas');}
     S.m2.d[f]=el.value;const p=$('#markPrev');if(p)p.innerHTML=markPrev(S.m2.d);}
   else if(i==='onb'){S.modal.d[f]=el.value;}
   else if(i==='foodPhoto'){const file=el.files&&el.files[0];el.value='';if(file)foodPhotoGo(file);}

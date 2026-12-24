@@ -13,6 +13,8 @@ const M3D_EJ={
   chinup:{"p":["dorsales","biceps"],"s":["pecho","trapMed","antebrazos","deltPost"],"e":["lumbar","oblicuos","abs"]}
 };
 /*</horno>*/
+/* va afuera del bloque para que no se pierda al volver a hornear: en la sentadilla los isquios solo sostienen, no crecen (Kubo 2019). Falta pasarlo a swole-3d */
+{const m=M3D_EJ.squat;m.s=m.s.filter(k=>k!=='isquios');if(!m.e.includes('isquios'))m.e.push('isquios');}
 const M3D=(()=>{
   const A={m:null,cv:null,slot:null,id:'',est:'',raf:0,t0:0,ult:0,dpr:0,ms:[],cae:0,bus:0,cam:null,zoom:1,w:0,h:0};
   /* de los músculos finos del muñeco a los grupos de la app (los que se leen en la ficha y se pintan en el mapa) */

@@ -220,7 +220,8 @@ test('v112: cada músculo solo de frente a la cámara; sin transparencias ni mú
     const todos = [0, .25, .5, .75, 1].map(u => MK.svg(D, { u, raw: 1 })).join('');
     assert.ok(e.p.some(m => new RegExp('mk-mp m-' + m + '"').test(todos)) || e.p.includes('cardio'), e.id + ': ningún principal se ve desde la cámara recomendada'); }
   assert.ok(n >= 154 * 12, 'recorrió ' + n + ' cuadros');
-  const S = yaw => MK.svg(MKD.squat, { u: .5, raw: 1, cam: { yaw, pitch: 15 } });
+  /* v124: con peso muerto, que tiene cuádriceps e isquios (la sentadilla ya no marca los isquios) */
+  const S = yaw => MK.svg(MKD.deadlift, { u: 1, raw: 1, cam: { yaw, pitch: 15 } });
   assert.match(S(0), /m-cuadriceps"/); assert.doesNotMatch(S(0), /m-isquios"/, 'de frente no se ve el isquio');
   assert.match(S(180), /m-isquios"/); assert.doesNotMatch(S(180), /m-cuadriceps"|m-abs"/, 'de atrás no se ven el cuádriceps ni el abdomen');
 });

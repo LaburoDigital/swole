@@ -3,9 +3,20 @@ Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 
 ## Hoy
 - **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026).
-- **Lista, sin publicar:** v123 (colores con más vida y barra al borde), en la rama `color-vivo`. Espera el OK de Juan. Para publicarla: pasar la rama a `main`, `npm test` en verde y push.
-- **Volver atrás, si después de publicarla no gusta:** en `main`, `git revert --no-edit v122..v123` (vuelve a la v122) o `git revert --no-edit v121..v123` (vuelve al look de antes), después `node tools/version.js 124`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no cambian ni se pierden.
+- **Listas, sin publicar:** v123 (colores con más vida y barra al borde, diseño aprobado por Juan) y v124 (niveles, ejercicios y árbol corregidos), las dos en la rama `escala-elite`. Falta el OK de Juan para publicar la v124. Para publicarla: pasar la rama a `main`, `npm test` en verde y push. Se publican juntas.
+- **Volver atrás, si después de publicarla no gusta:** en `main`, `git revert --no-edit v123..v124` (deja los colores y vuelve a los niveles de antes) o `git revert --no-edit v122..v124` (vuelve a la v122), después `node tools/version.js 125`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no cambian ni se pierden: el nivel se calcula de nuevo con las mismas marcas.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
+
+## Qué trae la v124 (niveles, ejercicios y árbol)
+Juan pidió que la información sea correcta. La escala la aprobó él: Élite es el tope y nada se corta antes.
+- **Niveles por repeticiones:** 5 flexiones arquero valen más que 100 comunes. Las variantes fáciles suben cada vez menos después de unas 50 repeticiones. Todos los ejercicios con tu peso llegan a Élite dentro del límite, que ahora es 300 repeticiones (antes 200). En `js/datos.js`: `CURVA`, `LARGA`, `TOPE` y `repEf`.
+- **Ejemplo (hombre, 75 kg, 25 años):** flexiones 50 = Diamante I, 100 = Diamante III, 200 = Élite; 5 arquero = Campeón I; 1 a un brazo = Campeón II; dominadas 10 = Plata III, 30 = Campeón I, 60 = Élite.
+- **Quién baja:** quien tenía el nivel por muchas repeticiones de algo fácil, o por pocas de pistol, L-sit, muscle-up, fondos en anillas o shrimp. Los logros ya ganados quedan.
+- **Dominadas supinas:** no tenían tabla propia y 10 daban Bronce I; ahora usan la de las dominadas.
+- **Músculos y textos corregidos:** sentadillas (aductores, no isquios), peso muerto, los 4 back lever, L-sit, fondos imposibles, flexión pike, nórdico, Copenhagen y colgarse.
+- **Árbol:** la pistol a cajón va antes que la shrimp, y el muscle-up antes que la dominada arquero. Hacer arquero no da por hecho el muscle-up (`PROPIA`, en `js/progreso.js`).
+- **Pendiente en `swole-3d`:** ahí la sentadilla todavía lista los isquios. La app lo corrige en `js/m3d.js`, afuera del bloque horneado.
+- **Sin confirmar:** si la seudo plancha va antes o después de la flexión a un brazo, y los músculos secundarios del face pull. No hay estudio con electrodos del back lever.
 
 ## Qué trae la v123 (colores con vida y barra al borde)
 Juan dijo que la v122 "parece muerta" y eligió la versión 3 de tres muestras, cuidando que los colores no saturen.
@@ -47,7 +58,7 @@ Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjd
 5. **Mirar los reportes.** Quedan en Supabase, tabla `swole_report`, y no avisan solos.
 
 **Se puede hacer sin esperar a nadie, si Juan lo elige**
-- Rango más honesto: el puntaje general puede sumar hasta 8 puntos, y solo 22 ejercicios se comparan con tablas reales. Falta decirlo en la app o ajustarlo.
+- Rango más honesto: el puntaje general puede sumar hasta 8 puntos, y pocos ejercicios se comparan con tablas reales de gente que entrena. Falta decirlo en la app o ajustarlo.
 - Botones chicos: en la lista de ejercicios, el "+" mide 40×28.
 - Texto con el color del rango (Oro, Platino, Diamante, Élite): se lee poco, entre 2 y 3 de contraste.
 - Lo que ve un menor en Amigos y en Nutrición: comentarios y calorías.

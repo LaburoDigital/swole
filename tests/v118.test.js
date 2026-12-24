@@ -16,17 +16,17 @@ const texto = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('v118: L-sit sin marca dice lo mismo en el objetivo y en el aviso, y es lo que da la marca', () => {
   const run = app(), t = texto(run('exDetail("lsit")'));
-  assert.match(t, /Con 3 s ya entrás en Diamante II ?\./);
-  assert.doesNotMatch(t, /Bronce I/);
-  assert.equal(run('lvlName(levelIdx(exById("lsit"),3))'), 'Diamante II');
-  assert.equal(run('lvlName(levelIdx(exById("lsit"),1))'), 'Diamante I');
+  assert.match(t, /Con 3 s ya entrás en Oro III ?\./);
+  assert.doesNotMatch(t, /Bronce I(?!I)/);
+  assert.equal(run('lvlName(levelIdx(exById("lsit"),3))'), 'Oro III');
+  assert.equal(run('lvlName(levelIdx(exById("lsit"),1))'), 'Plata III');
 });
 
-test('v118: con 1 s cargado, la ficha muestra Diamante I y pide 3 s para Diamante II', () => {
+test('v118: con 1 s cargado, la ficha muestra Plata III y pide 2 s para Oro I', () => {
   const run = app();
   run('db.tests=[{id:"t1",date:today(),ex:"lsit",kg:0,reps:1}];DATA_V++;');
   const t = texto(run('exDetail("lsit")'));
-  assert.match(t, /Para Diamante II ?: 3 s/);
+  assert.match(t, /Para Oro I ?: 2 s/);
 });
 
 test('v118: en todas las habilidades, lo que pide cada nivel alcanza justo para ese nivel', () => {
