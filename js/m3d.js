@@ -3,7 +3,7 @@
    muy lento). Un solo lienzo para toda la app: pasa de la ficha al visor y vuelve.
    La lista de abajo la escribe tools/m3d/hornear.js: qué músculos trabajan (p más, s ayudan, e sostienen) y la huella de cada archivo. */
 /*<horno>*/
-const M3D_ARCH={"motor.js":"b7e87449","cuerpo.bin":"b3fc0627","squat.bin":"27edf220","frontsquat.bin":"d974bd46","bench.bin":"bea92349","incbench.bin":"ce8c6087","pullup.bin":"9d7fb81a","chinup.bin":"380a23a2"};
+const M3D_ARCH={"motor.js":"64518337","cuerpo.bin":"b3fc0627","squat.bin":"27edf220","frontsquat.bin":"d974bd46","bench.bin":"bea92349","incbench.bin":"ce8c6087","pullup.bin":"9d7fb81a","chinup.bin":"380a23a2"};
 const M3D_EJ={
   squat:{"p":["cuadriceps","gluteos","aductores"],"s":["lumbar","isquios","abs","oblicuos"],"e":["trapSup","trapMed","dorsales","gemelos","antebrazos"]},
   frontsquat:{"p":["cuadriceps","gluteos"],"s":["aductores","abs","trapMed","lumbar"],"e":["trapSup","deltAnt","oblicuos","isquios","gemelos","antebrazos"]},
@@ -74,5 +74,5 @@ const M3D=(()=>{
 {const m0=MK.muscDe;MK.muscDe=(D,id)=>M3D.hay(id)?M3D.musc(id):m0(D,id);
  const c0=mapColOf,h0=chipsMus,de=ex=>M3D.hay(ex.id)?M3D.musc(ex.id):ex;mapColOf=ex=>c0(de(ex));chipsMus=ex=>h0(de(ex));
  const t0=techCard;techCard=function(ex){const h=t0(ex);if(!h||!ex||!M3D.hay(ex.id))return h;M3D.pedir();return h.replace('<div class="tech">','<div class="tech tech-m3d">').replace('class="tech-fig"','class="tech-fig" data-m3d="'+ex.id+'"');};
- const d0=exDetail;exDetail=function(id){const h=d0(id);return M3D.hay(id)?'<div class="m3d-vio">'+h.replace('En rojo, los músculos principales; en azul, los secundarios.','En violeta fuerte, los músculos que más trabajan; en violeta suave, los que ayudan.')+'</div>':h;};
+ const d0=exDetail;exDetail=function(id){const h=d0(id);return M3D.hay(id)?'<div class="m3d-vio">'+h.replace('los músculos principales; en rosa, los secundarios.','los músculos que más trabajan; en rosa, los que ayudan.')+'</div>':h;};
  const r0=renderModal;renderModal=function(){r0();if(M3D.A.slot||document.querySelector('[data-m3d]'))M3D.pedir();};}

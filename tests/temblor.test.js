@@ -139,7 +139,7 @@ test('v109 (Juan en el iPhone instalado): sin View Transitions al cambiar de pes
   /* v110: la app entra en la ventana (estirarla más allá cortaba la barra en el iPhone instalado); con la ventana corta, la barra se apoya en el borde */
   assert.match(css, /#app\{position:fixed;top:0;left:0;right:0;height:100%\}/, 'la app ocupa la ventana, sin estirarse');
   assert.doesNotMatch(css, /--falta/, 'sin estirar la app más allá de la ventana');
-  assert.match(css, /html\.ios-corto \.nav\{margin-bottom:6px/, 'con la ventana corta, la barra se apoya en el borde');
+  assert.match(css, /html\.ios-corto\{--nb:4px\}/, 'con la ventana corta, la franja de iOS ya es la zona segura');
   /* v122: el fondo es de un solo color en la página entera, así que no hay corte con la franja que pinta iOS */
   assert.match(css, /(^|\n)html\{background-color:var\(--bg\)\}/, 'el fondo liso llega hasta los bordes');
   assert.match(ext, /function ajustaAlto\(\)/);

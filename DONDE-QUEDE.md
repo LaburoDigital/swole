@@ -2,13 +2,21 @@
 Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
-- **Volver al look anterior (v121):** si a Juan no le gusta, en `main`: `git revert --no-edit v121..v122`, después `node tools/version.js 123`, `npm test`, commit y push. `v121` y `v122` son etiquetas de git. El número tiene que subir a 123: si no, los celulares se quedan con lo guardado de la v122. Los datos de la gente no cambian ni se pierden.
+- **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026).
+- **Lista, sin publicar:** v123 (colores con más vida y barra al borde), en la rama `color-vivo`. Espera el OK de Juan. Para publicarla: pasar la rama a `main`, `npm test` en verde y push.
+- **Volver atrás, si después de publicarla no gusta:** en `main`, `git revert --no-edit v122..v123` (vuelve a la v122) o `git revert --no-edit v121..v123` (vuelve al look de antes), después `node tools/version.js 124`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no cambian ni se pierden.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
+
+## Qué trae la v123 (colores con vida y barra al borde)
+Juan dijo que la v122 "parece muerta" y eligió la versión 3 de tres muestras, cuidando que los colores no saturen.
+- **Cada dato tiene su color:** músculos en rojo (los que ayudan, en rosa), agua celeste, sueño violeta, creatina rosa, calorías naranja, series hechas y progreso en verde, récords dorado. El fondo sigue tranquilo.
+- **Tarjetas llenas, solo tres:** la rutina de hoy (violeta), la temporada (naranja) y el progreso de fuerza (verde).
+- **Barra de abajo pegada al borde**, de lado a lado. Debajo de los botones queda solo lo que reserva el celu: `env(safe-area-inset-bottom)` en Android y 13 px menos en iPhone, justo arriba de la rayita de inicio. Está en `--nb`, en `app.css`.
+- **iPhone que deja una franja abajo** (`ios-corto`, falla de iOS con apps instaladas): la franja toma el color de lo que toca el borde (`colorBorde()`, en `js/extras.js`).
 
 ## Qué trae la v122 (look nuevo)
 La pidió Juan después de ver la muestra de Inicio y Entrenar. Cambia cómo se ve, no lo que hace.
-- **Colores planos:** sin degradés ni luces de fondo. Violeta noche en la barra de abajo y en lo elegido; durazno con texto oscuro solo en el botón principal; violeta en músculos y progreso. El verde queda solo para el rango Platino (y para los discos de 10 kg).
+- **Colores planos:** sin degradés ni luces de fondo. Violeta noche en la barra de abajo y en lo elegido; durazno con texto oscuro solo en el botón principal; violeta en músculos y progreso. (La v123 cambió los colores de los datos.)
 - **Letra:** Manrope en todo y una palabra en cursiva (Instrument Serif) en el título de cada pantalla.
 - **Tarjetas** más redondas, sin borde y con sombra suave; botones píldora.
 - **Animaciones cortas:** las tarjetas entran una atrás de otra, los números de calorías, rango y récords giran hasta su valor y las secciones de Nivel aparecen fundidas. Con "Menos animaciones" o "Reducir movimiento" no hay ninguna.
@@ -50,5 +58,5 @@ Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjd
 **Con dominio propio se arreglan juntas:** el mail de recuperar contraseña y compartir dirección con las otras apps (la de jarvis todavía puede borrar lo guardado sin conexión de Swole al actualizarse).
 
 ## Sin verificar
-- iPhone real: la v122 se probó en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
+- iPhone real: la v122 y la v123 se probaron en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
 - Copias de seguridad de Supabase: con el plan gratis, la exportación desde Perfil es el único respaldo seguro.

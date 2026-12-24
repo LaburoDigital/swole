@@ -52,8 +52,11 @@ test('músculos: principales en color fuerte, secundarios en suave, y solo los d
   assert.doesNotMatch(s, /mk-tank/); assert.match(MK.svg(MKD.bench, { stat: 1, detalle: 1, d3: false }), /mk-tank/);
   const css = fs.readFileSync(path.join(RAIZ, 'app.css'), 'utf8');
   for (const v of ['--mk-mp', '--mk-ms', '--mk-m0', '--mk-piel', '--mk-pelo', '--mk-short', '--mk-tank', '--mk-borde']) assert.match(css, new RegExp(v + ':'), v + ' en app.css');
-  /* la piel no puede ser del mismo tono que el secundario (jefe): azul contra piel cálida */
-  assert.match(css, /--mk-ms:#[0-9A-F]{6}/i); assert.doesNotMatch(css.match(/--mk-ms:(#[0-9A-F]{6})/i)[1], /^#(F|E)[0-9A-F]{5}$/i, 'el secundario no es un tono claro cálido');
+  /* la piel no puede ser del mismo tono que el secundario (jefe): se mide la distancia entre los colores */
+const lab = h => { const c = [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16) / 255).map(v => v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), f = (a, b, d) => Math.cbrt(a * c[0] + b * c[1] + d * c[2]), l = f(.4122, .5363, .0515), m = f(.2119, .6807, .1074), z = f(.0883, .2817, .63); return [.2105 * l + .7936 * m - .0041 * z, 1.978 * l - 2.4286 * m + .4506 * z, .026 * l + .7828 * m - .8087 * z]; };
+  const dist = (a, b) => { const x = lab(a), y = lab(b); return 100 * Math.hypot(...x.map((v, k) => v - y[k])); }, todos = k => [...css.matchAll(new RegExp(k + ':(#[0-9A-Fa-f]{6})', 'g'))].map(m => m[1]);
+  assert.match(css, /--mk-ms:var\(--mus2\)/); const S2 = todos('--mus2'), P1 = todos('--mus'), PI = todos('--mk-piel'); assert.equal(S2.length, 3); assert.equal(PI.length, 3);
+  S2.forEach((c, k) => { assert.ok(dist(c, PI[k]) >= 14, 'el secundario ' + c + ' se confunde con la piel ' + PI[k]); assert.ok(dist(c, P1[k]) >= 14, 'el secundario ' + c + ' se confunde con el principal ' + P1[k]); });
   assert.match(css, /\.mk \.mk-mp\{fill:var\(--mk-mp\)/); assert.match(css, /\.mk \.mk-ms\{fill:var\(--mk-ms\)/);
 });
 

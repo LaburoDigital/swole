@@ -35,7 +35,7 @@ export async function crear(lienzo, bufCuerpo) {
   /* ---------- el cuerpo ---------- */
   const huesos = C.nodos.map(v => { const b = new THREE.Bone(); b.position.fromArray(v, 1); b.quaternion.fromArray(v, 4); b.scale.fromArray(v, 8); return b; });
   C.nodos.forEach((v, i) => (v[0] < 0 ? rig : huesos[v[0]]).add(huesos[i]));
-  const uni = { cP: { value: new THREE.Color('#7A66FF') }, cS: { value: new THREE.Color('#B4A9FF') }, uE: { value: .15 } }, piel = [];
+  const uni = { cP: { value: new THREE.Color('#FF4F76') }, cS: { value: new THREE.Color('#F49AE0') }, uE: { value: .15 } }, piel = [];
   const material = o => { const m = new THREE.MeshStandardMaterial(o); m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uni);
     sh.vertexShader = 'attribute vec2 mus;\nvarying vec2 vMus;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMus = mus;');
@@ -99,7 +99,7 @@ export async function crear(lienzo, bufCuerpo) {
     sumar, elegir, tiene: id => EJ.has(id), vista: id => { const v = EJ.get(id).c.vista; return { yaw: v[0] / RAD, pitch: v[1] / RAD }; },
     tam(w, h, dpr) { render.setPixelRatio(dpr); render.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); },
     /* claro: el maniquí un poco más oscuro, para que se despegue del fondo blanco */
-    tema(claro) { matPiel.color.set(claro ? 0xa3a8bc : 0xc9ccd8); uni.cS.value.set(claro ? '#A294FF' : '#B4A9FF'); uni.cP.value.set(claro ? '#6A50F5' : '#7A66FF'); sombra.material.opacity = claro ? .5 : 1; },
+    tema(claro) { matPiel.color.set(claro ? 0xa3a8bc : 0xc9ccd8); uni.cS.value.set(claro ? '#F07AD0' : '#F49AE0'); uni.cP.value.set(claro ? '#E2345E' : '#FF4F76'); sombra.material.opacity = claro ? .5 : 1; },
     /* x: momento de la vuelta (0 a 1); cam: { yaw, pitch } en grados y zoom */
     pintar(x, cam) {
       posar(x); const u = x < .45 ? x / .45 : x < .55 ? 1 : 1 - (x - .55) / .45; uni.uE.value = .12 + .22 * u * u * (3 - 2 * u);

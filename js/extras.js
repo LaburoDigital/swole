@@ -16,13 +16,21 @@ function ajustaDock(){const sc=SC(),d=document.getElementById('dock'),rt=documen
 addEventListener('resize',()=>ajustaDock());
 /* v110: en el iPhone instalado la ventana puede medir menos que la pantalla (Juan: 797 de 844, la franja lisa de abajo). Debajo de la ventana
    la página no puede pintar (en la v109 estirar la app cortaba la barra): la app entra en la ventana, la barra se apoya en su borde
-   (html.ios-corto) y la franja hace de zona segura, del mismo color que el borde de abajo de la app y que el color del sistema */
+   (html.ios-corto) y la franja hace de zona segura. v123: la franja toma el color de lo que está apoyado en el borde (la barra, el entreno
+   o una ventana), así la barra se ve hasta el final de la pantalla */
+const colorBorde=()=>{let e=document.elementFromPoint&&document.elementFromPoint(2,innerHeight-1);
+  for(let i=0;e&&i<40;i++,e=e.parentElement){const c=getComputedStyle(e).backgroundColor,n=(c.match(/[\d.]+/g)||[]).map(Number),k=/^color/.test(c)?255:1;
+    if(n.length>2&&(n[3]==null||n[3]>.9))return 'rgb('+n.slice(0,3).map(x=>Math.round(x*k)).join(',')+')';}
+  return '';};
 function ajustaAlto(){const rt=document.documentElement;if(!rt||!rt.style||!rt.classList)return;const st=(typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const ios=/iPhone|iPod/.test(navigator.userAgent||''),port=innerHeight>innerWidth,sc=typeof screen!=='undefined'?screen:null,sh=sc&&Math.max(sc.height,sc.width),g=sh?sh-innerHeight:0;
   rt.classList.toggle('ios-corto',!!(st&&ios&&port&&g>20&&g<90));
   /* el color del sistema (lo que pinta iOS fuera de la página) = el fondo del tema elegido en la app, no solo el del celu */
-  if(typeof getComputedStyle==='function'&&document.querySelectorAll){const bg=getComputedStyle(rt).getPropertyValue('--bg').trim();if(bg&&bg!==ajustaAlto.bg){ajustaAlto.bg=bg;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',bg));}}}
-ajustaAlto();addEventListener('resize',ajustaAlto);addEventListener('orientationchange',()=>setTimeout(ajustaAlto,300));
+  if(typeof getComputedStyle==='function'&&document.querySelectorAll){const corto=rt.classList.contains('ios-corto');rt.style.backgroundColor='';
+    const bg=corto&&colorBorde()||getComputedStyle(rt).getPropertyValue('--bg').trim();if(corto)rt.style.backgroundColor=bg;if(bg&&bg!==ajustaAlto.bg){ajustaAlto.bg=bg;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',bg));}}}
+ajustaAlto();if(typeof MutationObserver==='function'){const o=new MutationObserver(()=>{if(document.documentElement.classList.contains('ios-corto'))[30,560].forEach(t=>setTimeout(ajustaAlto,t));});
+  ['nav','sess','modal','modal2','picker'].forEach(i=>{const e=document.getElementById(i);if(e)o.observe(e,{childList:true});});}
+addEventListener('resize',ajustaAlto);addEventListener('orientationchange',()=>setTimeout(ajustaAlto,300));
 {const d=document.getElementById('dock');if(d&&d.addEventListener)d.addEventListener('transitionend',()=>ajustaDock());} /* el dock se mueve con una transición (entreno abierto, rotar): se vuelve a medir cuando llega */
 function scArriba(){const s=SC();if(!s)return;const st=s.style;if(st)st.overflowY='hidden';s.scrollTop=0;if(st)setTimeout(()=>{st.overflowY='';},0);}
 /* cambio de pestaña: el contenido entra con su animación (#view.enter, en render); sin View Transitions desde la v109 */
@@ -1409,7 +1417,7 @@ const JZ=[
 const jUnit=u=>u==='s'?' s':u==='cm'?' cm':' reps';
 function jZoneScore(z){const v=z.tests.map(([id,t])=>Math.min(1,bestRep(id)/t));return v.reduce((a,b)=>a+b,0)/v.length;}
 function jScore(){const s=JZ.map(jZoneScore);return Math.round(s.reduce((a,b)=>a+b,0)/s.length*100);}
-const jCol=s=>s<.4?'#F0626A':s<.75?'#FFC34D':'#8B7BFF';
+const jCol=s=>s<.4?'#F0626A':s<.75?'#FFC34D':'#3FC98A';
 /* zonas para el bloque: las que elegiste, o las 2 más flojas */
 function jZones(){const pick=db.settings.jz;if(pick&&pick.length)return JZ.filter(z=>pick.includes(z.k));return JZ.slice().sort((a,b)=>jZoneScore(a)-jZoneScore(b)).slice(0,2);}
 /* bloque corto (unos 10 minutos) para el principio de tus rutinas */
@@ -1426,7 +1434,7 @@ function jointsHTML(){
   const C=2*Math.PI*42,on=!!db.settings.jointBlock,zs=jZones().map(z=>z.n.toLowerCase());
   let h='<div class="jt-hero"><div class="jt-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="jt-trk"/><circle cx="50" cy="50" r="42" class="jt-prog" style="stroke-dasharray:'+(C*sc/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+sc+'</b><small>de 100</small></div>'+
    '<div class="jt-body">'+bodyMap(null,{fills})+'</div></div>'+
-   '<p class="mut sm-t tc" style="margin:8px 0 12px">Tu índice de articulaciones. Hacé las pruebas de cada zona y cargá tu resultado: el mapa pasa de rojo a violeta.</p>';
+   '<p class="mut sm-t tc" style="margin:8px 0 12px">Tu índice de articulaciones. Hacé las pruebas de cada zona y cargá tu resultado: el mapa pasa de rojo a verde.</p>';
   h+='<div class="card jt-block'+(on?' on':'')+'" style="margin:0 0 12px"><div class="row" style="gap:10px"><span class="mi-ic">'+ic('heart',16)+'</span><div class="grow"><b>Bloque de articulaciones en tus rutinas</b><br><span class="mut sm-t">'+(on?'Activo: ':'Se suma al principio, como calentamiento (~10 min): ')+esc(zs.join(' y '))+'</span></div></div>'+
    '<div class="g2" style="margin-top:10px">'+(on?'<button class="btn" data-a="jBlock" data-v="0">Quitar</button><button class="btn pri" data-a="jBlock" data-v="1">Actualizar</button>':'<button class="btn" data-a="jNow">'+ic('play',16)+' Sesión 15 min</button><button class="btn pri" data-a="jBlock" data-v="1">Sumar a rutinas</button>')+'</div></div>';
   h+=JZ.map(z=>{const s=jZoneScore(z),pick=(db.settings.jz||[]).includes(z.k);
@@ -1604,7 +1612,7 @@ function recapHTML(m){
     ()=>'<p class="rc-k">Lo que más laburaste</p><div class="rc-map">'+bodyMap(I,{cls:'live'})+'</div><p class="rc-l" style="font-size:30px">'+(d.top?MUSC[d.top]:'—')+'</p>',
     ()=>'<p class="rc-k">Tu rango general</p><div class="rc-badge">'+badge(ov?ov.L:-1,140)+'</div><p class="rc-l" style="color:color-mix(in srgb,'+lvlColor(ov?ov.L:-1)+' 60%,#fff)">'+lvlName(ov?ov.L:-1)+'</p>'+(d.ach.length?'<p class="rc-s">+'+d.ach.length+(d.ach.length===1?' logro desbloqueado':' logros desbloqueados')+'</p>':'<p class="rc-s">¡Vamos por más esta semana!</p>')+'<button class="btn pri" data-a="recapClose" style="margin-top:18px">Arrancar la semana</button>'
   ];
-  const hues=['#6A50E8','#B45CD9','#E08A5C','#8B7BFF',lvlColor(ov?ov.L:-1)];
+  const hues=['#7C55FF','#E0438F','#F07A3A','#EE4468',lvlColor(ov?ov.L:-1)];
   return '<div class="mback recap" style="--rc:'+hues[i]+'"><div class="rc-bars">'+slides.map((_,k)=>'<i class="'+(k<i?'done':k===i?'on':'')+'"></i>').join('')+'</div>'+
    '<button class="ib flat rc-x" data-a="recapClose" aria-label="Cerrar">'+ic('x')+'</button>'+
    '<button class="rc-prev" data-a="recapPrev" aria-label="Anterior"></button><button class="rc-next" data-a="recapNext" aria-label="Siguiente"></button>'+

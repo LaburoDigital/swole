@@ -222,7 +222,7 @@ function rankUpScene(from,to){
   el.addEventListener('click',e=>{const b=e.target.closest('[data-ru]');if(!b)return;el.classList.add('out');setTimeout(()=>el.remove(),400);if(b.dataset.ru==='card'){S.m2=null;S.modal={t:'carta'};goTab('niveles');render();}});
 }
 /* ============ Mapa de recuperación ============ */
-const REC_COL={red:'#FF5C7A',yellow:'#FFC34D',green:'#8B7BFF'};
+const REC_COL={red:'#FF5C7A',yellow:'#FFC34D',green:'#3FC98A'};
 function recovery(){
   const now=Date.now(),last={};
   db.logs.forEach(l=>{const t=parseK(l.date).getTime()+18*36e5;l.entries.forEach(en=>{const ex=exById(en.ex);if(!ex)return;const n=en.sets.filter(s=>!s.w).length;if(n<2)return;ex.p.forEach(k=>{if(!last[k]||t>last[k])last[k]=t;});});});
@@ -497,7 +497,7 @@ function improvements(){
 }
 function improveCard(){
   const im=improvements();if(!im.length)return '';
-  return '<div class="card"><div class="hd"><div><h3>Lo que más mejoraste</h3><span class="mut sm-t">Últimas 4 semanas contra antes</span></div>'+ic('trophy',20)+'</div>'+
+  return '<div class="card lleno-v"><div class="hd"><div><h3>Lo que más mejoraste</h3><span class="mut sm-t">Últimas 4 semanas contra antes</span></div>'+ic('trophy',20)+'</div>'+
    im.map(x=>'<div class="rowline"><span>'+esc(shortN(x.ex.n))+'</span><span class="up-t">+'+(x.ex.sk||x.ex.time?Math.round(x.d)+unitOf(x.ex):num(x.d,1)+' kg')+' <small>('+Math.round(x.rel*100)+' %)</small></span></div>').join('')+'</div>';
 }
 
@@ -762,8 +762,8 @@ const Social=(()=>{
 const evTxt=e=>{const ex=e.x?exById(e.x):null,n=ex?shortN(ex.n):'';
   return e.k==='w'?'entrenó '+(e.n||'')
    :e.k==='pr'?'hizo récord en '+n
-   :e.k==='up'?'subió a <b style="color:'+lvlColor(e.L)+'">'+lvlName(e.L)+'</b> en '+n
-   :e.k==='rank'?'subió a <b style="color:'+lvlColor(e.L)+'">'+lvlName(e.L)+'</b> de rango general'
+   :e.k==='up'?'subió a <b style="color:'+lvlInk(e.L)+'">'+lvlName(e.L)+'</b> en '+n
+   :e.k==='rank'?'subió a <b style="color:'+lvlInk(e.L)+'">'+lvlName(e.L)+'</b> de rango general'
    :e.k==='sk'?'dominó '+n
    :e.k==='ach'?'desbloqueó el logro "'+esc(e.n||'')+'"'
    :e.k==='mis'?'cumplió el reto "'+esc(e.n||'')+'"':'';};
@@ -955,7 +955,7 @@ function seasonCard(){
   const rows=Social.on()&&S.social&&S.social.friends.length?rankRows('season'):[],i=rows.findIndex(x=>x.me),rk=i>=0,
    ms=retos(),left=7-((new Date().getDay()+6)%7),dn=ms.filter(m=>m.done).length,
    top='<span class="grow"><span class="lh-k">Temporada de '+MESES[new Date().getMonth()]+'</span><span class="temp-n"><b class="soc-pos">'+(rk?(i+1)+'º':nf(seasonStats().pts))+'</b><span class="grow">'+(rk?'de '+rows.length+' · <b>'+nf(rows[i].v)+'</b> puntos<br><span class="mut sm-t">'+(i>0?nf(rows[i-1].v-rows[i].v)+' para pasar a '+esc(rows[i-1].r.nick||'Atleta'):'Vas primero')+'</span>':'puntos este mes<br><span class="mut sm-t">Entrenar, mejorar y cumplir retos suma</span>')+'</span></span></span>';
-  return '<div class="card temp">'+(rk?'<button class="temp-h" data-a="socOpen" data-v="season">'+top+ic('right',18)+'</button>':'<div class="temp-h">'+top+'</div>')+
+  return '<div class="card temp lleno-d">'+(rk?'<button class="temp-h" data-a="socOpen" data-v="season">'+top+ic('right',18)+'</button>':'<div class="temp-h">'+top+'</div>')+
    '<p class="temp-s"><b>Retos de la semana</b><span class="mut">'+dn+' de '+ms.length+' · '+(left>1?left+' días':'último día')+'</span></p>'+
    ms.map(m=>'<div class="mi'+(m.done?' done':'')+'"><span class="mi-ic">'+ic(m.done?'check':m.i,16)+'</span><span class="grow"><b>'+esc(m.n)+'</b><span class="bar"><i style="width:'+Math.round(Math.min(1,m.cur/m.goal)*100)+'%"></i></span></span><span class="mi-p">'+(m.done?'+'+m.p:Math.min(m.cur,m.goal)+'/'+m.goal)+'</span></div>').join('')+'</div>';
 }

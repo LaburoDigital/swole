@@ -11,7 +11,7 @@ function levelHero(){
   if(!ov)return '<div class="lvl-hero none"><div class="lh-badge">'+ring+badge(-1,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango</span><h2>Sin rango todavía</h2><p class="mut">Cargá tu primera marca y te digo en qué nivel estás.</p>'+
    '<div class="lh-btns"><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button></div></div></div>';
   const top=rankedList().filter(x=>x.info.L>=0)[0];
-  return '<div class="lvl-hero" style="--c:'+col+'"><div class="lh-badge" data-a="cardOpen">'+ring+badge(L,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango general</span><h2 style="color:'+col+'">'+lvlName(L)+'</h2>'+
+  return '<div class="lvl-hero" style="--c:'+col+'"><div class="lh-badge" data-a="cardOpen">'+ring+badge(L,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango general</span><h2 style="color:'+lvlInk(L)+'">'+lvlName(L)+'</h2>'+
    '<p class="mut sm-t">'+(L<18?Math.round(pct*100)+' % hacia '+lvlName(L+1)+((c=>c&&c.ok?' · a este ritmo, '+c.cuando:'')(caminoGeneral())):'Nivel máximo')+'</p>'+
    '<div class="lh-chips"><span class="lh-ovr"><b data-n="'+st.OVR+'">'+st.OVR+'</b> puntaje'+upTxt(cardUps().OVR)+'</span>'+(top?'<span>'+ic('trophy',14)+' '+esc(top.ex.n)+'</span>':'')+'</div>'+
    '<p class="lh-pct">Más fuerte que el <b data-n="1">'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p></div><div class="lh-foot">'+
@@ -47,7 +47,7 @@ function hoyCard(){
     sug:()=>[esc(x.n),esc(r.why),go('Empezar')+'<button class="btn" data-a="todayAlt">'+ic('swap',16)+' Otra opción</button>'],
     libre:()=>['Hoy, algo suave','Casi todo se está recuperando.',libre(1)]
   }[x.k]();
-  return '<div class="card today"><div class="hd"><div class="grow"><span class="lh-k">'+esc(mayus(longDate(today())))+'</span><h3>'+C[0]+'</h3>'+(C[1]?'<span class="mut sm-t">'+C[1]+'</span>':'')+'</div>'+(r?miniMap(mapOfRoutine(r)):'')+'</div>'+lista+
+  return '<div class="card today lleno"><div class="hd"><div class="grow"><span class="lh-k">'+esc(mayus(longDate(today())))+'</span><h3>'+C[0]+'</h3>'+(C[1]?'<span class="mut sm-t">'+C[1]+'</span>':'')+'</div>'+(r?miniMap(mapOfRoutine(r)):'')+'</div>'+lista+
    '<div class="row td-go'+(x.k==='nada'?' col':'')+'">'+C[2]+'</div>'+
    x.done.map(l=>'<div class="row td-mas"><div class="grow"><b>'+esc(l.name)+'</b><br><span class="mut sm-t">Hecho · '+plu(l.entries.reduce((s,e)=>s+e.sets.length,0),'serie','series')+', '+l.dur+' min</span></div><span style="color:var(--ok)">'+ic('check')+'</span></div>').join('')+
    (x.mas||[]).map(q=>'<div class="row td-mas"><div class="grow"><b>'+esc(q.name)+'</b><br><span class="mut sm-t">'+plu(q.items.length,'ejercicio','ejercicios')+'</span></div><button class="btn sm" data-a="startR" data-v="'+q.id+'">'+ic('play',16)+' Empezar</button></div>').join('')+'</div>';
@@ -56,7 +56,7 @@ function hoyCard(){
 function diaCard(){
   const t=today(),sl=(db.settings.sleep||{})[t],taken=!!db.creatine[t],wa=db.water[t]||0,wg=waterGoal(),
    late=db.settings.remind.on&&!taken&&(pad(new Date().getHours())+':'+pad(new Date().getMinutes()))>=db.settings.remind.time,
-   fila=(i,n,s,b)=>'<div class="dia-r"><span class="mi-ic">'+ic(i,16)+'</span><span class="grow"><b>'+n+'</b><small>'+s+'</small></span>'+b+'</div>';
+   fila=(i,n,s,b)=>'<div class="dia-r'+(i==='drop'?' k-agu':i==='pill'?' k-ros':'')+'"><span class="mi-ic">'+ic(i,16)+'</span><span class="grow"><b>'+n+'</b><small>'+s+'</small></span>'+b+'</div>';
   let h='<div class="card dia"><div class="hd"><h3>Tu día</h3></div>';
   if(db.profile&&db.logs.length&&!doneOn(t).length)h+=sl?
     fila('moon','Dormiste '+SLEEP[sl-1][1].toLowerCase(),sl<=2?'Si entrenás hoy, te bajo un poco la carga':sl===5?'Buen día para un récord':'Carga normal','<button class="ib" data-a="sleepSet" data-v="0" aria-label="Cambiar cómo dormiste">'+ic('edit',16)+'</button>')
@@ -74,9 +74,9 @@ function viewInicio(){
 /* botón central: lo que más se usa, a un toque */
 function quickHTML(){
   const t=today(),pl=plannedFor(t).filter(r=>!doneOn(t).some(l=>l.routineId===r.id)),taken=!!db.creatine[t];
-  const items=[{i:'play',l:'Entreno libre',a:'startFree',c:'#7A66FF'}];
-  pl.slice(0,2).forEach(r=>items.push({i:'dumb',l:r.name,a:'startR',v:r.id,c:'#1F9E95'}));
-  items.push({i:'bolt',l:'Cargar marca',a:'markOpen',c:'#FF4F93'},{i:'food',l:'Anotar comida',a:'foodOpen',c:'#E8722A'},{i:'drop',l:'+1 vaso de agua',a:'water',v:'1',c:'#2F73E0'},{i:'pill',l:taken?'Creatina: tomada':'Tomé creatina',a:'creaToggle',v:t,c:'#CC8A12'},{i:'spark',l:'Armar rutina',a:'genOpen',c:'#8F43EA'},{i:'timer',l:'Intervalos',a:'toolsOpen',v:'iv',c:'#2F73E0'},{i:'weight',l:'1RM y %',a:'toolsOpen',v:'rm',c:'#1F9E95'},{i:'users',l:'Amigos',a:'socOpen',v:'auto',c:'#FF4F6A'});
+  const items=[{i:'play',l:'Entreno libre',a:'startFree',c:'var(--acc)'}];
+  pl.slice(0,2).forEach(r=>items.push({i:'dumb',l:r.name,a:'startR',v:r.id,c:'var(--mus)'}));
+  items.push({i:'bolt',l:'Cargar marca',a:'markOpen',c:'var(--ama-t)'},{i:'food',l:'Anotar comida',a:'foodOpen',c:'var(--nar-t)'},{i:'drop',l:'+1 vaso de agua',a:'water',v:'1',c:'var(--agu)'},{i:'pill',l:taken?'Creatina: tomada':'Tomé creatina',a:'creaToggle',v:t,c:'var(--ros)'},{i:'spark',l:'Armar rutina',a:'genOpen',c:'var(--acc)'},{i:'timer',l:'Intervalos',a:'toolsOpen',v:'iv',c:'var(--agu)'},{i:'weight',l:'1RM y %',a:'toolsOpen',v:'rm',c:'var(--ok)'},{i:'users',l:'Amigos',a:'socOpen',v:'auto',c:'var(--ros)'});
   return '<div class="qgrid big">'+items.map(q=>'<button class="qtile" data-a="'+q.a+'"'+(q.v?' data-v="'+esc(q.v)+'"':'')+' data-close="1" style="--qc:'+q.c+'"><span class="qi">'+ic(q.i,24)+'</span><span>'+esc(q.l)+'</span></button>').join('')+'</div>';
 }
 function avatarHTML(){
@@ -178,7 +178,7 @@ function goalsCard(home){
   if(home)return act.length?'<div class="card"><div class="hd"><h3>Tus objetivos</h3><span class="tag">'+act.length+'/3</span></div><div class="gap">'+act.map(goalRow).join('')+'</div></div>':'';
   const g=caminoGeneral();if(!g)return '<div class="card"><h3>Camino al próximo rango</h3><p class="mut sm-t" style="margin-top:6px">Cargá alguna marca y te digo cuándo llegás al próximo rango.</p><button class="btn pri wide" style="margin-top:12px" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button></div>';
   const L=g.ov.L,sug=act.length<3?goalSuggest():[];
-  let h='<div class="card"><div class="hd"><h3>Camino al próximo rango</h3></div><div class="cam-gen">'+badge(L,56)+'<div class="grow"><div class="cam-gl"><b style="color:'+lvlInk(L)+'">'+lvlName(L)+'</b>'+(L<18?'<span class="mut">'+lvlName(L+1)+'</span>':'')+'</div><div class="bar"><i style="width:'+Math.round((L>=18?1:g.ov.pct)*100)+'%;background:'+lvlColor(L)+'"></i></div>'+(g.txt?etaHTML(g):'')+'</div></div>'+
+  let h='<div class="card"><div class="hd"><h3>Camino al próximo rango</h3></div><div class="cam-gen lleno">'+badge(L,56)+'<div class="grow"><div class="cam-gl"><b style="color:'+lvlInk(L)+'">'+lvlName(L)+'</b>'+(L<18?'<span class="mut">'+lvlName(L+1)+'</span>':'')+'</div><div class="bar"><i style="width:'+Math.round((L>=18?1:g.ov.pct)*100)+'%;background:'+lvlColor(L)+'"></i></div>'+(g.txt?etaHTML(g):'')+'</div></div>'+
    (g.top?'<button class="lh-next" data-a="camOpen" data-v="'+g.top.ex.id+'">'+ic('bolt',14)+' <span class="grow">Lo que más lo acelera: <b>'+esc(shortN(g.top.ex.n))+'</b> a '+lvlName(g.top.L)+'</span>'+ic('right',14)+'</button>':'');
   if(act.length)h+=sub('Tus objetivos · '+act.length+' de 3')+'<div class="gap">'+act.map(goalRow).join('')+'</div>';
   if(sug.length)h+=sub(act.length?'También te convienen':'Elegí hasta 3 objetivos')+'<div class="gap">'+sug.map(s=>camRow(s.ex,s.L,{sug:1,why:s.why,pct:clamp(curV(s.ex)-s.L+1,0,1),btn:'<button class="ib" data-a="goalAdd" data-v="'+s.ex.id+'" data-l="'+s.L+'" aria-label="Fijar '+esc(shortN(s.ex.n))+' como objetivo">'+ic('plus',18)+'</button>'})).join('')+'</div>';
@@ -578,7 +578,7 @@ function exDetail(id){
   let h=techCard(ex)+'<div class="big-map" style="max-width:300px;width:100%">'+bodyMap(null,{fills:mapColOf(ex),labels:1,cls:'live'})+'</div><div class="chips">'+chipsMus(ex)+'</div>';
   if(ex.d)h+='<p>'+esc(ex.d)+'</p>';
   if(ex.ph)h+='<div class="warn"><b>Peso por mano:</b> anotá lo que pesa UNA mancuerna, no la suma de las dos.</div>';
-  h+='<p class="mut sm-t">Equipo: '+esc(ex.eq)+'. En rojo, los músculos principales; en azul, los secundarios.</p>';
+  h+='<p class="mut sm-t">Equipo: '+esc(ex.eq)+'. En rojo, los músculos principales; en rosa, los secundarios.</p>';
   h+='<div class="row" style="gap:8px;flex-wrap:wrap">'+(hasRank(ex)?'<button class="btn sm pri" data-a="markOpen" data-v="'+ex.id+'">'+ic('bolt',16)+' Cargar marca</button>':'')+(isBarbell(ex)?'<button class="btn sm line" data-a="platesOpen">'+ic('disc',16)+' Calculadora de discos</button>':'')+'</div>';
   const b=bestE1(id);
   {const sx=stallOf(id),fx=fixOf(id);

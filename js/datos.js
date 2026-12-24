@@ -1,7 +1,7 @@
 'use strict';
 /* ============ Datos fijos ============ */
 const TIERS=['Bronce','Plata','Oro','Platino','Diamante','Campeón','Élite'];
-const TCOL=['#C27A3F','#8794AC','#CC8A12','#1F9E95','#2F73E0','#8F43EA','#DA2A52'];
+const TCOL=['#D9824A','#8C9FC6','#EDAA25','#14BDAA','#3A8AF2','#9A5AF5','#EE4468'];
 const MUSC={pecho:'Pecho',hombros:'Hombros',biceps:'Bíceps',triceps:'Tríceps',antebrazos:'Antebrazos',abs:'Abdominales',oblicuos:'Oblicuos',trapecio:'Trapecio',dorsales:'Dorsales',lumbar:'Espalda baja',gluteos:'Glúteos',cuadriceps:'Cuádriceps',isquios:'Isquiotibiales',gemelos:'Gemelos',tibial:'Tibial anterior',aductores:'Aductores'};
 const LOWER=['cuadriceps','gluteos','isquios','gemelos','tibial','lumbar','aductores'];
 const GROUPS={Pecho:['pecho'],Espalda:['dorsales','trapecio','lumbar'],Hombros:['hombros'],Brazos:['biceps','triceps','antebrazos'],Piernas:['cuadriceps','gluteos','isquios','gemelos','tibial','aductores'],Core:['abs','oblicuos']};
@@ -1022,7 +1022,7 @@ function mealsCard(n){
   let h='<div class="card meals-card"><div class="hd"><div><h3>Comidas</h3><span class="mut sm-t">'+(list.length?(left>=0?'Te quedan '+nf(left)+' kcal':'Te pasaste '+nf(-left)+' kcal'):'Anotá lo que comés y te muestro cuánto te falta')+'</span></div>'+
    '<div class="row fd-day"><button class="ib flat" data-a="foodDay" data-v="-1" aria-label="Día anterior">'+ic('left',18)+'</button><b>'+esc(dayL)+'</b><button class="ib flat" data-a="foodDay" data-v="1" aria-label="Día siguiente"'+(dk>=t?' disabled':'')+'>'+ic('right',18)+'</button></div></div>'+
    '<div class="fd-sum"><div class="fd-ring" style="--p:'+pct+'"><b data-n="'+Math.round(tot.k)+'">'+nf(tot.k)+'</b><span>de '+nf(n.kcal)+' kcal</span></div><div class="grow gap" style="gap:9px">'+
-   [['Proteína',tot.p,n.prot,'pro'],['Carbos',tot.c,n.carbs,''],['Grasas',tot.f,n.fat,'']].map(x=>'<div class="fd-mac '+x[3]+'"><div class="row"><span class="grow">'+x[0]+'</span><b>'+Math.round(x[1])+'</b><span class="mut"> / '+x[2]+' g</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(x[1]/Math.max(1,x[2])*100))+'%"></i></div></div>').join('')+'</div></div>'+
+   [['Proteína',tot.p,n.prot,'pro'],['Carbos',tot.c,n.carbs,'car'],['Grasas',tot.f,n.fat,'gra']].map(x=>'<div class="fd-mac '+x[3]+'"><div class="row"><span class="grow">'+x[0]+'</span><b>'+Math.round(x[1])+'</b><span class="mut"> / '+x[2]+' g</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(x[1]/Math.max(1,x[2])*100))+'%"></i></div></div>').join('')+'</div></div>'+
    (list.length&&pp>=100?'<p class="fd-ok">'+ic('check',15)+' Proteína del día completa</p>':'');
   MEALS.forEach(([k,nm])=>{
     const its=list.filter(e=>e.m===k),s=mealTot(its);

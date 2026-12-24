@@ -21,7 +21,7 @@ test('escudo: cada uno lleva su propio degradado (no depende del <svg> compartid
     assert.ok(!vistos.has(id), 'id repetido'); vistos.add(id);
   }
   // el frente tiene el color del rango bien visible
-  assert.match(run('badge(13,44)'), /fill="#2F73E0" opacity="\.34"/);
+  assert.match(run('badge(13,44)'), /fill="#3A8AF2" opacity="\.34"/);
 });
 
 test('medalla de logro: también con su propio metal', () => {
