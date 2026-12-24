@@ -1200,35 +1200,106 @@ function rimportHTML(m){
 
 
 /* ============ Árbol de habilidades: ícono, nombre corto y color de cada rama ============ */
-const RT_IC={push:'dumb',pull:'up',dip:'down',legs:'muscle',lsit:'acro',hs:'up',fl:'lever',bl:'lever',pl:'planche',flag:'flag'};
-const RT_SHORT={kneepush:'De rodillas',pushup:'Flexiones',diamond:'Diamante',archerpush:'Arquero',pppush:'Pseudo planche',oapush:'A un brazo',planchepush:'En planche',austrow:'Remo invertido',pullup:'Dominadas',lpullup:'En L',archerpull:'Arquero',muscleup:'Muscle-up',oapull:'A un brazo',benchdip:'En banco',dips:'Paralelas',ringdip:'Anillas',airsquat:'Sentadilla',shrimp:'Shrimp',pistol:'Pistol',dragon:'Dragon pistol',tucklsit:'Encogido',lsit:'L-sit',vsit:'V-sit',wallhs:'En pared',freehs:'Libre',hspu:'Flexión en pared',freehspu:'Flexión libre',tuckfl:'Encogido',advfl:'Avanzado',straddlefl:'Abierto',fullfl:'Completo',tuckbl:'Encogido',straddlebl:'Abierto',fullbl:'Completo',tuckpl:'Encogida',advpl:'Avanzada',straddlepl:'Abierta',fullpl:'Completa',flag:'Completa',
-  pikepush:'Pica',crow:'Cuervo',pllean:'Lean',onelegfl:'Una pierna',skincat:'Skin the cat',advbl:'Avanzado',onelegl:'Una pierna',russiandip:'Rusos',impdip:'Imposible',boxpistol:'Al cajón',vflag:'Vertical',tuckflag:'Encogida',straddleflag:'Abierta'};
+const RT_SHORT={kneepush:'De rodillas',pushup:'Flexiones',diamond:'Diamante',archerpush:'Arquero',pppush:'Pseudo planche',oapush:'A un brazo',planchepush:'En planche',austrow:'Remo invertido',pullup:'Dominadas',lpullup:'En L',archerpull:'Arquero',muscleup:'Muscle-up',oapull:'A un brazo',benchdip:'En banco',dips:'Paralelas',ringdip:'Anillas',airsquat:'Sentadilla',shrimp:'Shrimp',pistol:'Pistol',dragon:'Dragon pistol',tucklsit:'L-sit encogido',lsit:'L-sit',vsit:'V-sit',wallhs:'Vertical en pared',freehs:'Vertical libre',hspu:'Flexión en pared',freehspu:'Flexión libre',tuckfl:'Front lever encogido',advfl:'Avanzado',straddlefl:'Abierto',fullfl:'Completo',tuckbl:'Back lever encogido',straddlebl:'Abierto',fullbl:'Completo',tuckpl:'Planche encogida',advpl:'Avanzada',straddlepl:'Abierta',fullpl:'Completa',flag:'Completa',
+  pikepush:'Pica',crow:'Cuervo',pllean:'Lean',onelegfl:'Una pierna',skincat:'Skin the cat',advbl:'Avanzado',onelegl:'Una pierna',russiandip:'Rusos',impdip:'Imposible',boxpistol:'Al cajón',vflag:'Bandera vertical',tuckflag:'Encogida',straddleflag:'Abierta',deadhang:'Colgarse',negpull:'Negativas',plank:'Plancha',hollow:'Hollow',legraise:'Piernas arriba',abwheel:'Rueda',sidepl:'Plancha lateral',bulgarian:'Búlgara',sissy:'Sissy',slbridge:'Puente a una pierna',nordic:'Nórdico'};
 
-const RT_HUE={push:'#A78BFF',pull:'#4FA8FF',dip:'#2FE0C8',legs:'#7BE35A',lsit:'#FFD36B',hs:'#FF9F43',fl:'#FF5FA2',bl:'#D77BFF',pl:'#FF6B6B',flag:'#5AE0FF'};
-/* árbol estilo videojuego: una columna por rama, de lo fácil (abajo) a lo difícil (arriba) */
-function gameTreeHTML(m){
-  const bs=branches(),goal=db.settings.skillGoal;let tot=0,dn=0;
-  const cols=bs.map(b=>{
-    const st=b.nodes.map((_,i)=>nodeState(b,i)),d=st.filter(x=>x.done).length;tot+=st.length;dn+=d;
-    const node=(s,i)=>{const cls=s.done?'done':s.avail?'avail':'lock',id=s.n.id,fig=techOf(s.n.ex);
-      return '<button class="gt-n '+cls+(m.sel===id?' sel':'')+'" data-a="treeSel" data-v="'+id+'" aria-label="'+esc(s.n.ex.n)+'">'+
-       '<span class="gt-d"><span class="gt-fig">'+(fig?techSVG(fig,1):'')+'</span></span>'+
-       (s.done?'<i class="gt-b ok">'+ic('check',11)+'</i>':s.locked?'<i class="gt-b">'+ic('lock',10)+'</i>':s.best?'<i class="gt-b pc">'+Math.round(s.pct*100)+'%</i>':'')+
-       (goal&&goal.id===id?'<i class="gt-goal">'+ic('target',11)+'</i>':'')+
-       '<span class="gt-l">'+esc(RT_SHORT[id]||shortN(s.n.ex.n))+'</span></button>';};
-    let col='';
-    for(let i=st.length-1;i>=0;i--){col+=node(st[i],i);col+='<i class="gt-ln'+(i===0||st[i-1].done?(st[i].done?' on':' next'):'')+'"></i>';}
-    return '<div class="gt-col'+(d===st.length?' full':'')+'" style="--c:'+(RT_HUE[b.f]||'var(--acc)')+'"><div class="gt-h"><b>'+esc(b.n)+'</b><small>'+d+' / '+st.length+'</small></div>'+col+
-     '<span class="gt-base">'+ic(RT_IC[b.f]||'spark',15)+'</span></div>';
-  }).join('');
-  return '<div class="gt-top"><div><b>'+dn+'</b><span class="mut"> de '+tot+' dominadas</span></div><div class="bar"><i style="width:'+Math.round(dn/tot*100)+'%;background:var(--acc)"></i></div>'+
-   '<p class="mut sm-t">Arrancás abajo y subís. Deslizá para ver todas las ramas.</p></div>'+
-   '<div class="gt-scroll"><div class="gt">'+cols+'</div></div>'+(m.sel?'<div class="gt-det">'+nodeDetail(m.sel)+'</div>':'');
+const RT_HUE={push:'#A78BFF',pull:'#4FA8FF',dip:'#2FE0C8',legs:'#7BE35A',lsit:'#FFD36B',hs:'#FF9F43',fl:'#FF5FA2',bl:'#D77BFF',pl:'#FF6B6B',flag:'#5AE0FF',agarre:'#4FA8FF',core:'#FFD36B',rod:'#2FE0C8',isq:'#FF9F43'};
+/* ---- El árbol dibujado: cuatro árboles que crecen de abajo hacia arriba y se abren en caminos ----
+   Cada habilidad tiene su lugar: [columna de 0 a 4, piso]. De dónde sale cada una lo dicen PADRES y BROTE (js/progreso.js), no el dibujo.
+   CRUCE: además de la rama, otra habilidad del mismo árbol que hace falta para abrirla (sale de XREQ) y conviene ver unida. */
+const ARBOL=[
+  {k:'empuje',n:'Empuje',i:'dumb',at:{kneepush:[2.05,0],pushup:[2,1],benchdip:[.45,.35],dips:[.1,1.45],ringdip:[0,2.55],russiandip:[.1,3.7],impdip:[0,4.85],
+    diamond:[1.1,2.05],archerpush:[1,3.3],oapush:[1,4.55],pppush:[2,3],crow:[3,2.2],pllean:[3,3.35],tuckpl:[2,4.2],advpl:[2.15,5.3],straddlepl:[1.95,6.4],fullpl:[2.1,7.5],planchepush:[1.95,8.6],
+    pikepush:[4,1.7],wallhs:[4,2.8],freehs:[3,4.6],hspu:[4,4.1],freehspu:[3.55,5.8]}},
+  {k:'tiron',n:'Tirón',i:'up',at:{deadhang:[1.35,0],austrow:[2.75,.1],negpull:[1.55,1.05],pullup:[2,2.05],muscleup:[1,3.62],lpullup:[2,3.2],archerpull:[2.05,4.35],oapull:[1.95,5.5],
+    skincat:[0,3.1],tuckbl:[0,4.4],advbl:[.12,5.45],straddlebl:[0,6.5],fullbl:[.1,7.6],tuckfl:[3.3,2.95],advfl:[3.85,4.05],onelegfl:[4,5.15],straddlefl:[3.88,6.25],fullfl:[4,7.35]}},
+  {k:'core',n:'Core',i:'acro',at:{plank:[2,0],hollow:[.85,.9],legraise:[0,2.1],abwheel:[1,2.6],tucklsit:[2.05,1.15],onelegl:[2,2.2],lsit:[2.1,3.3],vsit:[2,4.4],sidepl:[3.15,.85],vflag:[3.75,1.95],tuckflag:[3.65,3.05],straddleflag:[3.8,4.15],flag:[3.65,5.25]}},
+  {k:'piernas',n:'Piernas',i:'muscle',at:{airsquat:[1.7,0],boxpistol:[2,1.1],shrimp:[1.9,2.2],pistol:[2.05,3.3],dragon:[1.95,4.4],bulgarian:[.6,1.05],sissy:[.4,2.15],slbridge:[3.5,.2],nordic:[3.55,1.35]}}
+];
+/* el nombre de cada camino, arriba de su punta */
+const PUNTA={impdip:'Fondos',oapush:'Un brazo',planchepush:'Planche',freehspu:'Vertical',oapull:'Un brazo',fullbl:'Back lever',fullfl:'Front lever',vsit:'L-sit',flag:'Bandera',dragon:'Una pierna',sissy:'Rodilla',nordic:'Isquios'};
+const CRUCE={tuckpl:['pppush'],freehspu:['freehs']};
+const arbolDe=id=>(ARBOL.find(a=>a.at[id])||ARBOL[0]).k;
+/* cómo está cada habilidad para el dibujo: hecha, para hacer ahora, o todavía cerrada */
+function nodoVe(id){const f=findNode(id);if(!f)return null;const s=nodeState(f.b,f.i),b=BROTE[id];return Object.assign(s,{id,f:f.b.f,est:s.done?'done':s.avail&&(s.best||!b||hecha(b))?'avail':'lock'});}
+const arbolSt=a=>Object.keys(a.at).map(nodoVe).filter(Boolean);
+function arbolTot(){let d=0,n=0;ARBOL.forEach(a=>arbolSt(a).forEach(s=>{n++;if(s.done)d++;}));return{d,n};}
+/* lo que te toca: lo que ya empezaste y está más cerca de la meta; si no, lo más bajo del árbol */
+function arbolSigue(k){
+  const l=[];ARBOL.filter(a=>!k||a.k===k).forEach(a=>arbolSt(a).forEach(s=>{if(s.est==='avail')l.push([s,a.at[s.id][1]]);}));
+  l.sort((x,y)=>y[0].pct-x[0].pct||x[1]-y[1]);return l.length?l[0][0].id:null;
+}
+/* deja la elegida a la vista, por encima de la tarjeta de abajo */
+function arbolIr(suave){
+  const sh=document.querySelector('#modal .msheet'),n=document.querySelector('.ar-n.sel')||document.querySelector('.ar-n.avail')||document.querySelector('.ar-n'),d=document.getElementById('tdDet');if(!sh||!n)return;
+  const r=n.getBoundingClientRect(),c=sh.getBoundingClientRect(),hd=document.querySelector('.ar-tabs'),t=hd?hd.getBoundingClientRect().bottom:c.top,b=d?d.getBoundingClientRect().top:c.bottom;
+  if(suave&&r.top>=t+4&&r.bottom<=b-4)return;const y=sh.scrollTop+(r.top+r.bottom)/2-(t+b)/2;
+  if(suave&&!calmMotion())sh.scrollTo({top:y,behavior:'smooth'});else sh.scrollTop=y;
+}
+/* una rama: más ancha donde nace, más fina en la punta. h = hasta dónde se dibuja (0 a 1) */
+function ramaD(x0,y0,x1,y1,w0,w1,h){
+  const N=16,dy=(y0-y1)*.5,B=t=>{const u=1-t;return[u*u*u*x0+3*u*u*t*x0+3*u*t*t*x1+t*t*t*x1,u*u*u*y0+3*u*u*t*(y0-dy)+3*u*t*t*(y1+dy)+t*t*t*y1];},I=[],D=[];
+  for(let i=0;i<=N;i++){const t=i/N*h,p=B(t),q=B(Math.min(1,t+.01)),o=B(Math.max(0,t-.01)),dx=q[0]-o[0],dz=q[1]-o[1],m=Math.hypot(dx,dz)||1,w=(w0+(w1-w0)*t)/2,nx=-dz/m*w,ny=dx/m*w;
+    I.push((p[0]+nx).toFixed(1)+' '+(p[1]+ny).toFixed(1));D.unshift((p[0]-nx).toFixed(1)+' '+(p[1]-ny).toFixed(1));}
+  return{d:'M'+I.concat(D).join('L')+'Z',B};
+}
+const hojaD=(x,y,a,z)=>'<path d="M0 0C'+(z*.3)+' '+(-z*.55)+' '+(z*.9)+' '+(-z*.5)+' '+z*1.25+' 0C'+(z*.9)+' '+(z*.5)+' '+(z*.3)+' '+(z*.55)+' 0 0Z" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+a.toFixed(0)+')"/>';
+const arbolW=()=>Math.max(276,Math.min(560,((typeof document!=='undefined'&&document.documentElement&&document.documentElement.clientWidth)||390)-36));
+function arbolHTML(m){
+  const a=ARBOL.find(x=>x.k===m.k)||ARBOL[0],W=arbolW(),st=arbolSt(a),by={};st.forEach(s=>by[s.id]=s);
+  const PISO=116,TOPE=74,SUELO=66,top=Math.max(...Object.values(a.at).map(p=>p[1])),H=Math.round(TOPE+top*PISO+SUELO+50),fino=W<330,R=fino?23:27,m0=fino?33:38;
+  const X=id=>m0+(W-2*m0)*a.at[id][0]/4,Y=id=>H-SUELO-50-a.at[id][1]*PISO,col=s=>RT_HUE[s.f]||'var(--acc)';
+  /* cuánto cuelga de cada una: de ahí sale el grosor */
+  const cuelga={},cuenta=id=>cuelga[id]!=null?cuelga[id]:(cuelga[id]=0,cuelga[id]=hijosDe(id).filter(x=>by[x]).reduce((n,x)=>n+1+cuenta(x),0)),gr=id=>5+Math.min(9,cuenta(id)*.75);
+  const cam=new Set();if(m.sel&&by[m.sel]){let x=m.sel;while(x&&by[x]){cam.add(x);const p=PADRE[x].filter(q=>by[q]);x=p.length?p.slice().sort((q,r)=>effBest(r)/meta(r)-effBest(q)/meta(q))[0]:BROTE[x];}}
+  let atras='',luz='',hojas='',guia='';
+  const une=(p,s,cr)=>{
+    const id=s.id,w1=cr?3:gr(id),w0=cr?3:Math.max(w1,gr(p)*.8),x0=X(p),y0=Y(p)-R*.5,x1=X(id),y1=Y(id)+R*.5,c=col(s),ok=by[p]&&by[p].done,r=ramaD(x0,y0,x1,y1,w0,w1,1),nv=(m.brota||[]).includes(id)?' class="brota"':'';
+    atras+='<path d="'+r.d+'" class="ar-r'+(cr?' cr':'')+'"/>';
+    if(s.done&&ok)luz+='<path d="'+r.d+'" fill="'+c+'"/>';
+    else if(s.est==='avail'&&ok)luz+='<path'+nv+' d="'+ramaD(x0,y0,x1,y1,w0,w1,Math.max(.34,s.pct)).d+'" fill="'+c+'"/>';
+    /* las ramas hechas tienen hojas */
+    if(s.done&&ok&&!cr)[[.46,1],[.6,-1],[.76,1]].forEach(([t,l],i)=>{const q=r.B(t),n=r.B(t+.02),an=Math.atan2(n[1]-q[1],n[0]-q[0])*180/Math.PI;hojas+='<g style="--c:'+c+'" class="ar-h'+(i%2)+'">'+hojaD(q[0],q[1],an+l*58,17)+'</g>';});
+    if(!cr&&cam.has(p)&&cam.has(id)&&s.est!=='done'){const N=[];for(let i=0;i<=12;i++){const q=r.B(i/12);N.push(q[0].toFixed(1)+' '+q[1].toFixed(1));}guia+='<path d="M'+N.join('L')+'"/>';}
+  };
+  st.forEach(s=>{const ps=PADRE[s.id].filter(q=>by[q]);(ps.length?ps:BROTE[s.id]&&by[BROTE[s.id]]?[BROTE[s.id]]:[]).forEach(p=>une(p,s));(CRUCE[s.id]||[]).forEach(p=>une(p,s,1));
+    /* las primeras nacen del suelo */
+    if(!ps.length&&!(BROTE[s.id]&&by[BROTE[s.id]])){const g=gr(s.id),x0=W/2+(X(s.id)-W/2)*.55,r=ramaD(x0,H-24,X(s.id),Y(s.id)+R*.5,g+9,g,1);atras+='<path d="'+r.d+'" class="ar-r"/>';if(s.est!=='lock')luz+='<path d="'+(s.done?r.d:ramaD(x0,H-24,X(s.id),Y(s.id)+R*.5,g+9,g,1).d)+'" fill="'+col(s)+'"/>';}});
+  const goal=(db.settings.skillGoal||{}).id;
+  const nodos=st.map(s=>{const id=s.id,fig=techOf(s.n.ex),punta=!hijosDe(id).some(x=>by[x]),pc=Math.round(s.pct*100);
+    return '<button class="ar-n '+s.est+(m.sel===id?' sel':'')+(punta?' punta':'')+((m.brota||[]).includes(id)?' brota':'')+'" style="left:'+X(id).toFixed(1)+'px;top:'+Y(id).toFixed(1)+'px;--c:'+col(s)+';--p:'+pc+';--d:'+Math.round(a.at[id][1]*70)+'ms" data-a="treeSel" data-v="'+id+'" aria-pressed="'+(m.sel===id)+'" aria-label="'+esc(shortN(s.n.ex.n))+', '+(s.done?'dominada':s.est==='avail'?'para hacer ahora, '+pc+' %':'cerrada')+'">'+
+     '<span class="ar-c"><span class="ar-f">'+(fig?techSVG(fig,1):'')+'</span></span>'+(s.done?'<i class="ar-b">'+ic('check',12)+'</i>':'')+(goal===id?'<i class="ar-g">'+ic('target',12)+'</i>':'')+(PUNTA[id]?'<span class="ar-p" aria-hidden="true">'+PUNTA[id]+'</span>':'')+
+     (t=>'<span class="ar-l'+(/ /.test(t)?'':' u')+'">'+esc(t)+'</span></button>')(RT_SHORT[id]||shortN(s.n.ex.n));}).join('');
+  const crece=m.crece!==a.k;m.crece=a.k;
+  const tabs='<div class="ar-tabs" role="tablist">'+ARBOL.map(x=>{const q=x===a?st:arbolSt(x),d=q.filter(s=>s.done).length;return '<button role="tab" class="'+(x===a?'on':'')+'" aria-selected="'+(x===a)+'" data-a="treeTab" data-v="'+x.k+'"><b>'+x.n+'</b><small>'+d+' de '+q.length+'</small></button>';}).join('')+'</div>';
+  return tabs+'<div class="ar'+(fino?' fino':'')+(crece?' crece':'')+'" style="width:'+W+'px;height:'+H+'px"><svg class="ar-s" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path class="ar-suelo" d="M'+(W*.08)+' '+(H-4)+'Q'+(W*.25)+' '+(H-34)+' '+(W/2)+' '+(H-34)+'T'+(W*.92)+' '+(H-4)+'Z"/>'+atras+luz+hojas+'<g class="ar-guia">'+guia+'</g></svg>'+nodos+'</div>'+(m.sel&&by[m.sel]?arbolCard(by[m.sel]):'');
+}
+/* tu marca de verdad; la estimada por una más difícil se avisa */
+const mejorTxt=s=>{const o=bestRep(s.id),u=s.n.time?' s':' reps';return o&&(s.done||o>=s.best)?'tu mejor: '+o+u:s.best?'tu mejor: '+s.best+u+' (estimado)':'sin marca todavía';};
+/* tarjeta de abajo: qué es, cuánto falta y qué la abre */
+function arbolCard(s){
+  const id=s.id,ex=s.n.ex,u=s.n.time?' s':' reps',falta=antesDe(s).concat(s.reqs.filter(r=>!r.ok));
+  return '<div class="ar-det" id="tdDet" style="--c:'+(RT_HUE[s.f]||'var(--acc)')+'"><div class="row" style="gap:10px"><div class="grow"><b class="ar-t">'+esc(shortN(ex.n))+'</b><span class="mut sm-t">Meta: '+s.n.t+u+' · '+mejorTxt(s)+'</span></div><button class="ib flat" data-a="treeSel" data-v="'+id+'" aria-label="Cerrar la tarjeta">'+ic('x',18)+'</button></div>'+
+   (s.done||falta.length?'':'<div class="bar"><i style="width:'+Math.round(s.pct*100)+'%;background:var(--c)"></i></div>')+
+   (!s.done&&falta.length?'<p class="ar-req">'+ic('lock',14)+'<span>Antes: '+falta.map(r=>{const e=exById(r.id),v=e&&e.time?' s':' reps';return '<b>'+esc(shortN(e?e.n:r.id))+'</b> '+(r.best?r.best+' de ':'')+r.t+v;}).join(' · ')+'</span></p>':'')+
+   '<div class="row" style="gap:8px">'+(s.done?'<span class="ar-ok grow">'+ic('check',16)+' Dominada</span>':'<button class="btn pri grow" data-a="skMark" data-v="'+id+'">Ya la logro</button><button class="btn" data-a="skGoal" data-v="'+id+'">Plan</button>')+'<button class="btn" data-a="exInfo" data-v="'+id+'">Ver</button></div></div>';
+}
+/* ---- La lista: qué te toca ahora y cuánto te falta; lo demás, guardado por rama ---- */
+// en la lista, estas ramas no pueden llamarse igual que el árbol entero
+const RAMA_N={push:'Flexiones',pull:'Dominadas',legs:'Sentadilla',core:'Abdominales'};
+function listaHTML(m){
+  const fila=s=>{const id=s.id,u=s.n.time?' s':' reps',pc=Math.round(s.pct*100),sel=m.sel===id;
+    return '<button class="al-r '+s.est+'" data-a="treeSel" data-v="'+id+'" aria-expanded="'+sel+'"><span class="al-i">'+(s.done?ic('check',15):s.est==='lock'?ic('lock',14):ic('target',15))+'</span><span class="grow"><b>'+esc(shortN(s.n.ex.n))+'</b><small>'+(s.done?'Dominada'+(bestRep(id)?' · '+bestRep(id)+u:''):(s.best?s.best+' de ':'Meta: ')+s.n.t+u+(s.best>bestRep(id)?' (estimado)':''))+'</small></span>'+(s.est==='avail'?'<em>'+pc+' %</em>':'')+'</button>'+(sel?nodeDetail(id):'');};
+  const ya=[];ARBOL.forEach(a=>arbolSt(a).forEach(s=>{if(s.est==='avail')ya.push([s,a.at[s.id][1]]);}));ya.sort((x,y)=>y[0].pct-x[0].pct||x[1]-y[1]);
+  const op=m.op||{},pr=op.ya?ya:ya.slice(0,5);
+  return '<div class="al"><h3>Te toca ahora</h3><div class="al-c">'+pr.map(x=>fila(x[0])).join('')+'</div>'+(ya.length>5?'<button class="btn sm line wide" data-a="treeFam" data-v="ya">'+(op.ya?'Ver menos':'Ver las '+ya.length)+'</button>':'')+
+   '<h3>Por rama</h3>'+branches().map(b=>{const st=b.nodes.map(n=>nodoVe(n.id)),d=st.filter(s=>s.done).length,ab=!!op[b.f];
+     return '<div class="al-c"><button class="al-h" data-a="treeFam" data-v="'+b.f+'" aria-expanded="'+ab+'"><span class="grow"><b>'+esc(RAMA_N[b.f]||b.n)+'</b><small>'+d+' de '+st.length+'</small></span><span class="bar"><i style="width:'+Math.round(d/st.length*100)+'%;background:var(--ok-r)"></i></span>'+ic(ab?'up':'down',16)+'</button>'+(ab?st.map(fila).join(''):'')+'</div>';}).join('')+'</div>';
 }
 function treeWrap(m){
-  const v=m.view==='lista'?'lista':'game';
-  return '<div key="tree-'+v+'"><div class="seg" style="margin-bottom:10px"><button class="'+(v==='game'?'on':'')+'" data-a="treeView" data-v="game">'+ic('tree',16)+' Árbol</button><button class="'+(v==='lista'?'on':'')+'" data-a="treeView" data-v="lista">'+ic('list',16)+' Lista</button></div>'+
-   (v==='lista'?treeHTML(m):gameTreeHTML(m))+'</div>';
+  const v=m.view==='lista'?'lista':'game',t=arbolTot();
+  return '<div key="tree-'+v+'"><div class="ar-top"><span><b>'+t.d+'</b> de '+t.n+'<i> dominadas</i></span><div class="seg"><button class="'+(v==='game'?'on':'')+'" data-a="treeView" data-v="game" aria-pressed="'+(v==='game')+'">Árbol</button><button class="'+(v==='lista'?'on':'')+'" data-a="treeView" data-v="lista" aria-pressed="'+(v==='lista')+'">Lista</button></div></div>'+
+   (v==='lista'?listaHTML(m):arbolHTML(m))+'</div>';
 }
 /* ============ Tiempo por sesión: cada rutina entra en el tiempo que tenés ============ */
 const BIGMOV=['squat','bench','deadlift','ohp','row','frontsquat','incbench','rdl','hipthrust','legpress','pullup','dips','muscleup'];
@@ -1391,9 +1462,9 @@ function plHTML(){
 /* caminos: lo que podés dominar */
 function caminosCard(){
   const t=(k,img,n,sub,a,soon)=>'<button class="cam'+(soon?' soon':'')+'" data-a="'+a+'" style="--img:url(\''+img+'\')"><span class="cam-t"><b>'+n+'</b><small>'+sub+'</small></span>'+(soon?'<span class="tag">Pronto</span>':ic('right',18))+'</button>';
-  const s=plStats(),sk=skillsMastered().length;
+  const s=plStats(),ar=arbolTot();
   return '<div class="card"><div class="hd"><div><h3>Caminos</h3><span class="mut sm-t">Elegí qué querés dominar: cada camino tiene su progreso y su plan</span></div></div><div class="cams">'+
-   t('cali','img/cali.jpg','Calistenia',sk+' de 39 habilidades','treeOpen')+
+   t('cali','img/cali.jpg','Calistenia',ar.d+' de '+ar.n+' habilidades','treeOpen')+
    t('pl','img/fuerza.jpg','Powerlifting',s.total?'Total '+num(s.total,0)+' kg'+(s.all3?' · '+Math.round(s.dots)+' DOTS':''):'Sentadilla, banca y peso muerto','plOpen')+
    t('art','img/salud.jpg','Articulaciones de acero','Índice '+jScore()+' de 100'+(db.settings.jointBlock?' · bloque activo':''),'jOpen')+
    t('atl','img/dep.jpg','Atleta',(athIndex()==null?'Salto, velocidad y potencia':'Índice '+athIndex()+' · '+athLvl(athIndex()))+(db.settings.athBlock?' · bloque activo':''),'aOpen')+'</div></div>';

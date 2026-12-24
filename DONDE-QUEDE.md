@@ -14,9 +14,14 @@ Juan pidió que la información sea correcta. La escala la aprobó él: Élite e
 - **Quién baja:** quien tenía el nivel por muchas repeticiones de algo fácil, o por pocas de pistol, L-sit, muscle-up, fondos en anillas o shrimp. Los logros ya ganados quedan.
 - **Dominadas supinas:** no tenían tabla propia y 10 daban Bronce I; ahora usan la de las dominadas.
 - **Músculos y textos corregidos:** sentadillas (aductores, no isquios), peso muerto, los 4 back lever, L-sit, fondos imposibles, flexión pike, nórdico, Copenhagen y colgarse.
-- **Árbol:** la pistol a cajón va antes que la shrimp, y el muscle-up antes que la dominada arquero. Hacer arquero no da por hecho el muscle-up (`PROPIA`, en `js/progreso.js`).
+- **Árbol nuevo:** antes eran diez columnas, igual que la lista. Ahora son cuatro árboles (Empuje, Tirón, Core y Piernas) que crecen de abajo hacia arriba y se abren en caminos: de Flexiones salen un brazo, planche y vertical; de Dominadas, muscle-up, un brazo, front lever y back lever. Las ramas se llenan con tu avance, lo hecho tiene hojas y una tarjeta abajo dice qué te falta.
+- **La lista** ahora muestra "Te toca ahora", de lo más cerca a lo más lejos, y el resto guardado por rama.
+- **11 escalones nuevos** (63 en total), todos ejercicios que Swole ya tenía: colgarse, negativas, plancha, hollow, piernas arriba, rueda, plancha lateral, búlgara, sissy, puente a una pierna y nórdico. La idea de los escalones sale del árbol de WINGS, sin copiar textos ni diseño. No son metas del generador de rutinas (`x:1` en `TREE`).
+- **Dónde se toca:** de quién sale cada habilidad, en `PADRES` y `BROTE` (`js/progreso.js`); su lugar en el dibujo, en `ARBOL` (`js/extras.js`).
+- **Orden:** la pistol a cajón va antes que la shrimp, y el muscle-up más abajo que la dominada arquero. La seudo plancha va camino a la planche, no después de la de un brazo.
+- **Lo que WINGS tiene y Swole no**, porque falta crear el ejercicio con su figura: dragon flag, dominada escapular y al pecho, un brazo asistida, half lay, maltese, vertical a un brazo.
 - **Pendiente en `swole-3d`:** ahí la sentadilla todavía lista los isquios. La app lo corrige en `js/m3d.js`, afuera del bloque horneado.
-- **Sin confirmar:** si la seudo plancha va antes o después de la flexión a un brazo, y los músculos secundarios del face pull. No hay estudio con electrodos del back lever.
+- **Sin confirmar:** los músculos secundarios del face pull. No hay estudio con electrodos del back lever.
 
 ## Qué trae la v123 (colores con vida y barra al borde)
 Juan dijo que la v122 "parece muerta" y eligió la versión 3 de tres muestras, cuidando que los colores no saturen.

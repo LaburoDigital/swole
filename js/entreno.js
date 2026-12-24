@@ -620,11 +620,11 @@ function genDays(n,sport){
 /* bloque de calistenia: una habilidad al principio de los días de torso, de la variante que te toca */
 /* ¿este ejercicio está a tu alcance? Las habilidades del árbol solo si ya las hacés o son la que te toca */
 /* lv: lo que dijiste que sos (principiante 0, intermedio 1, avanzado 2) habilita los primeros escalones de cada rama aunque no tengas marcas */
-function canDo(id,lv){const f=findNode(id);if(!f)return true;if(f.i<=(lv||0)&&!(XREQ[id]||[]).length)return true;const s=nodeState(f.b,f.i);return s.done||s.avail||s.best>0;}
+function canDo(id,lv){const f=findNode(id);if(!f||f.b.x)return true;if(f.i<=(lv||0)&&!(XREQ[id]||[]).length)return true;const s=nodeState(f.b,f.i);return s.done||s.avail||s.best>0;}
 const doable=(list,lv)=>{const l=list.filter(x=>canDo(x,lv));return l;};
 /* variantes del árbol: nunca una más fácil que la que ya dominás ni más de un escalón por encima */
 function genPick(list,lv,b,rot){
-  const nd=list.map(findNode);
+  const nd=list.map(x=>{const f=findNode(x);return f&&!f.b.x?f:null;});
   if(!nd.some(Boolean))return list[(b+rot)%list.length]||list[0];
   let fl=-1;nd.forEach((f,i)=>{if(f&&(nodeDone(f.b,f.i)||effBest(list[i])>=3||(f.i<=lv&&!(XREQ[list[i]]||[]).length)))fl=i;});
   let ahead=0;const c=list.filter((x,i)=>!nd[i]||(i>=fl&&(i<=fl||ahead++<1)));
@@ -749,7 +749,7 @@ function genHTML(d){
     Object.keys(GEN_GOALS).filter(k=>k!=='cali').map(k=>photoTile(k,GEN_GOALS[k].n,GEN_GOALS[k].i,d.goals.includes(k),'genGoal',k)).join('')+'</div>'+
     '<div class="gen-way"><b>¿Cómo la querés?</b><div class="opt"><button class="'+(d.goals.includes('cali')?'':'on')+'" data-a="genWay" data-v="mix">'+ic('dumb',18)+'Con pesas y máquinas</button><button class="'+(d.goals.includes('cali')?'on':'')+'" data-a="genWay" data-v="cali">'+ic('acro',18)+'Solo calistenia</button><button data-a="progsOpen">'+ic('trophy',18)+'Un programa famoso</button></div></div>'+
     '<div class="gen-way"><b>Habilidades de calistenia <span class="mut sm-t" style="font-weight:500">(opcional)</span></b><p class="mut sm-t" style="margin:2px 0 10px">Las que querés aprender. Cada día arranca con la variante que te toca según tus marcas, con o sin pesas.</p><div class="chips">'+
-    TREE.map(b=>{const on=(d.skills||[]).includes(b.f);return '<button class="chip '+(on?'on':'')+'" data-a="genTog" data-f="skills" data-v="'+b.f+'" aria-pressed="'+on+'">'+esc(SK_LBL[b.f]||b.n)+'</button>';}).join('')+'</div></div>'+nav(1,3);
+    TREE.filter(b=>!b.x).map(b=>{const on=(d.skills||[]).includes(b.f);return '<button class="chip '+(on?'on':'')+'" data-a="genTog" data-f="skills" data-v="'+b.f+'" aria-pressed="'+on+'">'+esc(SK_LBL[b.f]||b.n)+'</button>';}).join('')+'</div></div>'+nav(1,3);
   if(d.step===3){const wk=weekGymDays(),onlyCali=d.goals.includes('cali');
     return st+(wk.length?'<h4>Tus días de entrenamiento</h4><p class="mut sm-t">Según tu semana: '+wk.map(x=>DIAS3[x]+(dayInfo(x).gym==='antes'?' (antes del deporte)':dayInfo(x).gym==='despues'?' (después del deporte)':'')).join(', ')+'.</p>'
      :'<h4>¿Cuántos días por semana vas a entrenar?</h4><div class="opt">'+[2,3,4,5,6].map(n=>'<button class="'+(+d.days===n?'on':'')+'" data-a="genSet" data-f="days" data-v="'+n+'">'+n+' días</button>').join('')+'</div>')+

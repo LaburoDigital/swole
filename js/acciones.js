@@ -486,11 +486,13 @@ const ACTIONS={
   todayGo(){const pl=todayPlan(S.todaySeed||0);startSession(null,null,pl);},
   todayAlt(){S.todaySeed=(S.todaySeed||0)+1;render();},
   sumShare(){if(S.modal&&S.modal.t==='summary')pngShare(summarySVG(S.modal),'swole-entreno.png','Mi entreno en Swole');},
-  treeOpen(){S.modal={t:'tree',sel:null,view:'game'};render();
-    /* al abrir: que se vea por dónde vas (la primera habilidad disponible) */
-    setTimeout(()=>{const n=document.querySelector('.gt-n.avail')||document.querySelector('.gt-base');if(n)n.scrollIntoView({block:'center',inline:'center'});},60);},
-  treeView(v){S.modal.view=v;renderModal();},
-  treeSel(v){S.modal.sel=S.modal.sel===v?null:v;renderModal();const d=document.getElementById('tdDet');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'});},
+  treeOpen(){const g=db.settings.skillGoal,n=g&&!hecha(g.id)?(skillPlan(g.id)||{}).step:null,id=n?n.id:arbolSigue();S.modal={t:'tree',sel:id,view:'game',k:arbolDe(id)};render();
+    /* al abrir: que se vea por dónde vas */
+    setTimeout(arbolIr,40);},
+  treeView(v){S.modal.view=v;if(v==='game'){if(!S.modal.sel||arbolDe(S.modal.sel)!==S.modal.k)S.modal.sel=arbolSigue(S.modal.k);}else S.modal.sel=null;renderModal();const h=document.querySelector('#modal .msheet');if(h)h.scrollTop=0;if(v==='game')setTimeout(arbolIr,40);},
+  treeTab(v){S.modal.k=v;S.modal.sel=arbolSigue(v);S.modal.crece=null;renderModal();setTimeout(arbolIr,40);},
+  treeFam(v){const o=S.modal.op=S.modal.op||{};o[v]=!o[v];renderModal();},
+  treeSel(v){const m=S.modal,h=m.view!=='game';m.sel=m.sel===v?null:v;if(m.sel)m.k=arbolDe(v);renderModal();if(h){const d=document.getElementById('tdDet');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'});}else if(m.sel)arbolIr(1);},
   postFire(v){const rr=()=>{if(S.modal&&S.modal.t==='friends')renderModal();else render();};const p=(S.social&&S.social.posts||[]).find(x=>x.id===v);const was=p&&p.likes.includes(Sync.user().id);
     Social.fire(v).then(()=>{rr();if(!was)buzz(15);}).catch(e=>{rr();toast(Social.errTxt(e));});rr();},
   postCmt(v){S.cOpen=S.cOpen===v?null:v;renderModal();if(S.cOpen)setTimeout(()=>{const i=document.getElementById('cmt-'+v);if(i){i.focus();i.scrollIntoView({block:'center'});}},80);},
@@ -527,9 +529,9 @@ const ACTIONS={
   skMarkSave(){const i=$('#skMarkN'),m=S.m2,st0=cardStats(),n=Math.round(+String(i?i.value:m.n).replace(',','.'));if(!(n>0))return toast('Poné cuánto hacés');
     const f=findNode(m.id);if(!f)return;const node=f.b.nodes[f.i],was=nodeDone(f.b,f.i);
     db.tests.push({id:uid(),date:today(),ex:m.id,kg:0,reps:Math.min((exById(m.id)||{}).time?900:300,n)});save();S.m2=null;render();checkRetos();try{checkGoals();checkAch();checkRankUp(2200);}catch(e){}Social.schedule();
-    const now=nodeDone(f.b,f.i),nx=f.b.nodes[f.i+1];
+    const now=nodeDone(f.b,f.i),ab=hijosDe(m.id).map(x=>{const q=findNode(x);return nodeState(q.b,q.i);}).filter(x=>x.avail),nx=ab.length?ab[0].n:null;
     const cu=cardDiff(st0,cardStats()),ct=ATTRS.filter(([k])=>cu[k]).map(([k])=>'+'+cu[k]+' '+k).join(' · ');
-    if(now&&!was){confetti(40);toast('¡Dominada!'+(ct?' '+ct+'.':'')+(nx?' Se desbloqueó '+shortN(nx.ex.n):' Terminaste la rama'));if(nx&&S.modal&&S.modal.t==='tree'){S.modal.sel=nx.id;renderModal();}}
+    if(now&&!was){confetti(40);toast('¡Dominada!'+(ct?' '+ct+'.':'')+(nx?' Se '+(ab.length>1?'desbloquearon ':'desbloqueó ')+ab.map(x=>shortN(x.n.ex.n)).join(' y '):hijosDe(m.id).length?'':' Terminaste la rama'));if(nx&&S.modal&&S.modal.t==='tree'){S.modal.sel=nx.id;S.modal.brota=ab.map(x=>x.n.id);renderModal();S.modal.brota=null;if(S.modal.view==='game')setTimeout(arbolIr,40);}}
     else toast(now?'Guardado'+(ct?': '+ct:''):'Guardado: te faltan '+(node.t-n)+(node.time?' s':' reps')+' para dominarla');},
   skGoal(v){S.m2={t:'skplan',id:v};render();},
   skStart(v){const p=skillPlan(v);if(!p)return;db.settings.skillGoal={id:v,since:today()};S.m2=null;S.modal=null;save();startSession(null,null,{name:'Camino a '+shortN(p.tg.n),items:p.items,rest:150,skill:v});},

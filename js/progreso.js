@@ -344,45 +344,48 @@ const TREE=[
   {f:'fl',n:'Front lever',ids:['tuckfl','advfl','onelegfl','straddlefl','fullfl']},
   {f:'bl',n:'Back lever',ids:['skincat','tuckbl','advbl','straddlebl','fullbl']},
   {f:'pl',n:'Planche',ids:['crow','pllean','tuckpl','advpl','straddlepl','fullpl']},
-  {f:'flag',n:'Bandera',ids:['vflag','tuckflag','straddleflag','flag']}
+  {f:'flag',n:'Bandera',ids:['vflag','tuckflag','straddleflag','flag']},
+  /* base (x): escalones previos. Están en el árbol, pero no son una habilidad para elegir como meta en el generador */
+  {f:'agarre',n:'Primera dominada',x:1,ids:['deadhang:30','negpull:8']},
+  {f:'core',n:'Core',x:1,ids:['plank:45','hollow:30','legraise:12','abwheel:12','sidepl:45']},
+  {f:'rod',n:'A una pierna y rodilla',x:1,ids:['bulgarian:12','sissy:12']},
+  {f:'isq',n:'Isquios',x:1,ids:['slbridge:30','nordic:5']}
 ];
+/* de dónde sale cada una cuando no es de la anterior de su lista: acá están las bifurcaciones. Con una de las que figuran alcanza para abrirla.
+   La seudo plancha va camino a la planche y la de un brazo sigue de la arquero: son dos caminos, no uno después del otro */
+const PADRES={pppush:['diamond'],oapush:['archerpush'],planchepush:['fullpl'],pullup:['austrow','negpull'],muscleup:['pullup'],archerpull:['lpullup'],
+  hspu:['wallhs'],freehspu:['hspu'],legraise:['hollow'],abwheel:['hollow'],sidepl:['plank'],bulgarian:['airsquat']};
+/* primera de una rama que nace de otra: se dibuja saliendo de ahí y en el árbol se abre cuando dominás esa */
+const BROTE={pikepush:'pushup',crow:'pushup',tuckfl:'pullup',skincat:'pullup',tucklsit:'plank',vflag:'sidepl'};
 /* requisitos de otras ramas (la fuerza base que hace falta antes) */
-const XREQ={muscleup:[['dips',10]],lpullup:[['tucklsit',15]],tuckfl:[['pullup',8]],skincat:[['pullup',5]],tuckbl:[['pullup',6],['dips',8]],tuckpl:[['pppush',10],['dips',15]],freehs:[['wallhs',45]],vflag:[['pullup',10],['wallhs',30]],ringdip:[['dips',12]]};
+const XREQ={muscleup:[['dips',10]],lpullup:[['tucklsit',15]],tuckfl:[['pullup',8]],skincat:[['pullup',5]],tuckbl:[['pullup',6],['dips',8]],tuckpl:[['pppush',10],['dips',15]],freehs:[['wallhs',45]],vflag:[['pullup',10],['wallhs',30]],ringdip:[['dips',12]],freehspu:[['freehs',20]]};
 const shortN=n=>n.replace(/ \(segundos\)/,'');
-function bestRep(id){let b=0;allSess().forEach(l=>l.entries.forEach(en=>{if(en.ex===id)en.sets.forEach(s=>{if(!s.w&&+s.reps>b)b=+s.reps;});}));return b;}
+/* la mejor serie de cada ejercicio, de una sola pasada: el árbol la pide cientos de veces */
+function bestRep(id){const M=dataMemo();if(!M.br){const o=M.br={};allSess().forEach(l=>l.entries.forEach(en=>en.sets.forEach(s=>{if(!s.w&&+s.reps>(o[en.ex]||0))o[en.ex]=+s.reps;})));}return M.br[id]||0;}
 function treeNode(s){const [id,t]=s.split(':'),ex=exById(id);return ex?{id,ex,t:+t||(ex.sk?ex.sk.t:10),time:!!ex.time}:null;}
-const branches=()=>TREE.map(b=>Object.assign({},b,{nodes:b.ids.map(treeNode).filter(Boolean)}));
-/* dominada = llegaste a la meta de esta o de cualquier variante más difícil de la misma rama */
+const branches=()=>{const M=dataMemo();return M.tr||(M.tr=TREE.map(b=>Object.assign({},b,{nodes:b.ids.map(treeNode).filter(Boolean)})));};
+/* de qué sale cada habilidad y qué hay más arriba de ella (con cuántos escalones de diferencia) */
+const PADRE={},ARRIBA={},BASE=new Set(TREE.filter(b=>b.x).flatMap(b=>b.ids.map(x=>x.split(':')[0])));   /* un L-sit o una bandera también prueban la plancha */
+TREE.forEach(b=>b.ids.map(x=>x.split(':')[0]).forEach((id,i,l)=>{PADRE[id]=PADRES[id]||(i?[l[i-1]]:[]);}));
+Object.keys(PADRE).forEach(id=>{const v={};(function sube(x,d){PADRE[x].concat(BROTE[x]&&BASE.has(BROTE[x])?[BROTE[x]]:[]).forEach(q=>{if(v[q]&&v[q]<=d)return;v[q]=d;(ARRIBA[q]=ARRIBA[q]||{})[id]=d;sube(q,d+1);});})(id,1);});
+const hijosDe=id=>Object.keys(PADRE).filter(x=>PADRE[x].includes(id)||BROTE[x]===id);
+/* dominada = llegaste a la meta de esta o de cualquier variante más difícil que sale de ella */
 /* si hacés una variante más difícil, las más fáciles se estiman solas: cada escalón hacia abajo duplica el avance (tope: 125 % de la meta) */
-/* el muscle-up es otra habilidad: solo cuenta si lo hiciste */
-const PROPIA=['muscleup'];
-function estBest(b,i){let fr=0;if(PROPIA.includes(b.nodes[i].id))return 0;for(let j=i+1;j<b.nodes.length;j++){const m=b.nodes[j],r=bestRep(m.id);if(r>0)fr=Math.max(fr,r/m.t*Math.pow(2,j-i));}return fr>0?Math.round(b.nodes[i].t*Math.min(1.25,fr)):0;}
+const metaDe=id=>{for(const b of TREE)for(const x of b.ids)if(x.split(':')[0]===id){const n=treeNode(x);return n?n.t:1;}return 1;},META={};
+const meta=id=>META[id]||(META[id]=metaDe(id));
+function estBest(b,i){const id=b.nodes[i].id,A=ARRIBA[id]||{};let fr=0;for(const k in A){const r=bestRep(k);if(r>0)fr=Math.max(fr,r/meta(k)*Math.pow(2,A[k]));}return fr>0?Math.round(b.nodes[i].t*Math.min(1.25,fr)):0;}
 function effBest(id){const f=findNode(id),o=bestRep(id);return f?Math.max(o,estBest(f.b,f.i)):o;}
-const nodeDone=(b,i)=>b.nodes.slice(i,PROPIA.includes(b.nodes[i].id)?i+1:undefined).some(n=>bestRep(n.id)>=n.t)||estBest(b,i)>=b.nodes[i].t;
+const nodeDone=(b,i)=>Math.max(bestRep(b.nodes[i].id),estBest(b,i))>=b.nodes[i].t;
+const hecha=id=>{const f=findNode(id);return !!f&&nodeDone(f.b,f.i);};
 function nodeState(b,i){
   const n=b.nodes[i],own=bestRep(n.id),best=Math.max(own,estBest(b,i)),done=nodeDone(b,i);
-  const prevOk=i===0||nodeDone(b,i-1)||best>0;
+  const pa=PADRE[n.id],prevOk=!pa.length||pa.some(hecha)||best>0;
   const reqs=(XREQ[n.id]||[]).map(([id,t])=>{const bb=bestRep(id);return{id,t,best:bb,ok:bb>=t};});
   const ok=prevOk&&reqs.every(r=>r.ok);
   return{n,best,est:best>own,done,pct:Math.min(1,best/n.t),avail:!done&&ok,locked:!done&&!ok,reqs,prevOk};
 }
-function findNode(id){const bs=branches();for(const b of bs){const i=b.nodes.findIndex(n=>n.id===id);if(i>=0)return{b,i};}return null;}
+function findNode(id){const M=dataMemo();if(!M.nd){M.nd={};branches().forEach(b=>b.nodes.forEach((n,i)=>{M.nd[n.id]={b,i};}));}return M.nd[id]||null;}
 const nodeTier=ex=>ex.sk?Math.min(6,Math.floor(ex.sk.b/3)):1;
-function treeHTML(m){
-  const bs=branches(),goal=db.settings.skillGoal;let tot=0,dn=0;
-  const rows=bs.map(b=>{
-    const st=b.nodes.map((_,i)=>nodeState(b,i)),d=st.filter(x=>x.done).length;tot+=st.length;dn+=d;
-    return '<div class="tb"><div class="tb-h"><b>'+b.n+'</b><span class="mut sm-t">'+d+' de '+st.length+'</span></div><div class="tb-row">'+st.map((s,i)=>{
-      const cls=s.done?'done':s.avail?'avail':'lock',col=TCOL[nodeTier(s.n.ex)];
-      return (i?'<i class="tb-ln'+(s.done||s.avail?' on':'')+'"></i>':'')+
-       '<button class="tn '+cls+(m.sel===s.n.id?' sel':'')+(goal&&goal.id===s.n.id?' goal':'')+'" style="--c:'+col+';--p:'+Math.round(s.pct*100)+'" data-a="treeSel" data-v="'+s.n.id+'" aria-pressed="'+(m.sel===s.n.id)+'">'+
-       '<span class="tn-c">'+(s.done?ic('check',18):!s.best&&s.locked?ic('lock',15):'<small>'+(s.best?Math.round(s.pct*100)+'%':'0%')+'</small>')+'</span><span class="tn-l">'+esc(shortN(s.n.ex.n))+'</span></button>';
-    }).join('')+'</div>'+(m.sel&&b.nodes.some(n=>n.id===m.sel)?nodeDetail(m.sel):'')+'</div>';
-  }).join('');
-  return '<div class="tree-top"><div><b style="font:800 30px var(--f-d)">'+dn+'</b><span class="mut"> de '+tot+' habilidades dominadas</span></div><div class="bar" style="margin-top:8px"><i style="width:'+Math.round(dn/tot*100)+'%;background:var(--acc)"></i></div>'+
-   '<p class="mut sm-t" style="margin-top:8px">Cada rama va de lo más fácil a lo más difícil. Dominás una cuando llegás a su meta. Tocá cualquiera para ver qué te falta.</p></div>'+
-   rows;
-}
 /* marcar a mano que ya hacés una habilidad: se guarda como marca y se desbloquea lo que sigue */
 function skMarkHTML(m){
   const f=findNode(m.id);if(!f)return '';const n=f.b.nodes[f.i],u=n.time?'segundos':'repeticiones';
@@ -391,25 +394,33 @@ function skMarkHTML(m){
    '<p class="mut sm-t">La meta para dominarla es '+n.t+' '+u+'. Si llegás, queda dominada y se desbloquea la siguiente de la rama.</p>'+
    '<button class="btn pri wide" data-a="skMarkSave">Guardar</button>';
 }
+/* lo que falta en el camino antes de esta: con una de las opciones alcanza, se muestra la que está más cerca */
+function antesDe(s){
+  if(s.best)return [];const id=s.n.id,l=PADRE[id].length?PADRE[id]:BROTE[id]&&!(XREQ[id]||[]).some(r=>r[0]===BROTE[id])?[BROTE[id]]:[];
+  if(!l.length||l.some(hecha))return [];
+  const q=l.map(x=>({id:x,t:meta(x),best:effBest(x),ok:false})).sort((a,b)=>b.best/b.t-a.best/a.t)[0];return [q];
+}
 function nodeDetail(id){
   const f=findNode(id);if(!f)return '';
-  const s=nodeState(f.b,f.i),ex=s.n.ex,u=s.n.time?' s':' reps',prev=f.i>0?f.b.nodes[f.i-1]:null;
-  const req=(prev&&!s.best&&!nodeDone(f.b,f.i-1)?[{id:prev.id,t:prev.t,best:bestRep(prev.id),ok:false}]:[]).concat(s.reqs);
+  const s=nodeState(f.b,f.i),ex=s.n.ex,u=s.n.time?' s':' reps',prev=antesDe(s);
+  const req=prev.concat(s.reqs);
   return '<div class="td-det" id="tdDet"><div class="row" style="gap:12px"><div class="td-fig">'+(techOf(ex)?techSVG(techOf(ex)):badge(ex.sk?ex.sk.b:3,46))+'</div><div class="grow">'+badge(ex.sk?ex.sk.b:3,32).replace('<svg class="badge"','<svg class="badge td-b"')+' <b style="font:800 18px var(--f-d)">'+esc(shortN(ex.n))+'</b><br>'+
    '<span class="mut sm-t">Meta: '+s.n.t+u+' seguid'+(s.n.time?'os':'as')+' · Tu mejor: '+(s.best?s.best+u+(s.est?' (estimado por una variante más difícil)':''):'sin registrar')+'</span></div></div>'+
    '<div class="bar" style="margin:10px 0 4px"><i style="width:'+Math.round(s.pct*100)+'%;background:'+TCOL[nodeTier(ex)]+'"></i></div>'+
    '<p class="sm-t" style="margin-top:8px">'+esc(ex.d)+'</p>'+
    (req.length?'<div class="reqs"><span class="mut sm-t" style="font-weight:600">Antes necesitás</span>'+req.map(r=>{const e=exById(r.id),ru=e&&e.time?' s':' reps';return '<div class="rq'+(r.ok?' ok':'')+'">'+ic(r.ok?'check':'lock',14)+'<span class="grow">'+esc(shortN(e?e.n:r.id))+' · '+r.t+ru+'</span><span class="mut sm-t">'+(r.best?r.best+ru:'—')+'</span></div>';}).join('')+'</div>':'')+
-   '<div class="row" style="gap:8px;margin-top:12px">'+(s.done?'<span class="tag" style="color:var(--ok)">'+ic('check',14)+' Dominada</span><span class="grow"></span>':'<button class="btn pri grow" data-a="skMark" data-v="'+id+'">'+ic('check',16)+' Ya la logro</button>')+
-   (s.done?'':'<button class="btn" data-a="skGoal" data-v="'+id+'">'+ic('target',16)+' Plan</button>')+
+   '<div class="row" style="gap:8px;margin-top:12px">'+(s.done?'<span class="tag" style="color:var(--ok)">'+ic('check',14)+' Dominada</span><span class="grow"></span>':'<button class="btn pri grow" data-a="skMark" data-v="'+id+'">Ya la logro</button>')+
+   (s.done?'':'<button class="btn" data-a="skGoal" data-v="'+id+'">Plan</button>')+
    '<button class="btn" data-a="exInfo" data-v="'+id+'">Ver</button></div></div>';
 }
+/* de lo más fácil a esta, siguiendo el camino por el que ya vas */
+function lineaDe(id){const l=[id];let x=id;while(PADRE[x].length){x=PADRE[x].slice().sort((a,b)=>effBest(b)/meta(b)-effBest(a)/meta(a))[0];l.unshift(x);}return l;}
 /* fuerza que ayuda a cada habilidad (si entrenás sin equipo, se cambia por su versión con peso corporal) */
-const SK_ACC={push:['dips','plank'],pull:['row','legraise'],dip:['pushup','plank'],legs:['bulgarian','calf'],lsit:['legraise','plank'],hs:['ohp','plank'],fl:['row','legraise'],bl:['dips','plank'],pl:['dips','plank'],flag:['legraise','ohp']};
+const SK_ACC={push:['dips','plank'],pull:['row','legraise'],dip:['pushup','plank'],legs:['bulgarian','calf'],lsit:['legraise','plank'],hs:['ohp','plank'],fl:['row','legraise'],bl:['dips','plank'],pl:['dips','plank'],flag:['legraise','ohp'],agarre:['row'],core:['plank'],rod:['calf'],isq:['plank']};
 const BW_ALT={row:'austrow',ohp:'pushup',bulgarian:'shrimp',calf:'airsquat'};
 function skillPlan(id){
   const f=findNode(id);if(!f)return null;
-  const b=f.b,ti=f.i,st=b.nodes.map((_,i)=>nodeState(b,i));
+  const b=f.b,st=lineaDe(id).map(x=>{const q=findNode(x);return nodeState(q.b,q.i);}),ti=st.length-1;
   /* arranca en la variante más difícil que ya venís practicando; si no, en la primera que te falta */
   const open=st.map((s,i)=>i).filter(i=>i<=ti&&!st[i].done),worked=open.filter(i=>st[i].best>0);
   let si=worked.length?worked[worked.length-1]:open.length?open[0]:ti;
@@ -425,7 +436,7 @@ function skillPlan(id){
   const reqs=(XREQ[step.n.id]||[]).concat(si!==ti?(XREQ[id]||[]):[]).filter(([rid,t])=>bestRep(rid)<t);
   reqs.forEach(([rid,t])=>{const e=exById(rid);if(!e||items.some(x=>x.ex===rid))return;const bb=bestRep(rid);items.push({ex:rid,sets:4,reps:e.time?Math.max(10,Math.round((bb||t*.5)*.8)):Math.max(3,Math.round((bb||t*.5)*.75))});});
   (SK_ACC[b.f]||[]).forEach(a=>{const aid=bw&&BW_ALT[a]?BW_ALT[a]:a,e=exById(aid);if(!e||items.some(x=>x.ex===aid))return;items.push({ex:aid,sets:3,reps:e.time?40:LOWER.includes(e.p[0])?10:8});});
-  const tg=b.nodes[ti].ex,from=si>0?st[si-1].n.ex:null;
+  const tg=st[ti].n.ex,from=si>0?st[si-1].n.ex:null;
   const gap=Math.max(1,(tg.sk?tg.sk.b:4)-(from&&from.sk?from.sk.b:from?3:0));
   return{target:id,tg,b,path:st.slice(si,ti+1),done:st.slice(0,si),step:step.n,stepBest:step.best,items:items.slice(0,6),weeks:[Math.max(3,Math.round(gap*1.5)),Math.max(5,Math.round(gap*3))]};
 }
@@ -587,7 +598,7 @@ function compScore(c){
   if(c.metric==='sets')return logs.reduce((s,l)=>s+l.entries.reduce((t,en)=>t+en.sets.filter(x=>!x.w).length,0),0);
   return (db.settings.ev||[]).filter(e=>e.d&&e.d>=a&&e.d<=b).reduce((p,e)=>p+(e.k==='mis'?(+e.p||0):e.k!=='w'&&SEASON_PTS[e.k]?SEASON_PTS[e.k]:0),days*SEASON_PTS.w);
 }
-function skillsMastered(){const out=[];branches().forEach(b=>b.nodes.forEach((n,i)=>{if(bestRep(n.id)>=n.t)out.push(n.id);}));return out;}
+function skillsMastered(){const out=[];branches().filter(b=>!b.x).forEach(b=>b.nodes.forEach((n,i)=>{if(bestRep(n.id)>=n.t)out.push(n.id);}));return out;}
 /* lo que ven tus amigos: rangos y niveles (ya ajustados por tu peso, edad y sexo), nunca tu peso, edad ni mail */
 function publicSummary(){
   const ov=overall(),st=cardStats(),gl=groupLevels(),lifts={};

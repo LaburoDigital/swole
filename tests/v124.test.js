@@ -70,3 +70,39 @@ test('v124: correcciones de los ejercicios', () => {
   assert.doesNotMatch(E('impdip').d, /codos se separen/); assert.doesNotMatch(E('pikepush').d, /entre las manos/); assert.doesNotMatch(cues('tuckfl'), /espalda plana/);
   for (const ex of EX) { assert.doesNotMatch(ex.d, /[Pp]reviene|[Dd]escomprime/, ex.id); for (const m of ex.p) assert.ok(!ex.s.includes(m), ex.id + ' repite ' + m); }
 });
+
+/* ---------- El árbol (Juan: "no puede ser que lista y árbol sea lo mismo") ---------- */
+const conMarcas = l => { const a = cargarApp(), run = c => vm.runInContext(c, a.ctx);
+  run('db.profile={sex:"m",age:25,height:178,weight:75,goal:"recomp",nick:"p",sports:[],week:{},activity:"auto"};db.tests=' + JSON.stringify(l.map(([ex, reps], i) => ({ id: 'm' + i, date: '2026-12-20', ex, kg: 0, reps }))) + ';DATA_V++;'); return run; };
+
+test('v124: el árbol dibuja todas las habilidades una sola vez, cada una más arriba que la que la abre', () => {
+  const A = g('ARBOL'), P = g('PADRE'), B = g('BROTE'), ids = g('TREE').flatMap(b => b.ids.map(x => x.split(':')[0])), en = A.flatMap(a => Object.keys(a.at));
+  assert.deepEqual([...en].sort(), [...ids].sort()); assert.equal(new Set(en).size, en.length);
+  for (const a of A) for (const id of Object.keys(a.at)) { assert.ok(exById(id), id);
+    for (const p of [...P[id], ...(B[id] ? [B[id]] : [])]) { assert.ok(a.at[p], id + ' sale de ' + p + ', que está en otro árbol'); assert.ok(a.at[p][1] < a.at[id][1], id + ' tiene que ir arriba de ' + p); } }
+  const hijos = g('hijosDe'); assert.ok(hijos('pushup').length >= 3 && hijos('pullup').length >= 4 && hijos('plank').length >= 3, 'hay bifurcaciones de verdad');
+});
+
+test('v124: en el celu más angosto y en uno común, los círculos del árbol no se pisan', () => {
+  for (const [W, m0, d] of [[284, 33, 46], [324, 33, 46], [354, 38, 54]]) for (const a of g('ARBOL')) { const l = Object.entries(a.at).map(([id, [x, y]]) => [id, m0 + (W - 2 * m0) * x / 4, y * 116]);
+    l.forEach(([i, x, y], k) => l.slice(k + 1).forEach(([j, x2, y2]) => assert.ok(Math.hypot(x - x2, y - y2) >= d + 2, a.k + ' ' + W + ': ' + i + ' y ' + j))); }
+});
+
+test('v124: los caminos se abren por separado y una más difícil solo prueba las que tiene debajo', () => {
+  const run = conMarcas([['oapush', 10], ['nordic', 5], ['lsit', 30]]), hecha = id => run('hecha("' + id + '")');
+  for (const id of ['archerpush', 'diamond', 'pushup', 'slbridge', 'plank']) assert.ok(hecha(id), id);
+  for (const id of ['pppush', 'airsquat', 'hollow', 'fullpl']) assert.ok(!hecha(id), id + ' no se puede dar por hecha');
+  const r2 = conMarcas([['pullup', 10], ['dips', 10]]);
+  assert.deepEqual(JSON.parse(r2('JSON.stringify(["muscleup","tuckfl","skincat","lpullup","archerpull"].map(x=>nodoVe(x).est))')), ['avail', 'avail', 'avail', 'lock', 'lock']);
+  assert.match(r2('arbolCard(nodoVe("archerpull"))'), /Antes: <b>Dominadas en L/);
+  assert.deepEqual(JSON.parse(r2('JSON.stringify(lineaDe("planchepush"))')), ['crow', 'pllean', 'tuckpl', 'advpl', 'straddlepl', 'fullpl', 'planchepush']);
+});
+
+test('v124: el árbol se ve como árbol y la lista como lista', () => {
+  const run = conMarcas([['pushup', 34], ['pullup', 12]]);
+  run('ACTIONS.treeOpen();S.modal.k="tiron";S.modal.sel="muscleup"'); const t = run('treeWrap(S.modal)'), l = run('S.modal.view="lista";S.modal.sel=null;treeWrap(S.modal)');
+  assert.match(t, /class="ar-r"/); assert.match(t, /ar-h0/); assert.ok(!/undefined|NaN/.test(t + l));
+  assert.match(l, /Te toca ahora/); assert.doesNotMatch(l, /ar-r|ar-n/); assert.doesNotMatch(t, /Te toca ahora/);
+  assert.match(run('caminosCard()'), new RegExp(' de ' + run('arbolTot().n') + ' habilidades'));
+  assert.doesNotMatch(run('Object.keys(SK_LBL).join()'), /agarre|core|rod|isq/);
+});
