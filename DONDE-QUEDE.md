@@ -1,0 +1,37 @@
+# Swole: dónde quedó
+Actualizado el 23/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
+
+## Hoy
+- **Publicada:** v120 en https://laburodigital.github.io/swole/ (23/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
+- **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
+
+## Qué trae la v120
+Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjddpRw3h25Ki (se abre con la cuenta de Juan).
+- **Errores:** al actualizarse, Swole borraba lo guardado sin conexión de las otras apps de la misma dirección; el brillo Élite no se veía; el botón principal se leía mal; no se podía hacer zoom; en tema claro, la X del resumen semanal era blanca sobre blanco; la barra del entreno en curso tapaba "Continuar" en Inicio.
+- **Inicio:** hoy, tu rango, temporada y tu día (sueño, agua, creatina). Lo demás, en "Ver más".
+- **Entrenar:** "Empezar ahora" arriba y un solo "Nueva" para crear rutinas.
+- **Se fue:** la conexión con Spotify, el selector de color y el código VIP del celu. Las misiones ahora son los "Retos de la semana" de la Temporada; los puntos ganados siguen.
+- **Nuevo:** "Reportar un problema" en Perfil, en el buscador y en la pantalla de error.
+
+## Qué falta para darla por sólida
+**Depende de Juan**
+1. **Cuentas nuevas.** Crear una cuenta funciona: "Confirm email" está apagado y las 4 cuentas que hay entraron bien (mirado en Supabase el 23/12). Lo que no anda para otra gente es "Me olvidé la contraseña", porque el mail no les llega. Hace falta un dominio propio y un servicio de mail conectado a Supabase (pasos en `LEEME.md`). Con eso andando conviene volver a prender la confirmación.
+2. **Textos legales.** Leer y aprobar `info/terminos.html` e `info/privacidad.html`, y elegir un mail de soporte (va en `SOPORTE_MAIL`, en `info/legal.js`).
+3. **Android real.** Nunca se probó en uno. Con uno prestado, 20 minutos con `docs/checklist-celu.md`. Lo que más interesa: atrás, sin conexión, fluidez y foto de comida.
+4. **5 testers reales** de la edad a la que apunta, y anotar qué usan y dónde se traban.
+5. **Mirar los reportes.** Quedan en Supabase, tabla `swole_report`, y no avisan solos.
+
+**Se puede hacer sin esperar a nadie, si Juan lo elige**
+- Rango más honesto: el puntaje general puede sumar hasta 8 puntos, y solo 22 ejercicios se comparan con tablas reales. Falta decirlo en la app o ajustarlo.
+- Botones chicos: en la lista de ejercicios, el "+" mide 40×28.
+- Texto con el color del rango (Oro, Platino, Diamante, Élite): se lee poco, entre 2 y 3 de contraste.
+- Lo que ve un menor en Amigos y en Nutrición: comentarios y calorías.
+- Ordenar `app.css`: tiene capas de estilo una encima de otra (Etapa 6 de `PLAN.md`).
+- Figuras viejas que ya no se usan si el 3D las cubre. Coordinar con `swole-3d`.
+- El espacio que ocupa lo guardado en el celu cuando hay años de entrenos.
+
+**Con dominio propio se arreglan juntas:** el mail de recuperar contraseña y compartir dirección con las otras apps (la de jarvis todavía puede borrar lo guardado sin conexión de Swole al actualizarse).
+
+## Sin verificar
+- iPhone real: la v120 se probó en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
+- Copias de seguridad de Supabase: con el plan gratis, la exportación desde Perfil es el único respaldo seguro.

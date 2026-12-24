@@ -115,7 +115,7 @@ const Sync=(()=>{
     try{
       const uid=sess.user.id,ow=owner(),first=ow!==uid;
       /* los datos de este celu son de OTRA cuenta: no se mezclan (esa cuenta ya los tiene en su nube) */
-      if(ow&&first){const keep={};['theme','accent','big'].forEach(f=>{if(db.settings[f]!==undefined)keep[f]=db.settings[f];});
+      if(ow&&first){const keep={};['theme','big'].forEach(f=>{if(db.settings[f]!==undefined)keep[f]=db.settings[f];});
         db=normalize({settings:keep});snap=syncKeys(db);Store.save(db);setOwner(uid);render();}
       for(let i=0;i<4;i++){
         const rows=await req('/rest/v1/swole_data?select=data,rev&user_id=eq.'+uid,{auth:true});
@@ -222,28 +222,20 @@ const Sync=(()=>{
   setInterval(()=>{if(sess&&document.visibilityState==='visible')run(false);},120000);
   return{run,schedule,loginGo,logout,fromLink,req,forget:logout,user:()=>sess&&sess.user,token:()=>sess&&sess.access_token,state:st};
 })();
-/* Cuenta VIP: la marca vive en el servidor (app_metadata.vip en Supabase: el usuario no la puede cambiar y viaja en el token).
-   Se lee del usuario de la sesión o, si la sesión guardada es vieja y no la trae, del token. Sin cuenta o sin la marca: false.
-   Hoy desbloquea los colores Oro y Élite; queda lista para lo VIP que venga. */
-function isVip(){try{const u=Sync.user();if(!u)return false;if(u.app_metadata&&u.app_metadata.vip===true)return true;
-  const t=Sync.token();if(!t)return false;const p=t.split('.')[1];if(!p)return false;
-  const j=JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((p.length+3)%4)))));
-  return !!(j&&j.app_metadata&&j.app_metadata.vip===true);}catch(e){return false;}}
 
 /* ============ Inicio ============ */
 applyTheme();
 try{render();}catch(e){console.error(e);}
 /* un error suelto no deja la app muda */
-{let errT=0;window.addEventListener('error',e=>{if(!e.message||!e.filename||e.filename.indexOf(location.origin)!==0||Date.now()-errT<8000)return;errT=Date.now();try{toast('Algo falló. Si se repite, recargá la app.');}catch(x){}});}
+{let errT=0;window.addEventListener('error',e=>{if(!e.message||!e.filename||e.filename.indexOf(location.origin)!==0||Date.now()-errT<8000)return;errT=Date.now();S.lastErr=e.message;try{toast('Algo falló. Si se repite, recargá la app.');}catch(x){}});}
 if(!db.profile)ACTIONS.startOnb();
 /* el resumen de la semana pasada se abre solo una vez por semana */
 setTimeout(()=>{try{if(db.profile&&!S.modal&&!S.m2&&!S.sessOpen){const d=recapData();if(d.n&&db.settings.recapSeen!==d.key)openRecap();}}catch(e){}},1400);
 /* la pantalla de carga se va sola */
 setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),600);}},matchMedia('(prefers-reduced-motion: reduce)').matches?150:1150);
-try{checkAch(true);checkRankUp();checkMissions();}catch(e){}
+try{checkAch(true);checkRankUp();checkRetos();}catch(e){}
 Sync.fromLink();
-Music.fromLink();
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.i==='cmt'){e.preventDefault();ACTIONS.cmtSend(t.dataset.e);}});if(Music.on())Music.poll();
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.i==='cmt'){e.preventDefault();ACTIONS.cmtSend(t.dataset.e);}});
 /* rutina compartida por link */
 try{const q=new URLSearchParams(location.search),rr=q.get('rutina');if(rr){history.replaceState(null,'',location.pathname+location.hash);const o=parseRoutineLink(rr);
   if(o)setTimeout(()=>{if(db.profile){S.modal={t:'rimport',o};render();}else toast('Te pasaron una rutina: creá tu perfil y volvé a abrir el link');},1500);else toast('El link de la rutina está roto');}}catch(e){}

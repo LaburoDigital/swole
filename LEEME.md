@@ -11,11 +11,11 @@ La sirve GitHub Pages desde el repo https://github.com/LaburoDigital/swole (rama
 El proyecto se llama **swole**: https://supabase.com/dashboard/project/couuuvckplstgksanzgr
 
 - **URL Configuration:** Site URL `https://laburodigital.github.io/swole/` y Redirect URL `https://laburodigital.github.io/swole/**`. Así los links de los emails vuelven a la app.
-- **Login:** email + contraseña. Al crear la cuenta llega un email para confirmarla una sola vez; después se entra con la contraseña. "Me olvidé la contraseña" manda un link para elegir una nueva.
+- **Login:** email + contraseña. La cuenta queda lista al crearla ("Confirm email" está apagado en Supabase, verificado el 23/12/2026). "Me olvidé la contraseña" manda un link para elegir una nueva.
 
-**Para que otras personas se puedan registrar:** el email que trae Supabase de fábrica **solo manda a los emails de tu organización** (o sea, a vos), y sin email no pueden confirmar la cuenta. Hay dos caminos:
-- Conectar un servicio de email (por ejemplo Resend, gratis) en Authentication → Emails → SMTP Settings. Es lo recomendado y además permite personalizar los emails.
-- O apagar "Confirm email" en Authentication → Sign In / Providers. Es más fácil, pero cualquiera podría registrarse con un email que no es suyo.
+**Lo que falta: el mail de "Me olvidé la contraseña".** Cualquiera puede crear su cuenta, pero el email que trae Supabase de fábrica **solo manda a los emails de tu organización**, así que a los demás no les llega el link para recuperar la contraseña. Se arregla conectando un servicio de email (por ejemplo Resend, gratis; pide un dominio propio) en Authentication → Emails → SMTP Settings. Después conviene volver a prender "Confirm email".
+
+**Reportes y pedidos:** lo que mandan desde "Reportar un problema" y "Contacto y pedidos" queda en la tabla `swole_report` (Table Editor de Supabase, filtrá `kind = other`). No llega ningún aviso: hay que mirarla.
 
 ## 3. Instalarla en el celular
 - **iPhone (Safari):** abrí el link → Compartir → "Agregar a inicio".
@@ -31,7 +31,7 @@ Después, en la app: Perfil → **Entrar o crear cuenta**. En un celular nuevo, 
 
 ## Cuando cambies algo
 1. Editá lo que haga falta: `index.html` (la página), `app.css` (el diseño) o los archivos de `js/` (el código, en orden: datos, entreno, progreso, extras, camino, pantallas, acciones, tour, sync).
-2. Subí la versión (`swole-v119` → `swole-v120`) con `node tools/version.js 61`: cambia `sw.js` y los `?v=` de `index.html` juntos. Si no la subís, los celulares siguen mostrando la versión vieja.
+2. Subí la versión (`swole-v120` → `swole-v121`) con `node tools/version.js 121`: cambia `sw.js` y los `?v=` de `index.html` juntos. Si no la subís, los celulares siguen mostrando la versión vieja.
 3. Subí los cambios (en 1 o 2 minutos GitHub Pages publica la versión nueva):
    ```bash
    git add -A && git commit -m "Cambios" && git push
@@ -58,14 +58,3 @@ Swole es una web app (PWA). Para las tiendas se "envuelve" con **Capacitor**: es
 ## Foto de comida (gratis, en el celu)
 
 La foto se reconoce en el propio celu con MobileCLIP S0 (23 MB, se baja la primera vez y queda guardado; la foto no sale del celu). La app compara la foto con `data/comida-ia.json`, que tiene cómo "suena" cada alimento de la lista. **Si agregás o cambiás alimentos de la lista**, regenerá ese archivo: `cd tools/ia`, `npm i`, `node comida.js` (las descripciones en inglés están arriba de todo en ese archivo). Para probar con fotos: `node probar.js <carpeta>`. Aprende de cada foto que anotás: guarda en el celu (no en la nube) la huella numérica de cada cosa con lo que elegiste y la porción que comés (`FoodMem`, clave `swole.foodmem`, hasta 300). Si una foto nueva se parece 0,85 o más, propone lo tuyo. Probado con `node probar.js`: describir cada comida de varias formas o usar MobileCLIP S2 (72 MB) no mejoró los aciertos. Si el reconocimiento falla y hay cuenta, se usa la IA del servidor (`swole-food`), que necesita su clave.
-
-## Música (Spotify)
-
-Desde 2026 Spotify solo deja manejar la música desde apps de terceros en "modo desarrollo": **hasta 5 cuentas con Premium**, agregadas a mano por el dueño. Para activarlo:
-
-1. Entrá a developer.spotify.com con tu cuenta (Premium) → **Create app**.
-2. Redirect URI: `https://laburodigital.github.io/swole/` · API: **Web API**.
-3. En **User Management** agregá el mail de cada amigo que lo quiera usar (máximo 5 contando la tuya).
-4. Copiá el **Client ID** (no es secreto) y pegalo en `js/pantallas.js`, en `const SPOTIFY_CLIENT_ID=''`.
-
-Sin eso, el entreno igual tiene el botón para abrir tu app de música (Spotify, YouTube Music o Apple Music).

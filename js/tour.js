@@ -4,11 +4,11 @@
    Primero "Cómo funciona Swole" (lo esencial) y después cada tema a fondo, desde un menú.
    Cada paso: t = pestaña (y sub-pestaña), q = qué resaltar (selector o función), h = título, p = texto. Sin q: tarjeta centrada. */
 const Tour=(()=>{
-  const card=txt=>()=>[...document.querySelectorAll('#view .card,#view .lvl-hero,#view .gen-cta,#view .qgrid')].find(e=>e.textContent.includes(txt));
+  const card=txt=>()=>[...document.querySelectorAll('#view .card,#view .lvl-hero,#view .go-row')].find(e=>e.textContent.includes(txt));
   const nav=v=>'#nav button[data-v="'+v+'"]';
   const go=(tab,extra)=>()=>{if(extra)extra();goTab(tab);render();scArriba();};
   const TOPICS=[
-    ['inicio','Inicio','home','Tu rango, misiones, el entreno de hoy y tu coach'],
+    ['inicio','Inicio','home','El entreno de hoy, tu rango, la temporada y tu día'],
     ['entrenar','Entrenar','dumb','Rutinas, el generador, el entreno en vivo y el calendario'],
     ['nivel','Nivel','rank','Cómo se calcula tu rango, tus ejercicios y la carta'],
     ['nutri','Nutrición','flame','Comidas, foto del plato, calorías y peso'],
@@ -20,7 +20,7 @@ const Tour=(()=>{
       {t:go('inicio'),q:'.lvl-hero',h:'Tu rango general',p:'De Bronce a Élite. Sale de tus mejores marcas de cada grupo muscular, comparadas con gente de tu edad, peso y sexo.'},
       {q:'#nav',h:'Las cuatro secciones',p:'Inicio, Entrenar, Nivel y Nutrición. Tocás o deslizás de costado para pasar de una a otra.'},
       {q:'.fab',h:'El botón del medio',p:'Lo que más usás a un toque: empezar a entrenar, cargar una marca, anotar comida, agua o creatina.'},
-      {t:go('rutinas'),q:card('Armame una rutina'),h:'Rutinas a tu medida',p:'Le decís tu objetivo, tus días, tu tiempo, tu equipo y si tenés alguna lesión, y te arma la semana.'},
+      {t:go('rutinas',()=>{S.rtab='rut';}),q:'.go-row',h:'Empezar y armar rutinas',p:'"Empezar ahora" arranca lo que toca hoy. Con "Nueva" te armo una rutina: le decís tu objetivo, tus días, tu tiempo, tu equipo y si tenés alguna lesión, y te arma la semana.'},
       {t:go('niveles',()=>{S.ntab='res';}),q:'.nv-seg',h:'Tu nivel, ordenado',p:'Resumen, cada ejercicio, tu progreso y tu carta de atleta.'},
       {t:go('nutri'),q:'.meals-card',h:'Comidas y calorías',p:'Anotás lo que comés: buscando, con el código de barras o sacándole una foto al plato.'},
       {t:go('inicio'),q:'#socBtn',h:'Amigos',p:'Rankings justos (ajustados por peso, edad y sexo), torneos y los entrenos de tus amigos.'},
@@ -28,16 +28,16 @@ const Tour=(()=>{
     ],
     inicio:[
       {t:go('inicio'),q:'.lvl-hero',h:'Rango general',p:'Tocá "Ver mi carta" para tu carta de atleta, o "Marca" para cargar un récord y ver cuánto subís.'},
-      {q:'.card.mis',h:'Misiones de la semana',p:'Tres objetivos chicos que se renuevan cada semana. Cumplirlos suma puntos a tu temporada.'},
-      {q:card('Entreno de hoy'),h:'Entreno de hoy',p:'Según qué músculos ya se recuperaron y tu semana. Si tenés una rutina planeada, también aparece el botón abajo para arrancarla.'},
-      {q:'.card.coach',h:'Tu coach',p:'Lee tu historial: te avisa si un ejercicio se estancó, si te falta tirón o piernas, o si venís bárbaro.'},
-      {q:card('Recuperación'),h:'Recuperación',p:'Cada músculo con cuánto le falta para estar listo, según lo que entrenaste y cuánto.'},
-      {q:'.qgrid',h:'Accesos rápidos',p:'Lo de todos los días: agua, creatina, sueño y más.'}
+      {q:'.card.today',h:'Qué hacer hoy',p:'La rutina que planeaste o, si no hay, una sugerida según qué músculos ya se recuperaron.'},
+      {q:'.card.temp',h:'Temporada',p:'Sumás puntos todo el mes por entrenar y mejorar. Tres retos por semana dan puntos extra.'},
+      {q:'.card.dia',h:'Tu día',p:'Sueño, agua y creatina, a un toque.'},
+      {t:go('inicio',()=>{S.masT=1;}),q:'.card.coach',h:'Tu coach',p:'Lee tu historial: te avisa si un ejercicio se estancó, si te falta tirón o piernas, o si venís bárbaro.'},
+      {q:card('Recuperación'),h:'Recuperación',p:'Cada músculo con cuánto le falta para estar listo, según lo que entrenaste y cuánto.'}
     ],
     entrenar:[
       {t:go('rutinas',()=>{S.rtab='rut';}),q:'.zone-seg',h:'Rutinas y Calendario',p:'Arriba elegís entre tus rutinas y el calendario.'},
-      {q:card('Armame una rutina'),h:'El generador',p:'Objetivos, habilidades de calistenia, tiempo por sesión y lesiones. En la vista previa podés tocar cada ejercicio para verlo, cambiarlo o quitarlo.'},
-      {q:card('Programas famosos'),h:'Programas famosos',p:'5×5, PPL, 5/3/1 y más, listos para usar.'},
+      {q:'.go-row',h:'Empezar ahora',p:'Arranca lo que toca hoy: la rutina planeada, la sugerida o un entreno libre.'},
+      {q:()=>document.querySelector('#view [data-a="newrOpen"]'),h:'Nueva rutina',p:'Te la armo yo, elegís un programa famoso (5×5, PPL, 5/3/1), una plantilla o empezás de cero. Al armarla elegís objetivos, habilidades de calistenia, tiempo por sesión y lesiones. En la vista previa podés tocar cada ejercicio para verlo, cambiarlo o quitarlo.'},
       {q:()=>document.querySelector('#view .rcard,#view [data-a="startR"]')?.closest('.card'),h:'Tus rutinas',p:'Empezar, editar o compartir. En el editor arrastrás los ejercicios de la manija para ordenarlos.'},
       {h:'Durante el entreno',p:'Tildás cada serie y arranca el descanso. Mantené apretado un ejercicio para cambiarlo, ver la técnica o quitarlo. "Igual a la anterior" y "Última vez" completan la serie de un toque.',big:'timer'},
       {t:go('cal'),q:'.wkp',h:'Tu semana',p:'Arrastrá una rutina a otro día (o tocala y después tocá el día).'},
@@ -61,7 +61,7 @@ const Tour=(()=>{
     social:[
       {t:go('inicio'),q:'#socBtn',h:'Amigos y torneos',p:'Agregás amigos con su código, ves el ranking por ejercicio y armás torneos de un mes.'},
       {q:'header.top .tools .ib[data-a="cmdOpen"]',h:'Buscador',p:'Encontrá cualquier ejercicio, pantalla o acción escribiendo.'},
-      {q:'#avatarSlot',h:'Tu perfil',p:'Tus datos, tu semana y deportes, el color de la app, recordatorios, copia de seguridad y preferencias.'},
+      {q:'#avatarSlot',h:'Tu perfil',p:'Tus datos, tu semana y deportes, recordatorios, reportar un problema, copia de seguridad y preferencias.'},
       {t:go('perfil'),q:card('Preferencias'),h:'Preferencias',p:'Vibración, modo una mano (botones abajo) y menos animaciones.'}
     ]
   };
@@ -75,14 +75,18 @@ const Tour=(()=>{
     S.modal=null;S.m2=null;S.picker=null;S.sessOpen=false;render();
     st={name,i:0};document.documentElement.classList.add('touring');requestAnimationFrame(()=>cont.classList.add('on'));show();
   }
-  function end(){const c=el();db.settings.tourSeen=1;save();st=null;document.documentElement.classList.remove('touring');if(c){c.classList.remove('on');setTimeout(()=>{if(!st)c.remove();},300);}goTab('inicio');render();scArriba();}
+  function end(){const c=el();db.settings.tourSeen=1;save();st=null;S.masT=0;document.documentElement.classList.remove('touring');if(c){c.classList.remove('on');setTimeout(()=>{if(!st)c.remove();},300);}goTab('inicio');render();scArriba();}
   function show(){
     const steps=T[st.name],s=steps[st.i];if(!s){if(st.name==='main')return end();st={name:'main',i:T.main.length-1};return show();}
     if(s.t)s.t();
     const target=typeof s.q==='function'?s.q():s.q?document.querySelector(s.q):null;
     if(target&&!target.closest('#nav,header.top')){const r=target.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-140)target.scrollIntoView({block:r.height>innerHeight*.6?'start':'center',behavior:calmMotion()?'auto':'smooth'});}
-    setTimeout(()=>place(s,target),target?380:30);
+    const quieto=target?Promise.all([wait(380),...entrando(target)]):wait(30);
+    quieto.then(()=>{if(st&&T[st.name][st.i]===s)place(s,target);});
   }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  /* las animaciones que mueven lo resaltado (hasta 1 s): si se mide antes, el recuadro queda corrido */
+  const entrando=t=>t.getAnimations?document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.contains&&a.effect.target.contains(t)&&a.effect.getComputedTiming().endTime<1000).map(a=>Promise.race([a.finished.catch(()=>{}),wait(1000)])):[];
   function place(s,target){
     const c=el();if(!c||!st)return;const sp=c.querySelector('.t-spot'),cd=c.querySelector('.t-card'),steps=T[st.name],n=steps.length;
     let r=target&&target.getBoundingClientRect();if(r&&(!r.width||!r.height))r=null;

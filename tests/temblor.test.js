@@ -133,7 +133,9 @@ test('v109 (Juan en el iPhone instalado): sin View Transitions al cambiar de pes
   const ext = JS.find(([f]) => f === 'js/extras.js')[1], i = ext.indexOf('function navTo('), j = ext.indexOf('\n}', i);
   assert.doesNotMatch(ext.slice(i, j), /startViewTransition\(/, 'la foto de la barra perdía el desenfoque y cambiaba de forma');
   const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /#view,\.nav\{view-transition-name:none\}/);
+  /* v120: se sacó también el CSS que las apagaba; nadie las usa */
+  for (const [f, src] of JS) assert.doesNotMatch(src, /startViewTransition\(/, f);
+  assert.doesNotMatch(css, /view-transition/, 'sin restos de View Transitions');
   /* v110: la app entra en la ventana (estirarla más allá cortaba la barra en el iPhone instalado); con la ventana corta, la barra se apoya en el borde */
   assert.match(css, /#app\{position:fixed;top:0;left:0;right:0;height:100%\}/, 'la app ocupa la ventana, sin estirarse');
   assert.doesNotMatch(css, /--falta/, 'sin estirar la app más allá de la ventana');

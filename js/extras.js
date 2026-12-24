@@ -1,6 +1,5 @@
 'use strict';
 /* ============ Navegación moderna ============ */
-const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAB_ORDER=['inicio','entrenar','niveles','nutri'];
 /* SW-10 (temblor-raiz.md): la página scrollea en #scroller, nunca la ventana */
 function SC(){return document.getElementById('scroller')||document.scrollingElement;}
@@ -104,6 +103,7 @@ function cmdItems(){
     {g:'Acciones',i:'drop',n:'+1 vaso de agua',a:'water',v:'1',k:'agua tomar'},
     {g:'Acciones',i:'pill',n:db.creatine[t]?'Creatina: ya la tomaste hoy':'Tomé creatina',a:'creaToggle',v:t,k:'creatina'},
     {g:'Acciones',i:'cal',n:'Resumen de la semana',a:'recapOpen',k:'resumen semana recap'},
+    {g:'Acciones',i:'flag',n:'Reportar un problema',a:'contactOpen',v:'bug',k:'reportar problema error bug falla ayuda soporte contacto'},
     {g:'Acciones',i:effTheme()==='dark'?'sun':'moon',n:effTheme()==='dark'?'Pasar a tema claro':'Pasar a tema oscuro',a:'theme',k:'tema oscuro claro modo'},
     {g:'Pantallas',i:'home',n:'Inicio',a:'tab',v:'inicio',k:'inicio home'},
     {g:'Pantallas',i:'dumb',n:'Rutinas',a:'tab',v:'rutinas',k:'rutinas entrenar'},
@@ -147,7 +147,7 @@ function cmdRun(i){
 }
 function cmdMove(d){const m=S.modal;if(!m||!m.its||!m.its.length)return;m.i=(m.i+d+m.its.length)%m.its.length;const l=$('#cmdList');if(l){l.innerHTML=cmdList(m);const on=l.querySelector('.cmd-it.on');if(on)on.scrollIntoView({block:'nearest'});}}
 
-/* ============ Misiones semanales y racha por semana ============ */
+/* ============ Retos de la semana (suman a la temporada) y racha por semana ============ */
 const weekStart=d=>{d=d||today();const w=(parseK(d).getDay()+6)%7;return addDays(d,-w);};
 const weekTarget=()=>{const g=weekGymDays().length;return Math.max(1,g||db.settings.weekGoal||3);};
 const trainDays=(a,b)=>new Set(db.logs.filter(l=>l.date>=a&&l.date<=b).map(l=>l.date)).size;
@@ -159,7 +159,7 @@ function weekStreak(){
   return n;
 }
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function missions(){
+function retos(){
   const ws=weekStart(),we=addDays(ws,6),inW=d=>d&&d>=ws&&d<=we,T=weekTarget();
   const logs=db.logs.filter(l=>inW(l.date)),ev=(db.settings.ev||[]).filter(e=>inW(e.d));
   const sets={};Object.keys(GROUPS).forEach(g=>sets[g]=0);
@@ -186,22 +186,17 @@ function missions(){
   const r=hashStr(ws+(db.profile&&db.profile.nick||'')),pick=pool.map((x,k)=>({x,k:hashStr(r+':'+x.id)})).sort((a,b)=>a.k-b.k).slice(0,2).map(o=>o.x);
   return[{id:'days',i:'cal',n:'Entrená '+T+(T===1?' día':' días'),goal:T,cur:trainDays(ws,we),p:40}].concat(pick).map(m=>Object.assign(m,{done:m.cur>=m.goal,ws}));
 }
-/* cuando cumplís una misión: novedad + puntos de temporada (una sola vez por semana) */
-function checkMissions(){
+/* cuando cumplís un reto: novedad + puntos de temporada (una sola vez por semana). 'mis' y misDone conservan el nombre viejo: así los
+   puntos ya ganados y las novedades de tus amigos siguen valiendo */
+function checkRetos(){
   if(!db.profile)return;
-  const ms=missions(),ws=ms[0].ws,dn=db.settings.misDone||{};
+  const ms=retos(),ws=ms[0].ws,dn=db.settings.misDone||{};
   const got=dn[ws]||[];let fresh=[];
   ms.forEach(m=>{if(m.done&&!got.includes(m.id)){got.push(m.id);fresh.push(m);addEv({k:'mis',n:m.n,p:m.p});}});
   if(!fresh.length)return;
   Object.keys(dn).forEach(k=>{if(k<addDays(ws,-35))delete dn[k];});
   dn[ws]=got;db.settings.misDone=dn;save();
-  setTimeout(()=>{toast('Misión cumplida: '+fresh[0].n+' (+'+fresh[0].p+' pts)');confetti(30);},700);
-}
-function missionsCard(){
-  if(!db.profile)return '';
-  const ms=missions(),left=7-((new Date().getDay()+6)%7),dn=ms.filter(m=>m.done).length;
-  return '<div class="card mis"><div class="hd"><div><span class="lh-k">Misiones de la semana</span><h3>'+dn+' de '+ms.length+' cumplidas</h3><span class="mut sm-t">'+(left>1?'Se renuevan en '+left+' días':'Se renuevan mañana')+' · suman puntos a tu temporada</span></div></div>'+
-   ms.map(m=>'<div class="mi'+(m.done?' done':'')+'"><span class="mi-ic">'+ic(m.done?'check':m.i,16)+'</span><span class="grow"><b>'+esc(m.n)+'</b><span class="bar"><i style="width:'+Math.round(Math.min(1,m.cur/m.goal)*100)+'%"></i></span></span><span class="mi-p">'+(m.done?'+'+m.p:Math.min(m.cur,m.goal)+'/'+m.goal)+'</span></div>').join('')+'</div>';
+  setTimeout(()=>{toast('Reto cumplido: '+fresh[0].n+' (+'+fresh[0].p+' pts)');confetti(30);},700);
 }
 
 /* ============ Bloques de 4 semanas con descarga ============ */

@@ -262,7 +262,7 @@ const SYNC_MAP=['creatine','water','ach'];
 /* perfil, calendario y ajustes se unen campo por campo (antes iban en bloque: cambiar el descanso en un celu pisaba el apodo cambiado en otro) */
 const SYNC_FIELDS=['profile','plan','settings'];
 /* cosas de ESTE dispositivo que no viajan a la nube: suscripción a avisos, publicaciones en cola, cachés */
-const LOCAL_SET=['push','postQ','frCount','lastBackup'];
+const LOCAL_SET=['push','postQ','frCount','lastBackup','homeMore'];
 function syncKeys(d){
   const m={};
   for(const c in SYNC_COLL){const k=SYNC_COLL[c];(d[c]||[]).forEach(x=>{if(x&&x[k]!=null)m[c+':'+x[k]]=JSON.stringify(x);});}

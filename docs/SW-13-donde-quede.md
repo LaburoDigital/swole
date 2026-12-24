@@ -1,3 +1,5 @@
+> Nota histórica del muñeco 3D (v105 a v114). El estado actual de la app está en `DONDE-QUEDE.md`, en la raíz; el muñeco se está rehaciendo en el repo `LaburoDigital/swole-3d`.
+
 # SW-13 (macaco 3D, v105): dónde quedé
 
 Se trabaja solo, sin equipo de sesiones ni vigía. Si se corta, leer esta nota y seguir desde "Sigue".

@@ -92,12 +92,6 @@ async function exportData(){
     }
   }catch(e){if(e&&e.name==='AbortError')return;}
   try{
-    if(window.claude&&claude.use){
-      const dl=await claude.use('downloads');
-      if(dl){await dl.save({filename:name,data:json});toast('Archivo listo: '+name);return;}
-    }
-  }catch(e){if(e&&e.code==='declined')return;}
-  try{
     const b=new Blob([json],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
     a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
     db.settings.lastBackup=today();save();
@@ -187,7 +181,7 @@ const ACTIONS={
     d.step='reveal';renderModal();
     setTimeout(()=>{const bi=document.querySelector('.rv-bar i');if(bi)bi.style.width=bi.dataset.to+'%';},900);
     if(L>(L0==null?-1:L0)&&L>=0)setTimeout(()=>{confetti(L0!=null&&L0>=0?70:40);buzz([30,60,30,60,120]);},950);
-    checkGoals();checkAch();checkRankUp(2800);checkMissions();
+    checkGoals();checkAch();checkRankUp(2800);checkRetos();
   },
   /* borra un registro del historial: una marca entera, o las series de ese ejercicio en ese entreno (con Deshacer) */
   delRec(v){const[lid,ex]=v.split('|');const ti=db.tests.findIndex(t=>t.id===lid);
@@ -207,8 +201,6 @@ const ACTIONS={
   ntab(v){S.ntab=v;render();scArriba();},
   exMet(v){S.exM=v;renderModal();},
   rankTog(v){const s=db.settings,l=(s.noRank||[]).slice(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);s.noRank=l;save();render();toast(i>=0?'Vuelve a contar para tu nivel':'Ya no cuenta para tu nivel');},
-  delTest(v){S.m2={t:'confirm',title:'Borrar marca',msg:'Se borra esta marca. Tu nivel en este ejercicio se recalcula.',act:'delTestGo',arg:v,ok:'Borrar'};render();},
-  delTestGo(v){db.tests=db.tests.filter(t=>t.id!==v);S.m2=null;save();render();toast('Marca borrada');checkRankUp();},
   cardOpen(){S.cardBack=false;S.modal={t:'carta'};render();},
   cardFlip(){if(S.flipBlock)return;S.cardBack=!S.cardBack;const c=document.querySelector('.cflip');if(c)c.classList.toggle('flipped',S.cardBack);buzz(10);},
   cardShare(){shareCard();},
@@ -324,7 +316,6 @@ const ACTIONS={
     setTimeout(()=>{const w=document.querySelector('.msheet .wdays'),s=w&&w.closest&&w.closest('.msheet');if(s&&s.scrollTo)s.scrollTo({top:s.scrollHeight,behavior:'smooth'});},60);},
   weekDay(v){const p=db.profile;if(!p)return;p.week=p.week||{};const w=p.week[v]=p.week[v]||{};w.gym=w.gym?'':(w.act?'ask':'solo');save();render();},
   weekGym(v){const[d,g]=v.split('|'),p=db.profile;p.week=p.week||{};const w=p.week[d]=p.week[d]||{};w.gym=g;save();render();},
-  onbSport(v){const d=S.modal.d;d.sports=d.sports||[];if(!v)d.sports=[];else{const i=d.sports.indexOf(v);if(i>=0)d.sports.splice(i,1);else d.sports.push(v);}renderModal();},
   delLog(v){const i=db.logs.findIndex(l=>l.id===v);if(i<0)return;const l=db.logs.splice(i,1)[0];if(S.modal&&S.modal.t==='logedit')S.modal=null;save();render();buzz(10);
     toast('Entrenamiento borrado',()=>{db.logs.splice(Math.min(i,db.logs.length),0,l);save();render();});},
   delLogGo(v){db.logs=db.logs.filter(l=>l.id!==v);S.m2=null;if(S.modal&&S.modal.t==='logedit')S.modal=null;save();render();},
@@ -423,15 +414,21 @@ const ACTIONS={
   blockAsk(){const m=S.m2;S.m2={t:'confirm',title:'Bloquear a '+(m.nick||'esta persona'),msg:'Dejan de ser amigos, se borran las solicitudes y los torneos que comparten, y no te puede volver a agregar. No recibe ningún aviso.',act:'blockGo',arg:m.id,ok:'Bloquear'};render();},
   blockGo(v,el){const id=el&&el.dataset.v||v;S.m2=null;Social.block(id).then(()=>{render();toast('Bloqueado');}).catch(e=>toast(Social.errTxt(e)));},
   reportOpen(){const m=S.m2,[kind,ref]=(m.ctx||'').split('|');S.m2={t:'report',d:{target:m.id,nick:m.nick,kind:kind==='post'||kind==='comment'?kind:'user',ref:ref||null,reason:'',note:'',blk:true}};render();},
-  contactOpen(){S.m2={t:'report',d:{kind:'other',reason:'otro',note:''}};render();},
+  contactOpen(v){S.m2={t:'report',d:{kind:'other',reason:'otro',note:'',bug:v==='bug'?1:0}};render();},
+  /* sin cuenta el servidor no recibe reportes: se comparte (o se copia) el texto */
+  reportShare(){const d=S.m2&&S.m2.d;if(!d)return;if(!String(d.note||'').trim())return toast('Contanos qué pasó');
+    const text='Problema en Swole\n'+repNote(d),ok=()=>{S.m2=null;render();};
+    if(navigator.share)navigator.share({text}).then(ok).catch(()=>{});
+    else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{ok();toast('Reporte copiado: pegalo en un mensaje');}).catch(()=>toast('No se pudo copiar'));
+    else toast('Este navegador no deja compartir');},
   repReason(v){S.m2.d.reason=v;renderModal();},
   repBlk(v,el){S.m2.d.blk=!!(el&&el.checked);},
   reportGo(){const d=S.m2&&S.m2.d;if(!d||d.busy)return;
     if(!d.reason)return toast('Elegí qué pasa');
-    if(d.kind==='other'&&!String(d.note||'').trim())return toast('Escribí tu mensaje');
+    if(d.kind==='other'&&!String(d.note||'').trim())return toast(d.bug?'Contanos qué pasó':'Escribí tu mensaje');
     d.busy=true;renderModal();
-    Social.report(d).then(()=>d.blk&&d.target?Social.block(d.target):null).then(()=>{S.m2=null;render();
-      toast(d.kind==='other'?'Mensaje enviado. Te respondemos al mail de tu cuenta.':'Denuncia enviada. Gracias por avisar'+(d.blk?': también lo bloqueaste':''));})
+    Social.report(Object.assign({},d,{note:repNote(d)})).then(()=>d.blk&&d.target?Social.block(d.target):null).then(()=>{S.m2=null;render();
+      toast(d.bug?'Reporte enviado. ¡Gracias!':d.kind==='other'?'Mensaje enviado. Te respondemos al mail de tu cuenta.':'Denuncia enviada. Gracias por avisar'+(d.blk?': también lo bloqueaste':''));})
      .catch(e=>{d.busy=false;renderModal();toast(Social.errTxt(e));});},
   blockedOpen(){S.m2={t:'blocked',list:null};render();Social.blocked().then(l=>{if(S.m2&&S.m2.t==='blocked'){S.m2.list=l;renderModal();}}).catch(e=>toast(Social.errTxt(e)));},
   unblock(v){Social.unblock(v).then(()=>{if(S.m2&&S.m2.list)S.m2.list=S.m2.list.filter(r=>r.user_id!==v);renderModal();toast('Desbloqueado');}).catch(e=>toast(Social.errTxt(e)));},
@@ -466,15 +463,13 @@ const ACTIONS={
     if(!items.length)return toast('La rutina no trae ejercicios válidos');
     db.routines.push({id:uid(),name:o.n,days:[],since:today(),items,rest:Math.min(600,Math.max(30,+o.r||90))});
     S.modal=null;goTab('rutinas');save();render();confetti(30);toast('Rutina agregada: elegí qué días hacerla en Editar');},
-  accent(v){const a=ACCENTS.find(x=>x[0]===v);if(a&&a[4]&&!isVip()&&frCount()<a[4])return toast('Se desbloquea con '+a[4]+(a[4]===1?' amigo':' amigos')+' en Swole. Tocá "Invitá amigos".');db.settings.accent=v;save();applyTheme();render();},
-  invite(){if(Social.on())return ACTIONS.socShare();ACTIONS.socOpen('list');toast('Activá Amigos y compartí tu código');},
   plOpen(){S.modal={t:'pl'};render();},
   plPlanGo(){S.modal=null;ACTIONS.genOpen();const d=S.m2&&S.m2.d;if(d){d.goals=['pl'];d.step=1;renderModal();}},
   soon(){toast('Próximamente: lo estamos armando');},
   jOpen(){S.modal={t:'joints'};render();},
   jSave(v){const i=document.querySelector('[data-jt="'+v+'"]'),n=parseFloat(String(i&&i.value||'').replace(',','.'));
     if(!(n>0&&n<1000))return toast('Poné tu resultado (un número)');
-    db.tests.push({id:uid(),date:today(),ex:v,kg:0,reps:Math.round(n*10)/10});save();renderModal();toast('Guardado');checkMissions();},
+    db.tests.push({id:uid(),date:today(),ex:v,kg:0,reps:Math.round(n*10)/10});save();renderModal();toast('Guardado');checkRetos();},
   jPick(v){const a=db.settings.jz=db.settings.jz||[],i=a.indexOf(v);if(i>=0)a.splice(i,1);else{if(a.length>=3)return toast('Elegí hasta 3 zonas');a.push(v);}
     if(db.settings.jointBlock)jApplyBlock(true);else save();renderModal();},
   jBlock(v){jApplyBlock(v==='1');renderModal();toast(v==='1'?'Listo: tus rutinas arrancan con el bloque de articulaciones':'Bloque quitado de tus rutinas');},
@@ -514,9 +509,6 @@ const ACTIONS={
     S.m2=null;goTab('rutinas');S.rtab='rut';save();render();confetti(40);toast('Listo: '+p.n+' en tu semana');checkAch();},
   musPick(){S.m2={t:'music'};render();},
   musSet(v){db.settings.musicApp=v;save();S.m2=null;render();const a=MUSIC_APPS.find(x=>x[0]===v);if(a)toast('Listo: '+a[1]);},
-  musConnect(){Music.connect();},
-  musOff(){Music.off();S.m2=null;render();toast('Spotify desconectado');},
-  musCtl(v){Music.ctl(v);},
   bigTog(){db.settings.big=!db.settings.big;S.bigE=null;save();render();toast(db.settings.big?'Modo grande: una serie a la vez':'Lista completa');},
   bigNav(v){const n=db.active.entries.length;S.bigE=clamp(bigCur()+(+v),0,n-1);renderSess();const s=document.querySelector('.sess');if(s)s.scrollTop=0;},
   sleepSet(v){db.settings.sleep=db.settings.sleep||{};const t=today();if(+v)db.settings.sleep[t]=+v;else delete db.settings.sleep[t];
@@ -534,7 +526,7 @@ const ACTIONS={
   skMarkStep(v){const i=$('#skMarkN'),m=S.m2;m.n=Math.max(1,(parseInt(i&&i.value,10)||m.n)+(+v));renderModal();},
   skMarkSave(){const i=$('#skMarkN'),m=S.m2,st0=cardStats(),n=Math.round(+String(i?i.value:m.n).replace(',','.'));if(!(n>0))return toast('Poné cuánto hacés');
     const f=findNode(m.id);if(!f)return;const node=f.b.nodes[f.i],was=nodeDone(f.b,f.i);
-    db.tests.push({id:uid(),date:today(),ex:m.id,kg:0,reps:Math.min((exById(m.id)||{}).time?900:200,n)});save();S.m2=null;render();checkMissions();try{checkGoals();checkAch();checkRankUp(2200);}catch(e){}Social.schedule();
+    db.tests.push({id:uid(),date:today(),ex:m.id,kg:0,reps:Math.min((exById(m.id)||{}).time?900:200,n)});save();S.m2=null;render();checkRetos();try{checkGoals();checkAch();checkRankUp(2200);}catch(e){}Social.schedule();
     const now=nodeDone(f.b,f.i),nx=f.b.nodes[f.i+1];
     const cu=cardDiff(st0,cardStats()),ct=ATTRS.filter(([k])=>cu[k]).map(([k])=>'+'+cu[k]+' '+k).join(' · ');
     if(now&&!was){confetti(40);toast('¡Dominada!'+(ct?' '+ct+'.':'')+(nx?' Se desbloqueó '+shortN(nx.ex.n):' Terminaste la rama'));if(nx&&S.modal&&S.modal.t==='tree'){S.modal.sel=nx.id;renderModal();}}
@@ -561,7 +553,6 @@ const ACTIONS={
     Ac.entries.splice(i,1);save();renderSess();buzz(10);
     toast('Quitaste '+(ex?ex.n:'el ejercicio'),()=>{if(db.active!==Ac)return;Ac.entries.splice(Math.min(i,Ac.entries.length),0,en);save();renderSess();});},
   moveDown(v,el){const Es=db.active.entries,i=+el.dataset.e;if(i<Es.length-1){Es.splice(i+1,0,Es.splice(i,1)[0]);save();renderSess();}},
-  delEntryGo(v){S.m2=null;if(db.active&&db.active.entries[+v]){db.active.entries.splice(+v,1);save();}render();},
   setW(v,el){const s=db.active.entries[+el.dataset.e].sets[+el.dataset.s];s.w=s.w?0:1;save();sessPatch([+el.dataset.e]);},
   moveEntry(v,el){const a=db.active.entries,i=+el.dataset.e;if(i>0){const t=a[i];a[i]=a[i-1];a[i-1]=t;save();renderSess();}},
   replEx(v,el){S.picker={target:'replace',idx:+el.dataset.e,q:'',g:''};renderPicker();},
@@ -570,7 +561,6 @@ const ACTIONS={
   platesUse(){const d=S.m2.d,en=db.active&&db.active.entries[d.e];if(en)en.sets.forEach(s=>{if(!s.done)s.kg=+d.kg||0;});S.m2=null;save();render();toast('Peso puesto en las series que faltan');},
   genOpen(){const ov=overall();S.m2={t:'gen',d:{step:1,sports:[],sdays:[],goals:genGoals0(),skills:genSkills0(),min:(db.settings.gen&&db.settings.gen.min)||60,days:3,inj:(db.settings.gen&&db.settings.gen.inj||[]).slice(),eq:'gym',lvl:!ov||ov.L<6?'beg':ov.L<12?'int':'adv',plan:null,seed:0,replace:true}};render();},
   genTog(v,el){const a=S.m2.d[el.dataset.f];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);if(!S.m2.d.sports.length)S.m2.d.sdays=[];renderModal();},
-  genSD(v){const a=S.m2.d.sdays,n=+v,i=a.indexOf(n);if(i>=0)a.splice(i,1);else a.push(n);renderModal();},
   genGoal(v){let g=S.m2.d.goals;
     /* powerlifting arma su propia semana: no se mezcla con los otros objetivos */
     if(v==='pl'&&!g.includes('pl')){S.m2.d.goals=['pl'];renderModal();toast('Powerlifting arma su propia semana (con accesorios incluidos)');return;}
@@ -620,6 +610,10 @@ const ACTIONS={
   pgrp(v){S.picker.g=v;$('#pg').innerHTML=pickChips();$('#pres').innerHTML=pickResults();},
   rtab(v){S.rtab=v;render();},
   grp(v){S.grp=v==='Todos'?'':v;render();},
+  /* un solo lugar para crear rutinas */
+  newrOpen(){S.modal={t:'newr'};render();},
+  newrGo(v){S.modal=null;ACTIONS[v]();},
+  homeMore(){db.settings.homeMore=!db.settings.homeMore;S.masT=0;save();render();},
   newR(){S.modal={t:'routine',d:{id:null,name:'',days:[],items:[]}};render();},
   editR(v){const r=db.routines.find(x=>x.id===v);if(!r)return;S.modal={t:'routine',d:JSON.parse(JSON.stringify(r))};render();},
   rDay(v){const d=S.modal.d,n=+v;d.days=d.days.includes(n)?d.days.filter(x=>x!==n):d.days.concat(n);renderModal();},
@@ -647,7 +641,7 @@ const ACTIONS={
     Object.keys(db.plan).forEach(k=>{db.plan[k]=db.plan[k].filter(x=>x!==v);if(!db.plan[k].length)delete db.plan[k];});
     S.m2=null;S.modal=null;save();render();toast('Rutina eliminada');
   },
-  addTpl(v){const t=TPL[+v];newRoutineFrom(t.name,t.items);render();toast('Rutina agregada: '+t.name);},
+  addTpl(v){const t=TPL[+v];newRoutineFrom(t.name,t.items);S.modal=null;render();toast('Rutina agregada: '+t.name);},
   exInfo(v){if(S.picker){S.picker.view=v;renderPicker();return;}S.modal={t:'ex',id:v};render();},
   pickView(v){S.picker.view=v;renderPicker();},
   pickBack(){S.picker.view=null;renderPicker();},

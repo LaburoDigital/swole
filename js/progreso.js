@@ -297,18 +297,6 @@ function todayPlan(seed){
   if(dM.type==='match')why='Mañana tenés '+actName(dM).toLowerCase()+': nada de piernas pesadas';
   return fitTime({name:'Hoy: '+T.n,items:its,rest:GEN_GOALS[primGoal(gs)].rest||120,why},(db.settings.gen&&db.settings.gen.min)||0);
 }
-function todayCard(){
-  if(!db.profile)return '';
-  const t=today(),dT=dayInfo(new Date().getDay());
-  if(dT.type==='match'||plannedFor(t).length||doneOn(t).length)return '';
-  /* v114 (Juan: "Inicio me muestra el entreno del día y no tengo rutinas"): sin rutinas, Inicio ofrece armar una (el entreno libre sigue en el +) */
-  if(!db.routines.length)return '<div class="card today"><div class="hd"><div class="grow"><span class="lh-k">Tu rutina</span><h3>Todavía no tenés una rutina</h3><span class="mut sm-t">Te la armo según tu objetivo, tus días y tu equipo.</span></div></div>'+
-   '<div class="row" style="gap:8px;margin-top:12px"><button class="btn pri grow" data-a="genOpen">'+ic('bolt',16)+' Armame una rutina</button></div></div>';
-  const pl=todayPlan(S.todaySeed||0);if(!pl.items.length)return '';
-  return '<div class="card today"><div class="hd"><div class="grow"><span class="lh-k">Entreno de hoy</span><h3>'+esc(pl.name.replace('Hoy: ',''))+'</h3><span class="mut sm-t">'+esc(pl.why)+'</span></div>'+miniMap(mapOfRoutine(pl)).replace('mini','mini" style="width:54px')+'</div>'+
-   '<div class="td-list">'+pl.items.map(it=>{const ex=exById(it.ex);return '<div class="rowline"><span>'+esc(ex.n)+(it.warm?' <span class="tag" style="font-size:10.5px">+'+it.warm+' de calentamiento</span>':'')+'</span><span class="mut">'+it.sets+' × '+it.reps+(ex.time?' s':'')+'</span></div>';}).join('')+'</div>'+
-   '<div class="row" style="gap:8px;margin-top:12px"><button class="btn pri grow" data-a="todayGo">'+ic('play',16)+' Empezar</button><button class="btn" data-a="todayAlt">'+ic('swap',16)+' Otra opción</button></div></div>';
-}
 
 /* ============ Resumen para compartir ============ */
 async function pngShare(svg,name,title){
@@ -597,7 +585,6 @@ function compScore(c){
   if(c.metric==='sets')return logs.reduce((s,l)=>s+l.entries.reduce((t,en)=>t+en.sets.filter(x=>!x.w).length,0),0);
   return (db.settings.ev||[]).filter(e=>e.d&&e.d>=a&&e.d<=b).reduce((p,e)=>p+(e.k==='mis'?(+e.p||0):e.k!=='w'&&SEASON_PTS[e.k]?SEASON_PTS[e.k]:0),days*SEASON_PTS.w);
 }
-const SK_IDS=()=>[].concat(...TREE.map(b=>b.ids.map(s=>s.split(':')[0])));
 function skillsMastered(){const out=[];branches().forEach(b=>b.nodes.forEach((n,i)=>{if(bestRep(n.id)>=n.t)out.push(n.id);}));return out;}
 /* lo que ven tus amigos: rangos y niveles (ya ajustados por tu peso, edad y sexo), nunca tu peso, edad ni mail */
 function publicSummary(){
@@ -611,7 +598,7 @@ function publicSummary(){
 function afterSocial(){
   try{
     const fc=S.social.friends.length,was=db.settings.frCount||0;
-    if(fc!==was){db.settings.frCount=fc;save();const un=ACCENTS.filter(a=>a[4]&&a[4]>was&&a[4]<=fc);if(un.length)setTimeout(()=>{toast('Desbloqueaste el color '+un.map(a=>a[1]).join(' y ')+': elegilo en Perfil');confetti(40);},600);}
+    if(fc!==was){db.settings.frCount=fc;save();}
     /* ¿alguien te pasó en la temporada? */
     const rows=rankRows('season'),i=rows.findIndex(x=>x.me),m=monthKey(),old=db.settings.seasonPos;
     if(i>=0){if(old&&old.m===m&&i>old.i&&rows[i-1]&&rows[i-1].v>0)db.settings.seasonPass={m,by:rows[i-1].r.nick||'Un amigo',seen:0};db.settings.seasonPos={m,i};save();}
@@ -779,7 +766,7 @@ const evTxt=e=>{const ex=e.x?exById(e.x):null,n=ex?shortN(ex.n):'';
    :e.k==='rank'?'subió a <b style="color:'+lvlColor(e.L)+'">'+lvlName(e.L)+'</b> de rango general'
    :e.k==='sk'?'dominó '+n
    :e.k==='ach'?'desbloqueó el logro "'+esc(e.n||'')+'"'
-   :e.k==='mis'?'cumplió la misión "'+esc(e.n||'')+'"':'';};
+   :e.k==='mis'?'cumplió el reto "'+esc(e.n||'')+'"':'';};
 const evIc=k=>({w:'dumb',pr:'trophy',up:'up',rank:'crown',sk:'acro',ach:'medal',mis:'flag'})[k]||'spark';
 const plu=(n,a,b)=>n+' '+(n===1?a:b);
 const dayAgo=d=>{const n=Math.round((parseK(today())-parseK(d))/864e5);return n<=0?'hoy':n===1?'ayer':n<7?'hace '+n+' días':shortDate(parseK(d).getTime());};
@@ -824,7 +811,7 @@ function friendsHTML(m){
     const rows=rankRows('season'),d0=new Date(),left=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate()-d0.getDate();
     body=compsHTML(sv)+'<h4 class="soc-h">Temporada del mes</h4><p class="mut sm-t" style="margin:-4px 0 10px">Un torneo con todos tus amigos que arranca de cero cada mes.</p><div class="soc-season"><span class="lh-k">Temporada de '+MESES[d0.getMonth()]+'</span><b>'+(left?'Quedan '+left+' días':'Último día')+'</b></div>'+
      '<div class="lb">'+rows.map((x,i)=>{const s=(x.r.data||{}).season||{};return '<button class="lb-r'+(x.me?' me':'')+(i<3&&x.v>0?' top'+(i+1):'')+'" data-a="socCard" data-v="'+x.r.user_id+'"><span class="lb-n">'+(i+1)+'</span><span class="grow"><b>'+esc(x.r.nick||'Atleta')+(x.me?' <span class="tag">vos</span>':'')+'</b><small class="mut">'+plu(+s.w||0,'entreno','entrenos')+' · '+plu(+s.pr||0,'récord','récords')+' · '+plu((+s.up||0)+(+s.rank||0),'subida','subidas')+'</small></span><span class="lb-v"><b>'+nf(+x.v||0)+'</b> pts</span></button>';}).join('')+'</div>'+
-     '<details class="why"><summary>¿Cómo se suman puntos?</summary><div class="mut sm-t"><p>Entreno (uno por día): '+SEASON_PTS.w+' · Misiones semanales: 20 a 40 cada una · Récord: '+SEASON_PTS.pr+' · Subir de nivel en un ejercicio: '+SEASON_PTS.up+' · Dominar una habilidad: '+SEASON_PTS.sk+' · Subir de rango general: '+SEASON_PTS.rank+' · Logro: '+SEASON_PTS.ach+'.</p><p>Gana el que más progresa en el mes, no el más fuerte: el que recién empieza puede ganarle a cualquiera. Cada mes arranca de cero.</p></div></details>'+nf0;
+     '<details class="why"><summary>¿Cómo se suman puntos?</summary><div class="mut sm-t"><p>Entreno (uno por día): '+SEASON_PTS.w+' · Retos de la semana: 20 a 40 cada uno · Récord: '+SEASON_PTS.pr+' · Subir de nivel en un ejercicio: '+SEASON_PTS.up+' · Dominar una habilidad: '+SEASON_PTS.sk+' · Subir de rango general: '+SEASON_PTS.rank+' · Logro: '+SEASON_PTS.ach+'.</p><p>Gana el que más progresa en el mes, no el más fuerte: el que recién empieza puede ganarle a cualquiera. Cada mes arranca de cero.</p></div></details>'+nf0;
   }else if(tab==='feed'){
     body=feedHTML(sv)+nf0;
   }else{
@@ -947,7 +934,7 @@ function compNewHTML(m){
   const quien='<div class="field"><span>'+(m.duel?'¿A quién?':'¿Con quién?')+'</span><div class="chips" style="flex-wrap:wrap">'+fr.map(r=>'<button class="chip '+(m.mem.includes(r.user_id)?'on':'')+'" data-a="compMem" data-v="'+r.user_id+'" aria-pressed="'+m.mem.includes(r.user_id)+'">'+(m.mem.includes(r.user_id)?ic('check',13)+' ':'')+esc(r.nick||'Atleta')+'</button>').join('')+'</div></div>',riv=m.duel&&fr.find(r=>r.user_id===m.mem[0]);
   return (m.duel?quien:'<label class="field">Nombre<input id="cmpName" type="text" maxlength="40" value="'+esc(m.name||'')+'" placeholder="Ej: Semana de piernas"></label>')+
    '<div class="field"><span>¿Qué cuenta?</span><div class="seg">'+Object.keys(COMP_MET).map(k=>'<button class="'+(m.metric===k?'on':'')+'" data-a="compSet" data-v="metric|'+k+'">'+COMP_MET[k][0]+'</button>').join('')+'</div>'+
-   '<small class="mut sm-t">'+(m.metric==='w'?'Gana el que entrena más días distintos.':m.metric==='sets'?'Gana el que hace más series (sin contar el calentamiento).':'Entrenos, récords, subidas de nivel y misiones: premia progresar, no ser el más fuerte.')+'</small></div>'+
+   '<small class="mut sm-t">'+(m.metric==='w'?'Gana el que entrena más días distintos.':m.metric==='sets'?'Gana el que hace más series (sin contar el calentamiento).':'Entrenos, récords, subidas de nivel y retos de la semana: premia progresar, no ser el más fuerte.')+'</small></div>'+
    '<div class="field"><span>Duración</span><div class="seg">'+[[7,'1 semana'],[14,'2 semanas'],[30,'1 mes']].map(([d,n])=>'<button class="'+(m.days===d?'on':'')+'" data-a="compSet" data-v="days|'+d+'">'+n+'</button>').join('')+'</div></div>'+
    (m.duel?'':quien)+
    '<p class="mut sm-t">Arranca hoy. '+(m.duel?'Le':'A tus amigos les')+' llega la invitación en Amigos → Torneos.</p>'+
@@ -962,13 +949,16 @@ function friendCardHTML(r){
    (d.sk&&d.sk.length?'<h4 style="margin:16px 0 8px">Habilidades dominadas ('+d.sk.length+')</h4><div class="chips">'+d.sk.slice(-12).map(id=>{const e=exById(id);return e?'<span class="chip">'+esc(shortN(e.n))+'</span>':'';}).join('')+'</div>':'')+
    (d.streak?'<p class="mut sm-t" style="margin-top:12px">Racha: '+d.streak+' días</p>':'');
 }
-/* tarjeta en Inicio: tu lugar en la temporada */
+/* tarjeta en Inicio: tus puntos del mes, tu lugar entre amigos y los retos de la semana que suman */
 function seasonCard(){
-  if(!Social.on()||!S.social||!S.social.friends.length)return '';
-  const rows=rankRows('season'),i=rows.findIndex(x=>x.me);if(i<0)return '';
-  return '<button class="card soc-mini" data-a="socOpen" data-v="season"><span class="lh-k">Temporada de '+MESES[new Date().getMonth()]+'</span><span class="row" style="gap:10px;margin-top:6px"><b class="soc-pos">'+(i+1)+'º</b><span class="grow">de '+rows.length+' · <b>'+rows[i].v+'</b> pts'+(i>0?'<br><span class="mut sm-t">'+(rows[i-1].v-rows[i].v)+' pts para pasar a '+esc(rows[i-1].r.nick||'Atleta')+'</span>':'<br><span class="mut sm-t">Vas primero</span>')+'</span>'+ic('right',18)+'</span></button>';
+  if(!db.profile)return '';
+  const rows=Social.on()&&S.social&&S.social.friends.length?rankRows('season'):[],i=rows.findIndex(x=>x.me),rk=i>=0,
+   ms=retos(),left=7-((new Date().getDay()+6)%7),dn=ms.filter(m=>m.done).length,
+   top='<span class="grow"><span class="lh-k">Temporada de '+MESES[new Date().getMonth()]+'</span><span class="temp-n"><b class="soc-pos">'+(rk?(i+1)+'º':nf(seasonStats().pts))+'</b><span class="grow">'+(rk?'de '+rows.length+' · <b>'+nf(rows[i].v)+'</b> puntos<br><span class="mut sm-t">'+(i>0?nf(rows[i-1].v-rows[i].v)+' para pasar a '+esc(rows[i-1].r.nick||'Atleta'):'Vas primero')+'</span>':'puntos este mes<br><span class="mut sm-t">Entrenar, mejorar y cumplir retos suma</span>')+'</span></span></span>';
+  return '<div class="card temp">'+(rk?'<button class="temp-h" data-a="socOpen" data-v="season">'+top+ic('right',18)+'</button>':'<div class="temp-h">'+top+'</div>')+
+   '<p class="temp-s"><b>Retos de la semana</b><span class="mut">'+dn+' de '+ms.length+' · '+(left>1?left+' días':'último día')+'</span></p>'+
+   ms.map(m=>'<div class="mi'+(m.done?' done':'')+'"><span class="mi-ic">'+ic(m.done?'check':m.i,16)+'</span><span class="grow"><b>'+esc(m.n)+'</b><span class="bar"><i style="width:'+Math.round(Math.min(1,m.cur/m.goal)*100)+'%"></i></span></span><span class="mi-p">'+(m.done?'+'+m.p:Math.min(m.cur,m.goal)+'/'+m.goal)+'</span></div>').join('')+'</div>';
 }
-
 
 /* seguridad: opciones sobre otra persona, denuncia y bloqueados */
 const REP_R=[['acoso','Me molesta, insulta o acosa'],['menor','Pide fotos, datos personales o verse en persona'],['sexual','Contenido o mensajes sexuales'],['odio','Odio o discriminación'],['peligro','Algo peligroso (dietas extremas, sustancias, lesiones)'],['spam','Spam o cuenta falsa'],['otro','Otra cosa']];
@@ -979,14 +969,26 @@ function socUserHTML(m){
    b('blockAsk','flag','Bloquear','Deja de ser tu amigo, no te puede volver a agregar y no se entera.')+
    b('reportOpen','info',k.startsWith('comment')?'Denunciar este comentario':k.startsWith('post')?'Denunciar esta publicación':'Denunciar','Lo revisamos nosotros. No se entera de quién lo denunció.')+'</div>';
 }
+/* lo que ayuda a encontrar un error: versión, celu, navegador, tamaño, pantalla y el último error. Sin datos personales */
+function appV(){const s=document.querySelector('script[src*="?v="]'),m=s&&/\?v=(\d+)/.exec(s.src||'');return m?m[1]:'';}
+function diagTxt(){
+  const u=navigator.userAgent||'',v=(re,n)=>{const m=re.exec(u);return n+(m?' '+m[1].replace('_','.'):'');},
+   so=/iPhone|iPad/.test(u)?v(/OS (\d+_\d+)/,'iPhone'):/Android/.test(u)?v(/Android ([\d.]+)/,'Android'):'Compu',
+   nv=/EdgA?\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'otro navegador',
+   inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  return ['v'+(appV()||'?'),so,inst?'instalada':nv,innerWidth+'×'+innerHeight,'tema '+(effTheme()==='dark'?'oscuro':'claro'),S.tab].concat(S.lastErr?['error: '+String(S.lastErr).slice(0,70)]:[]).join(' · ');
+}
+const repNote=d=>d.bug?(String(d.note||'').trim().slice(0,340)+'\n['+diagTxt()+']').slice(0,500):d.note;
 function reportHTML(d){
-  const other=d.kind==='other';
-  return (other?'<p class="sm-t">Pedí lo que necesites: ver o borrar tus datos, corregir algo, avisarnos de un problema o contarnos algo que te preocupa. Te respondemos al mail de tu cuenta.</p>'
+  const other=d.kind==='other',sin=d.bug&&!Sync.user();
+  return (d.bug?'<p class="sm-t">Contanos qué pasó y qué estabas haciendo.</p>':other?'<p class="sm-t">Pedí lo que necesites: ver o borrar tus datos, corregir algo o contarnos algo que te preocupa. Te respondemos al mail de tu cuenta.</p>'
     :'<p class="sm-t">¿Qué pasa con <b>'+esc(d.nick||'esta persona')+'</b>?</p><div class="rep-r">'+REP_R.map(([k,l])=>'<button class="chip '+(d.reason===k?'on':'')+'" data-a="repReason" data-v="'+k+'" aria-pressed="'+(d.reason===k)+'">'+l+'</button>').join('')+'</div>')+
-   '<label class="field">'+(other?'Tu mensaje':'Contanos más (opcional)')+'<textarea maxlength="500" rows="4" data-i="d" data-f="note" placeholder="'+(other?'Escribí acá':'Qué pasó, cuándo…')+'">'+esc(d.note||'')+'</textarea></label>'+
+   '<label class="field">'+(other?'Tu mensaje':'Contanos más (opcional)')+'<textarea maxlength="'+(d.bug?340:500)+'" rows="4" data-i="d" data-f="note" placeholder="'+(d.bug?'Ej: toqué Guardar en una rutina y no pasó nada':other?'Escribí acá':'Qué pasó, cuándo…')+'">'+esc(d.note||'')+'</textarea></label>'+
    (other?'':'<label class="auto-post"><input type="checkbox" data-a="repBlk"'+(d.blk?' checked':'')+'><span>Bloquear también a '+esc(d.nick||'esta persona')+'</span></label>')+
    (isTeen()&&!other?'<p class="mut sm-t">Si te sentís en peligro, contáselo ya a un adulto de confianza. Si es urgente, llamá a la emergencia de tu país.</p>':'')+
-   '<button class="btn pri wide" data-a="reportGo"'+(d.busy?' disabled':'')+'>'+(d.busy?'Mandando…':'Mandar')+'</button>';
+   (d.bug?'<p class="mut sm-t">Se agrega solo: '+esc(diagTxt())+'. Nada de tus entrenos ni de tus datos.</p>':'')+
+   (sin?'<p class="mut sm-t">Sin cuenta no nos llega desde acá: compartilo con quien te pasó Swole, o entrá y mandalo directo.</p>':'')+
+   '<button class="btn pri wide" data-a="'+(sin?'reportShare':'reportGo')+'"'+(d.busy?' disabled':'')+'>'+(sin?ic('share',16)+' Compartir el reporte':d.busy?'Mandando…':'Mandar')+'</button>'+(sin?'<button class="btn line wide" data-a="loginOpen">Entrar con mi cuenta</button>':'');
 }
 function blockedHTML(m){
   if(!m.list)return '<p class="mut tc" style="padding:24px 0">Cargando…</p>';

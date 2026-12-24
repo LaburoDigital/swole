@@ -1,40 +1,73 @@
 'use strict';
-/* ============ Inicio: tu nivel primero ============ */
+/* ============ Inicio ============
+   Arriba, lo de todos los días: qué hacer hoy, tu rango, la temporada y tu día. Lo demás se abre con "Ver más" y queda como lo dejaste. */
 function greet(){const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches';}
 function levelHero(){
   const ov=overall(),L=ov?ov.L:-1,col=lvlColor(L),st=ov?cardStats():null;
   const pct=ov?(L>=18?1:clamp(ov.pct,0,1)):0,C=2*Math.PI*58;
   const ring='<svg class="lh-ring" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" class="lh-bg"/><circle cx="66" cy="66" r="58" class="lh-fg" style="stroke:'+col+';stroke-dasharray:'+C.toFixed(1)+';--off:'+(C*(1-pct)).toFixed(1)+'"/></svg>';
   if(!ov)return '<div class="lvl-hero none"><div class="lh-badge">'+ring+badge(-1,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango</span><h2>Sin rango todavía</h2><p class="mut">Cargá tu primera marca y te digo en qué nivel estás.</p>'+
-   '<div class="lh-btns"><button class="btn pri sm" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button><button class="btn sm" data-a="startFree">'+ic('play',16)+' Entrenar</button></div></div></div>';
+   '<div class="lh-btns"><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button></div></div></div>';
   const top=rankedList().filter(x=>x.info.L>=0)[0];
   return '<div class="lvl-hero" style="--c:'+col+'"><div class="lh-badge" data-a="cardOpen">'+ring+badge(L,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango general</span><h2 style="color:'+col+'">'+lvlName(L)+'</h2>'+
    '<p class="mut sm-t">'+(L<18?Math.round(pct*100)+' % hacia '+lvlName(L+1)+((c=>c&&c.ok?' · a este ritmo, '+c.cuando:'')(caminoGeneral())):'Nivel máximo')+'</p>'+
    '<div class="lh-chips"><span class="lh-ovr"><b data-n="'+st.OVR+'">'+st.OVR+'</b> puntaje'+upTxt(cardUps().OVR)+'</span>'+(top?'<span>'+ic('trophy',14)+' '+esc(top.ex.n)+'</span>':'')+'</div>'+
    '<p class="lh-pct">Más fuerte que el <b>'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p></div><div class="lh-foot">'+
    (nh=>nh?'<button class="lh-next" data-a="camOpen" data-v="'+nh.ex.id+'">'+ic('up',14)+' <span class="grow">Más cerca de subir: <b>'+esc(shortN(nh.ex.n))+'</b> a '+lvlName(nh.L)+' con '+esc(needTxt(nh.ex,nh.L))+'</span>'+ic('right',14)+'</button>':'')(cercaDeSubir()[0])+
-   '<div class="lh-btns"><button class="btn pri sm" data-a="cardOpen">Ver mi carta</button><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Marca</button></div></div></div>';
+   '<div class="lh-btns"><button class="btn sm" data-a="cardOpen">Ver mi carta</button><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Marca</button></div></div></div>';
 }
-const QUICK=[
-  {i:'play',l:'Entrenar',a:'quickTrain',c:'#7A66FF'},
-  {i:'bolt',l:'Cargar marca',a:'markOpen',c:'#FF4F93'},
-  {i:'dumb',l:'Rutinas',a:'tab',v:'rutinas',c:'#1F9E95'},
-  {i:'tree',l:'Habilidades',a:'treeOpen',c:'#2F73E0'},
-  {i:'flame',l:'Nutrición',a:'tab',v:'nutri',c:'#CC8A12'},
-  {i:'spark',l:'Armar rutina',a:'genOpen',c:'#8F43EA'}
-];
-const qTile=q=>'<button class="qtile" data-a="'+q.a+'"'+(q.v?' data-v="'+q.v+'"':'')+' style="--qc:'+q.c+'"><span class="qi">'+ic(q.i,22)+'</span><span>'+q.l+'</span></button>';
 const SLEEP=[[1,'Muy mal'],[2,'Mal'],[3,'Normal'],[4,'Bien'],[5,'Bárbaro']];
-function sleepCard(){
-  const t=today(),sl=(db.settings.sleep||{})[t];
-  if(!db.profile||doneOn(t).length||!db.logs.length)return '';
-  if(sl)return '<div class="card sleep-c done"><span class="sleep-i">'+ic('moon',18)+'</span><span class="grow">Dormiste <b>'+SLEEP[sl-1][1].toLowerCase()+'</b>'+(sl<=2?': si entrenás hoy, te bajo un poco la carga.':sl===5?': buen día para un récord.':'.')+'</span><button class="ib flat" data-a="sleepSet" data-v="0" aria-label="Cambiar">'+ic('edit',15)+'</button></div>';
-  return '<div class="card sleep-c"><div class="row" style="gap:10px;margin-bottom:10px"><span class="sleep-i">'+ic('moon',18)+'</span><b class="grow">¿Cómo dormiste anoche?</b></div><div class="sleep-o">'+SLEEP.map(([v,n])=>'<button data-a="sleepSet" data-v="'+v+'"><b>'+v+'</b><small>'+n+'</small></button>').join('')+'</div></div>';
+/* qué toca ahora: lo usan la tarjeta de arriba de Inicio y el botón "Empezar ahora" de Entrenar */
+function proximo(){
+  const t=today(),done=doneOn(t),act=(k,o)=>Object.assign({k,done},o);
+  if(db.active)return act('act',{n:db.active.name,a:'sessOpen'});
+  const pend=plannedFor(t).filter(r=>!done.some(l=>l.routineId===r.id));
+  if(pend.length)return act('plan',{n:pend[0].name,r:pend[0],a:'startR',v:pend[0].id,mas:pend.slice(1)});
+  if(done.length)return act('hecho',{a:'startFree'});
+  if(dayInfo(new Date().getDay()).type==='match')return act('partido',{a:'startFree'});
+  if(!db.routines.length)return act('nada',{a:'startFree'});
+  const pl=todayPlan(S.todaySeed||0);
+  return pl.items.length?act('sug',{n:pl.name.replace('Hoy: ',''),r:pl,a:'todayGo'}):act('libre',{a:'startFree'});
+}
+function hoyCard(){
+  if(!db.profile)return '';
+  const x=proximo(),r=x.r,libre=g=>'<button class="btn'+(g?' grow':'')+'" data-a="startFree">Entreno libre</button>',
+   go=(l,i)=>'<button class="btn pri grow" data-a="'+x.a+'"'+(x.v?' data-v="'+x.v+'"':'')+'>'+ic(i||'play',18)+' '+l+'</button>',
+   ejs=r?r.items.map(i=>exById(i.ex)).filter(Boolean):[],
+   lista=r?'<p class="mut sm-t td-ej">'+ejs.slice(0,3).map(e=>esc(shortN(e.n))).join(', ')+(ejs.length>3?' y '+(ejs.length-3)+' más':'')+'</p>':'';
+  const C={
+    act:()=>['Entreno en curso',esc(x.n),go('Continuar','timer')],
+    plan:()=>[esc(x.n),plu(r.items.length,'ejercicio','ejercicios')+' · ~'+routineMinutes(r)+' min',go('Empezar')+libre()],
+    hecho:()=>['Entrenaste hoy','',libre(1)],
+    partido:()=>['Hoy: '+esc(actName(dayInfo(new Date().getDay())).toLowerCase()),'Nada de entrenar pesado. ¡Suerte!',libre(1)],
+    /* v114 (Juan: "Inicio me muestra el entreno del día y no tengo rutinas"): sin rutinas se ofrece armar una */
+    nada:()=>['Todavía no tenés una rutina','Te la armo según tu objetivo, tus días y tu equipo.','<button class="btn pri grow" data-a="genOpen">'+ic('bolt',16)+' Armame una rutina</button>'+libre()],
+    sug:()=>[esc(x.n),esc(r.why),go('Empezar')+'<button class="btn" data-a="todayAlt">'+ic('swap',16)+' Otra opción</button>'],
+    libre:()=>['Hoy, algo suave','Casi todo se está recuperando.',libre(1)]
+  }[x.k]();
+  return '<div class="card today"><div class="hd"><div class="grow"><span class="lh-k">'+esc(mayus(longDate(today())))+'</span><h3>'+C[0]+'</h3>'+(C[1]?'<span class="mut sm-t">'+C[1]+'</span>':'')+'</div>'+(r?miniMap(mapOfRoutine(r)):'')+'</div>'+lista+
+   '<div class="row td-go'+(x.k==='nada'?' col':'')+'">'+C[2]+'</div>'+
+   x.done.map(l=>'<div class="row td-mas"><div class="grow"><b>'+esc(l.name)+'</b><br><span class="mut sm-t">Hecho · '+plu(l.entries.reduce((s,e)=>s+e.sets.length,0),'serie','series')+', '+l.dur+' min</span></div><span style="color:var(--ok)">'+ic('check')+'</span></div>').join('')+
+   (x.mas||[]).map(q=>'<div class="row td-mas"><div class="grow"><b>'+esc(q.name)+'</b><br><span class="mut sm-t">'+plu(q.items.length,'ejercicio','ejercicios')+'</span></div><button class="btn sm" data-a="startR" data-v="'+q.id+'">'+ic('play',16)+' Empezar</button></div>').join('')+'</div>';
+}
+/* sueño, agua y creatina: un renglón cada uno */
+function diaCard(){
+  const t=today(),sl=(db.settings.sleep||{})[t],taken=!!db.creatine[t],wa=db.water[t]||0,wg=waterGoal(),
+   late=db.settings.remind.on&&!taken&&(pad(new Date().getHours())+':'+pad(new Date().getMinutes()))>=db.settings.remind.time,
+   fila=(i,n,s,b)=>'<div class="dia-r"><span class="mi-ic">'+ic(i,16)+'</span><span class="grow"><b>'+n+'</b><small>'+s+'</small></span>'+b+'</div>';
+  let h='<div class="card dia"><div class="hd"><h3>Tu día</h3></div>';
+  if(db.profile&&db.logs.length&&!doneOn(t).length)h+=sl?
+    fila('moon','Dormiste '+SLEEP[sl-1][1].toLowerCase(),sl<=2?'Si entrenás hoy, te bajo un poco la carga':sl===5?'Buen día para un récord':'Carga normal','<button class="ib" data-a="sleepSet" data-v="0" aria-label="Cambiar cómo dormiste">'+ic('edit',16)+'</button>')
+    :fila('moon','¿Cómo dormiste?','Ajusta la carga de hoy','')+'<div class="sleep-o">'+SLEEP.map(([v,n])=>'<button data-a="sleepSet" data-v="'+v+'"><b>'+v+'</b><small>'+n+'</small></button>').join('')+'</div>';
+  return h+fila('drop','Agua',wa+' de '+wg+' vasos','<button class="ib" data-a="water" data-v="-1" aria-label="Quitar un vaso">'+ic('minus',18)+'</button><button class="ib" data-a="water" data-v="1" aria-label="Sumar un vaso">'+ic('plus',18)+'</button>')+
+   fila('pill','Creatina',taken?'Tomada hoy':late?'<span style="color:var(--bad)">Falta la de hoy</span>':'Todavía no la marcaste','<button class="ib'+(taken?' ok':'')+'" data-a="creaToggle" data-v="'+t+'" aria-pressed="'+taken+'" aria-label="'+(taken?'Desmarcar la creatina de hoy':'Marcar la creatina como tomada')+'">'+ic('check',18)+'</button>')+'</div>';
 }
 function viewInicio(){
-  const p=db.profile||{};
+  const p=db.profile||{},ancha=matchMedia('(min-width:900px)').matches,mas=ancha||!!db.settings.homeMore||!!S.masT,nt=mas?0:coachTips().length;
   return '<div class="home"><div class="home-l"><div class="hello"><span class="mut">'+greet()+(p.nick?',':'')+'</span><h1 class="pg">'+(p.nick?esc(p.nick):'Swole')+'</h1></div>'+
-   (db.logs.length<3?todayCard():'')+levelHero()+seasonCard()+missionsCard()+skillGoalCard()+goalsCard(true)+'<div class="qgrid">'+QUICK.map(qTile).join('')+'</div></div><div class="home-r">'+sleepCard()+(db.logs.length<3?'':todayCard())+friendsFeedCard()+coachCard()+stripTitle(viewHoy())+'</div></div>';
+   hoyCard()+levelHero()+seasonCard()+'</div><div class="home-r">'+diaCard()+
+   (ancha?'':'<button class="mas-b" data-a="homeMore" aria-expanded="'+mas+'"><span class="grow"><b>'+(mas?'Ver menos':'Ver más')+'</b>'+(mas?'':'<small>Recuperación, tu semana y objetivos'+(nt?' · '+plu(nt,'consejo','consejos'):'')+'</small>')+'</span>'+ic('up',18)+'</button>')+
+   (mas?coachCard()+recoveryCard()+semanaHTML()+goalsCard(true)+skillGoalCard()+friendsFeedCard():'')+'</div></div>';
 }
 /* botón central: lo que más se usa, a un toque */
 function quickHTML(){
@@ -395,90 +428,22 @@ function entryHTML(en,i){
    '<button class="ib flat ex-x" data-a="delEntry" data-e="'+i+'" aria-label="Quitar ejercicio">'+ic('trash',18)+'</button>'+
    '<button class="ib flat ex-more'+(en.ss?' on-ss':'')+'" data-a="exMenu" data-e="'+i+'" aria-label="Más opciones" aria-haspopup="dialog">'+ic('more',20)+'</button></div>'+prev+
    goalBox(en,i)+'<div class="sets">'+rows+'</div>'+
-   '<div class="field" style="margin-top:10px"><input type="text" maxlength="120" placeholder="Nota (agarre, máquina…)" value="'+esc(en.note||'')+'" data-i="enote" data-e="'+i+'" aria-label="Nota del ejercicio" style="padding:9px 12px;font-size:14px"></div>'+
+   '<div class="field" style="margin-top:10px"><input type="text" maxlength="120" placeholder="Nota (agarre, máquina…)" value="'+esc(en.note||'')+'" data-i="enote" data-e="'+i+'" aria-label="Nota del ejercicio" style="padding:9px 12px"></div>'+
    '<div class="row" style="margin-top:10px"><button class="btn sm grow" data-a="addSet" data-e="'+i+'">'+ic('plus',16)+' Serie</button><button class="btn sm grow" data-a="delSet" data-e="'+i+'">'+ic('minus',16)+' Serie</button>'+
    (isBarbell(ex)?'<button class="btn sm" data-a="plates" data-e="'+i+'" aria-label="Calculadora de discos">'+ic('disc',16)+'</button>':'')+'</div></div>';
 }
-/* ============ Música: abrir tu app de música y, si conectás Spotify, manejarla desde el entreno ============
-   Spotify (2026): las apps en "modo desarrollo" solo pueden usarlo hasta 5 cuentas con Premium que el dueño agrega a mano.
-   Para activarlo, poné acá el Client ID de la app que creaste en developer.spotify.com (no es secreto). */
-const SPOTIFY_CLIENT_ID='';
-const SP_SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing';
+/* ============ Música: un botón para abrir tu app sin salir del entreno ============ */
 const MUSIC_APPS=[['spotify','Spotify','https://open.spotify.com/'],['ytm','YouTube Music','https://music.youtube.com/'],['apple','Apple Music','https://music.apple.com/']];
-const Music=(()=>{
-  let tok=null,now=null,timer=0,busy=false;
-  try{tok=JSON.parse(localStorage.getItem('swole.sp')||'null');}catch(e){}
-  const keep=()=>{try{tok?localStorage.setItem('swole.sp',JSON.stringify(tok)):localStorage.removeItem('swole.sp');}catch(e){}};
-  const redirect=()=>location.origin+location.pathname;
-  const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  async function connect(){
-    if(!SPOTIFY_CLIENT_ID)return toast('Spotify todavía no está activado en Swole');
-    const v=b64u(crypto.getRandomValues(new Uint8Array(48))),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),st='sp_'+b64u(crypto.getRandomValues(new Uint8Array(12)));
-    try{sessionStorage.setItem('swole.spv',JSON.stringify({v,st}));}catch(e){}
-    location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:'code',redirect_uri:redirect(),code_challenge_method:'S256',code_challenge:ch,scope:SP_SCOPES,state:st});
-  }
-  async function token(body){
-    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:SPOTIFY_CLIENT_ID},body))});
-    const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'token');
-    tok={a:j.access_token,r:j.refresh_token||(tok&&tok.r),exp:Date.now()+(j.expires_in-60)*1000};keep();
-  }
-  /* volviste de Spotify con ?code=...&state=sp_... */
-  async function fromLink(){
-    const q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state');
-    if(!code||!st||!st.startsWith('sp_'))return;
-    history.replaceState(null,'',location.pathname+location.hash);
-    let s=null;try{s=JSON.parse(sessionStorage.getItem('swole.spv')||'null');sessionStorage.removeItem('swole.spv');}catch(e){}
-    if(!s||s.st!==st)return toast('No se pudo conectar Spotify: probá de nuevo');
-    try{await token({grant_type:'authorization_code',code,redirect_uri:redirect(),code_verifier:s.v});toast('Spotify conectado');if(db.active){S.sessOpen=true;render();}poll();}
-    catch(e){toast(/user may not be registered|not registered/i.test(e.message)?'Tu cuenta de Spotify no está habilitada en Swole (Spotify limita a 5 cuentas)':'No se pudo conectar Spotify');}
-  }
-  async function api(path,method){
-    if(!tok)throw new Error('off');
-    if(Date.now()>tok.exp){try{await token({grant_type:'refresh_token',refresh_token:tok.r});}catch(e){tok=null;keep();throw e;}}
-    const r=await fetch('https://api.spotify.com/v1/me/player'+path,{method:method||'GET',headers:{Authorization:'Bearer '+tok.a}});
-    if(r.status===401){tok.exp=0;keep();throw new Error('401');}
-    if(r.status===204||r.status===202)return null;
-    const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error(j&&j.error&&j.error.reason||String(r.status));e.status=r.status;throw e;}
-    return j;
-  }
-  async function refresh(){
-    if(!tok)return;
-    try{const j=await api('/currently-playing');const it=j&&j.item;
-      now=it?{n:it.name,a:(it.artists||[]).map(x=>x.name).join(', ')||(it.show&&it.show.name)||'',img:((it.album||it).images||[]).slice(-1)[0]?.url||'',on:!!j.is_playing}:{none:1};}
-    catch(e){now={err:1};}
-    const el=document.getElementById('musicBar');if(el)el.outerHTML=musicHTML();
-  }
-  function poll(){clearInterval(timer);if(!tok)return;refresh();timer=setInterval(()=>{if(db.active&&S.sessOpen&&document.visibilityState==='visible')refresh();},8000);}
-  async function ctl(what){
-    if(busy)return;busy=true;
-    try{
-      if(what==='toggle')await api(now&&now.on?'/pause':'/play','PUT');
-      else await api('/'+what,'POST');
-      if(now&&what==='toggle')now.on=!now.on;
-      const el=document.getElementById('musicBar');if(el)el.outerHTML=musicHTML();
-      setTimeout(refresh,450);
-    }catch(e){toast(e.status===404||/NO_ACTIVE_DEVICE/.test(e.message)?'Abrí Spotify y poné algo: después lo manejás desde acá':e.status===403?'Para manejar la música, Spotify pide Premium':'No pude hablar con Spotify');}
-    busy=false;
-  }
-  function off(){tok=null;now=null;keep();clearInterval(timer);}
-  return{connect,fromLink,refresh,poll,ctl,off,on:()=>!!tok,now:()=>now,ready:()=>!!SPOTIFY_CLIENT_ID};
-})();
 function musicHTML(){
-  const on=Music.on(),n=Music.now(),app=db.settings.musicApp||'';
-  if(on&&n&&n.n)return '<div class="mus on" id="musicBar">'+(n.img?'<img src="'+esc(n.img)+'" alt="">':'<span class="mus-i">'+ic('music',18)+'</span>')+'<span class="grow mus-t"><b>'+esc(n.n)+'</b><small>'+esc(n.a)+'</small></span>'+
-    '<button class="ib flat" data-a="musCtl" data-v="previous" aria-label="Anterior">'+ic('prev',20)+'</button><button class="ib mus-pp" data-a="musCtl" data-v="toggle" aria-label="'+(n.on?'Pausa':'Play')+'">'+ic(n.on?'pause':'play',20)+'</button><button class="ib flat" data-a="musCtl" data-v="next" aria-label="Siguiente">'+ic('next',20)+'</button></div>';
-  if(on)return '<div class="mus" id="musicBar"><span class="mus-i">'+ic('music',18)+'</span><span class="grow mus-t"><b>Spotify conectado</b><small>'+(n&&n.err?'No pude leer qué suena':'Poné algo en Spotify y lo manejás desde acá')+'</small></span><a class="btn sm" href="https://open.spotify.com/" target="_blank" rel="noopener">Abrir</a></div>';
-  const a=MUSIC_APPS.find(x=>x[0]===app);
-  return '<div class="mus" id="musicBar"><span class="mus-i">'+ic('music',18)+'</span>'+
+  const a=MUSIC_APPS.find(x=>x[0]===db.settings.musicApp);
+  return '<div class="mus"><span class="mus-i">'+ic('music',18)+'</span>'+
    (a?'<span class="grow mus-t"><b>Tu música</b><small>'+a[1]+'</small></span><a class="btn sm" href="'+a[2]+'" target="_blank" rel="noopener">Abrir</a><button class="ib flat" data-a="musPick" aria-label="Cambiar app">'+ic('edit',15)+'</button>'
      :'<span class="grow mus-t"><b>Música</b><small>Abrí tu app sin salir del entreno</small></span><button class="btn sm" data-a="musPick">Elegir</button>')+'</div>';
 }
 function musicPickHTML(){
   const cur=db.settings.musicApp||'';
   return '<p class="mut sm-t">Elegí con qué escuchás música. En el entreno vas a tener un botón para abrirla al toque.</p><div class="gap mus-l">'+
-   MUSIC_APPS.map(([k,n])=>'<button class="fd-row'+(cur===k?' on':'')+'" data-a="musSet" data-v="'+k+'"><span class="grow"><b>'+n+'</b></span>'+(cur===k?ic('check',18):'')+'</button>').join('')+'</div>'+
-   (Music.ready()?'<div class="card" style="margin:14px 0 0"><h4 style="margin-bottom:4px">Manejar Spotify desde el entreno</h4><p class="mut sm-t">Ves qué suena y tenés play, pausa y siguiente sin salir de Swole. Necesita Spotify Premium.</p>'+
-     (Music.on()?'<button class="btn line wide" data-a="musOff">Desconectar Spotify</button>':'<button class="btn pri wide" data-a="musConnect">Conectar Spotify</button>')+'</div>':'');
+   MUSIC_APPS.map(([k,n])=>'<button class="fd-row'+(cur===k?' on':'')+'" data-a="musSet" data-v="'+k+'"><span class="grow"><b>'+n+'</b></span>'+(cur===k?ic('check',18):'')+'</button>').join('')+'</div>';
 }
 /* modo grande: una serie a la vez, botones enormes para usar con las manos transpiradas */
 function bigCur(){const a=db.active,E=a.entries;if(S.bigE!=null&&E[S.bigE])return S.bigE;const i=E.findIndex(en=>en.sets.some(s=>!s.done));return i<0?E.length-1:i;}
@@ -511,7 +476,7 @@ function sessHTML(){
    '<p class="mut sm-t" style="margin:-4px 0 12px">Tocá el número de una serie para marcarla como calentamiento (C): no cuenta para niveles ni récords.</p>'+
    (a.entries.length?'<p class="mut sm-t lp-hint">Mantené apretado un ejercicio para más opciones, o arrastralo de la manija.</p><div class="dlist" data-dl="sess" data-noswipe>'+a.entries.map(entryHTML).join('')+'</div>':'<div class="card empty">'+emptyArt()+'<b>Sin ejercicios</b>Agregá el primero para empezar.</div>')+
    '<button class="btn wide" data-a="pickEx" data-v="sess">'+ic('plus',18)+' Agregar ejercicio</button>'+
-   '<div class="field" style="margin-top:14px"><span>Nota del entrenamiento</span><textarea data-i="anote" maxlength="400" placeholder="Cómo dormiste, energía, molestias…" style="min-height:70px;font:500 14px var(--f-b)">'+esc(a.note||'')+'</textarea></div>'+
+   '<div class="field" style="margin-top:14px"><span>Nota del entrenamiento</span><textarea data-i="anote" maxlength="400" placeholder="Cómo dormiste, energía, molestias…" style="min-height:70px">'+esc(a.note||'')+'</textarea></div>'+
    '<button class="btn wide bad" style="margin-top:10px" data-a="sessCancel">Cancelar entrenamiento</button>'+
    (a.entries.some(en=>en.sets.some(s=>s.done))?'<div class="sess-fin"><button class="btn pri wide" data-a="sessFinish">'+ic('trophy',18)+' Terminar entrenamiento</button></div>':'')+'</div></div>';
 }
@@ -547,7 +512,7 @@ function finishSession(){
     const top=ss=>ss.filter(s=>!s.w).reduce((b,s)=>!b||e1(ex,s.kg,s.reps)>e1(ex,b.kg,b.reps)?s:b,null),a1=top(p.sets),b1=top(en.sets);if(!a1||!b1)return null;
     const ea=e1(ex,a1.kg,a1.reps),eb=e1(ex,b1.kg,b1.reps);return{ex:en.ex,a:setTxt(ex,a1),b:setTxt(ex,b1),d:ea?eb/ea-1:0};}).filter(Boolean):[];
   S.modal={t:'summary',log,prs,ups,vol,sets,goals:{hit:gHit,tot:gTot},carta,posted,vs,vsD:prevLog&&prevLog.date};render();countUp($('#modal'));buzz([20,40,60]);
-  checkGoals();checkRankUp(900);checkMissions();
+  checkGoals();checkRankUp(900);checkRetos();
   if(ups.length||prs.length)setTimeout(()=>confetti(ups.length?70:36),250);
   checkAch();
 }
@@ -657,7 +622,7 @@ function profileHTML(d){
    '<div class="field"><span>Objetivo</span><div class="seg">'+Object.keys(GOALS).map(k=>'<button class="'+(d.goal===k?'on':'')+'" data-a="pfGoal" data-v="'+k+'">'+GOALS[k]+'</button>').join('')+'</div></div>'+
    '<button class="btn pri wide" data-a="pfSave">Guardar perfil</button>'+
    (first?'<button class="btn line wide" data-a="loginOpen">'+ic('cloud',18)+' Ya uso Swole: entrar con mi cuenta</button>':'<div class="div" style="margin:0"></div>'+accountHTML()+privHTML())+
-   (first?'':'<div class="div" style="margin:0"></div><p class="mut sm-t">'+(Sync.user()?'También podés guardar una copia en un archivo.':'Tus datos viven solo en este dispositivo. Hacé una copia cada tanto.')+' Última copia: <b>'+(db.settings.lastBackup?esc(longDate(db.settings.lastBackup)):'nunca')+'</b></p><div class="g2"><button class="btn sm" data-a="export">Exportar datos</button><button class="btn sm" data-a="importOpen">Importar datos</button></div><button class="btn sm wide" data-a="exportCSV" style="margin-top:8px">'+ic('list',15)+' Bajar mis entrenos para Excel (CSV)</button><button class="btn sm bad line" data-a="wipeAsk">Borrar todos los datos</button><p class="mut tc" style="font-size:11px">Figura anatómica adaptada de react-body-highlighter (MIT).</p>');
+   (first?'':'<div class="div" style="margin:0"></div><p class="mut sm-t">'+(Sync.user()?'También podés guardar una copia en un archivo.':'Tus datos viven solo en este dispositivo. Hacé una copia cada tanto.')+' Última copia: <b>'+(db.settings.lastBackup?esc(longDate(db.settings.lastBackup)):'nunca')+'</b></p><div class="g2"><button class="btn sm" data-a="export">Exportar datos</button><button class="btn sm" data-a="importOpen">Importar datos</button></div><button class="btn sm wide" data-a="exportCSV" style="margin-top:8px">'+ic('list',15)+' Bajar entrenos para Excel</button><button class="btn sm bad line" data-a="wipeAsk">Borrar todos los datos</button><p class="mut tc" style="font-size:11px">Figura anatómica adaptada de react-body-highlighter (MIT).</p>');
 }
 function privHTML(){
   return '<div class="div" style="margin:0"></div><div><h4 style="margin-bottom:4px">Privacidad y ayuda</h4><p class="mut sm-t" style="margin-bottom:10px">Nadie puede buscarte en Swole: solo te ven los amigos que aceptás. Tu mail, peso, edad, medidas, fotos y comidas no se comparten nunca.</p>'+
@@ -813,7 +778,7 @@ function modalBody(m,l2){
     case 'phview':return sheet('Foto de progreso',photoViewHTML(m),{l2:true});
     case 'friends':return sheet('Amigos',friendsHTML(m));
     case 'socuser':return sheet(m.nick||'Opciones',socUserHTML(m),{l2:true});
-    case 'report':return sheet(m.d.kind==='other'?'Contacto y pedidos':'Denunciar',reportHTML(m.d),{l2:true});
+    case 'report':return sheet(m.d.bug?'Reportar un problema':m.d.kind==='other'?'Contacto y pedidos':'Denunciar',reportHTML(m.d),{l2:true});
     case 'blocked':return sheet('Bloqueados',blockedHTML(m),{l2:true});
     case 'delacc':return sheet('Eliminar mi cuenta','<p>Se borra <b>para siempre</b>: tu cuenta, todos tus datos en la nube, tus amigos, solicitudes, torneos y recordatorios. También se borra lo que hay en este dispositivo.</p><p class="mut sm-t">No se puede deshacer. Si querés conservar algo, antes hacé una copia en Perfil → Copia de seguridad. Después podés crear una cuenta nueva con el mismo mail.</p><label class="field"><span>Escribí <b>ELIMINAR</b> para confirmar</span><input id="delAccIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="ELIMINAR"></label><div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn bad" data-a="delAccGo"'+(m.busy?' disabled':'')+'>'+(m.busy?'Borrando…':'Eliminar para siempre')+'</button></div>',{l2:true});
     case 'progs':return sheet('Programas',progsHTML(m.d||{}),{l2:true});
@@ -840,6 +805,7 @@ function modalBody(m,l2){
      '<p class="mut sm-t tc" style="margin-top:10px">FUE es tu fuerza en los básicos con barra; el resto, tu mejor ejercicio de cada zona. Suben a medida que subís de rango.</p></div></div>';
     case 'recap':return recapHTML(m);
     case 'quick':return sheet('¿Qué hacemos?',quickHTML());
+    case 'newr':return sheet('¿Cómo la armamos?',newrHTML());
     case 'food':return sheet(m.d.step==='photo'?'Tu plato':m.d.step==='bar'?'Código de barras':m.d.step==='new'?(m.d.nf&&m.d.nf.edit?'Corregir alimento':'Alimento propio'):m.d.step==='quick'?'Anotar calorías':m.d.edit?'Editar':'Agregar a '+MEAL_N[m.d.m].toLowerCase(),foodHTML(m.d),{l2:true});
     case 'onb':return onbHTML(m);
     case 'plates':return sheet('Calculadora de discos',platesHTML(m.d),{l2:true});
@@ -924,16 +890,11 @@ function sessPatch(idx){
   plan.forEach(i=>{const t=document.createElement('template');t.innerHTML=entryHTML(db.active.entries[i],i);const nc=t.content.querySelector('.card.entry');if(nc)cards[i].replaceWith(nc);});
   sh.scrollTop=top;
 }
-/* en Inicio, la rutina planeada de hoy queda abajo, al alcance del pulgar */
-function todayGoHTML(){
-  if(db.active||S.tab!=='inicio'||openLayers()||!db.profile)return '';
-  const t=today(),pl=plannedFor(t).filter(r=>!doneOn(t).some(l=>l.routineId===r.id));if(!pl.length)return '';
-  return '<button class="pillb go" data-a="startR" data-v="'+pl[0].id+'">'+ic('play',20)+'<span class="grow"><small>Entreno de hoy</small><b>'+esc(pl[0].name)+'</b></span>'+ic('right',18)+'</button>';
-}
 function renderPill(){
   const el=$('#pill');
-  if(db.active&&!S.sessOpen)el.innerHTML='<button class="pillb" data-a="sessOpen">'+ic('timer')+'<span class="grow">'+esc(db.active.name)+'</span><span id="pillT">'+fmtT((Date.now()-db.active.t0)/1000)+'</span></button>';
-  else el.innerHTML=todayGoHTML();
+  /* si la pantalla ya tiene su "Continuar" (Inicio, Entrenar), la barra no se repite ni lo tapa */
+  if(db.active&&!S.sessOpen&&!$('#view [data-a="sessOpen"]'))el.innerHTML='<button class="pillb" data-a="sessOpen">'+ic('timer')+'<span class="grow">'+esc(db.active.name)+'</span><span id="pillT">'+fmtT((Date.now()-db.active.t0)/1000)+'</span></button>';
+  else el.innerHTML='';
   ajustaDock();
 }
 /* Selector de ejercicios */
@@ -982,11 +943,10 @@ function applyPrefs(){const r=document.documentElement,s=db.settings||{};r.class
 function viewPerfil(){
   let h='<h1 class="pg">Perfil</h1>';
   if(!S.pf)S.pf=Object.assign({sex:'m',age:'',height:'',weight:'',activity:2,goal:'recomp',nick:'',sport:''},db.profile||{});
-  h+='<div class="card"><div class="hd"><div><h3>Color de la app</h3><span class="mut sm-t">Elegí el que más te guste</span></div></div><div class="acc-row">'+ACCENTS.map(([k,n,a,b,need])=>{const lock=need&&!isVip()&&frCount()<need;return '<button class="acc-sw'+((db.settings.accent||'aurora')===k?' on':'')+(lock?' lock':'')+'" data-a="accent" data-v="'+k+'" style="--a:'+a+';--b:'+b+'" aria-pressed="'+((db.settings.accent||'aurora')===k)+'"><i>'+(lock?ic('lock',14):'')+'</i>'+n+(lock?'<small>'+need+(need===1?' amigo':' amigos')+'</small>':'')+'</button>';}).join('')+'</div>'+
-   (frCount()<3&&!isVip()?'<button class="inv-cta" data-a="invite">'+ic('share',16)+'<span class="grow"><b>Invitá amigos y desbloqueá colores</b><small>Tenés '+frCount()+' de 3 · '+(frCount()?'':'con 1 se abre Oro, ')+'con 3 '+(frCount()?'se abre ':'')+'Élite</small></span>'+ic('right',16)+'</button>':'')+'</div>';
   h+=pushCard();
   h+=prefsCard();
-  return h+'<div class="card"><div class="hd"><div><h3>Deportes y semana</h3><span class="mut sm-t">Lo usan tus rutinas, la recuperación y las calorías</span></div></div><div class="mbody">'+(db.profile?weekEditor():'')+'</div></div><div class="card"><div class="mbody">'+profileHTML(S.pf)+'</div></div><div class="card row"><div class="grow"><b>Tema</b><br><span class="mut sm-t">'+(effTheme()==='dark'?'Oscuro':'Claro')+'</span></div><button class="btn sm" data-a="theme">'+ic(effTheme()==='dark'?'sun':'moon',16)+' Cambiar</button></div>';
+  return h+'<div class="card"><div class="hd"><div><h3>Deportes y semana</h3><span class="mut sm-t">Lo usan tus rutinas, la recuperación y las calorías</span></div></div><div class="mbody">'+(db.profile?weekEditor():'')+'</div></div><div class="card"><div class="mbody">'+profileHTML(S.pf)+'</div></div><div class="card row"><div class="grow"><b>Tema</b><br><span class="mut sm-t">'+(effTheme()==='dark'?'Oscuro':'Claro')+'</span></div><button class="btn sm" data-a="theme">'+ic(effTheme()==='dark'?'sun':'moon',16)+' Cambiar</button></div>'+
+   '<div class="card row"><div class="grow"><b>¿Algo anda mal?</b><br><span class="mut sm-t">Contanos qué pasó'+(appV()?' · Swole v'+appV():'')+'</span></div><button class="btn sm" data-a="contactOpen" data-v="bug">'+ic('flag',16)+' Reportar</button></div>';
 }
 const VIEWS={inicio:viewInicio,entrenar:viewEntrenar,niveles:viewNiveles,nutri:viewNutri,perfil:viewPerfil};
 function render(){RC={};try{render0();}finally{RC=null;}}
@@ -1016,9 +976,9 @@ function render0(){
   if(db.active&&S.sessOpen&&!changed&&S.viewOk){S.viewDirty=true;}
   else{S.viewDirty=false;S.viewOk=true;
   try{keepX(v,()=>{v.innerHTML=VIEWS[S.tab]();},changed);syncTopSeg(v);}
-  catch(err){console.error(err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, bajá una copia y avisanos.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="export">Bajar una copia</button><button class="btn pri" data-a="reload">Recargar</button></div></div>';}
+  catch(err){console.error(err);S.lastErr=String(err&&err.message||err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, contanos qué estabas haciendo.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="contactOpen" data-v="bug">Reportar</button><button class="btn pri" data-a="reload">Recargar</button></div><button class="btn line wide" style="margin-top:8px" data-a="export">Bajar una copia de mis datos</button></div>';}
   revealSoon(v);
-  if(changed&&!S.vt){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);countUp(v);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
+  if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);countUp(v);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
   }
   applyTheme();ajustaAlto();applyPrefs();renderModal();renderSess();renderPicker();renderPill();renderRest();syncLayers();
   /* el fondo toma el color de tu rango general */

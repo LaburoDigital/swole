@@ -5,3 +5,6 @@ native/www/
 tools/ia/node_modules/
 .equipo/
 .claude/
+tools/pantallas/node_modules/
+tools/pantallas/out/
+tools/pantallas/package-lock.json

@@ -1,17 +1,17 @@
 # Swole — Plan
-Última actualización: 2026-11-30 · Etapa actual: 4 (cerrando: faltan tus OK)
+Última actualización: 2026-12-23 · Etapa actual: 4 (v120). Regla: nada de funciones nuevas hasta tener testers reales
 
 ## Visión
 App web instalable (PWA) en español rioplatense para entrenar (gym o calistenia) y saber qué tan fuerte sos: registrás entrenos y tus marcas se convierten en un rango de Bronce a Élite comparado con gente de tu sexo, edad y peso. Además: rutinas generadas, nutrición, árbol de calistenia, amigos y rankings. Público: gente que entrena, sobre todo adolescentes y jóvenes que hacen deporte.
 
 **Terminado para la versión actual (v1 "pública"):** la PWA funciona entera en un Android y un iPhone reales (entreno en vivo, niveles, nutrición, sync, sin conexión), hay pruebas automáticas que cubren niveles, sync y generador, la sync no puede borrar historiales, y hay términos/privacidad aptos para menores. Las tiendas (Play / App Store) son la versión siguiente.
 
-Publicada en https://laburodigital.github.io/swole/ · versión v104 (2026-11-30) · repo LaburoDigital/swole (main).
+Publicada en https://laburodigital.github.io/swole/ · versión v120 (2026-12-23) · repo LaburoDigital/swole (main).
 
 ## Estado
 **Hecho y probado en el preview (casi nada en celu real desde v60):**
 - Entrenar: rutinas, plantillas, programas famosos; generador (objetivos, habilidades, tiempo, lesiones, cambiar ejercicios); entreno en vivo (descanso con aviso, atajos, modo grande, menú al mantener, arrastrar, deshacer, superseries, discos, resumen, guardar como rutina); calendario y "Tu semana".
-- Niveles: percentiles StrengthLevel con ajuste por peso/edad/sexo, reps hasta Élite, rango por grupo y zona, borrar registros, excluir ejercicios, plan para estancamientos, 4 secciones, árbol de calistenia, carta de atleta, logros, misiones, temporada.
+- Niveles: percentiles StrengthLevel con ajuste por peso/edad/sexo, reps hasta Élite, rango por grupo y zona, borrar registros, excluir ejercicios, plan para estancamientos, 4 secciones, árbol de calistenia, carta de atleta, logros, temporada con retos de la semana.
 - Nutrición: buscador, código de barras (Open Food Facts), foto reconocida en el celu (MobileCLIP S0), calorías, peso con tendencia, medidas, fotos de progreso, creatina, agua.
 - Otros: amigos, ranking, torneos, feed; recordatorios web push; importar Hevy/Strong; exportar CSV; tutorial; tema claro; preferencias; versión escritorio.
 
@@ -19,7 +19,6 @@ Publicada en https://laburodigital.github.io/swole/ · versión v104 (2026-11-30
 - APK Android compila en GitHub Actions; nadie lo instaló; sin push nativo; sin cuenta Play ni firma final.
 - App Store: necesita Mac y cuenta Apple; no empezado.
 - Foto de comida con servidor: falta ANTHROPIC_API_KEY en Supabase (verificado: `swole-food` la lee de los secretos).
-- Spotify: `SPOTIFY_CLIENT_ID=''` en js/pantallas.js (verificado).
 - Mail de recuperar contraseña: necesita dominio propio (Gmail SMTP rechaza la clave).
 - Capturas reales para info/.
 - PLAN-v5: **no existe** en el código el ciclo menstrual opcional. Pasa a "Después". Los desafíos 1 contra 1 entraron en la v119.
@@ -38,7 +37,7 @@ Publicada en https://laburodigital.github.io/swole/ · versión v104 (2026-11-30
 - Puede quedar algún dato de prueba en el navegador del preview.
 - iPhone (SW-4, v89): la barra de abajo y el encabezado se vuelven a acomodar tras cerrar el teclado o volver a la app (vpFix), **sin probar en iPhone real**. Bajos: con una hoja abierta, si iOS corre la vista al cerrar el teclado se corrige recién al cerrar la hoja; contraste bajo (2,6–2,9) de Diamante/Campeón/Élite en la fila de rangos.
 - Movimiento con el celu (SW-5, v90, módulo Tilt): en iPhone, después del primer "sí" se activa solo con el primer toque; **sin probar en iPhone real**.
-- VIP (SW-6, v91), Bajos: isVip() en el celu lee el token sin verificar la firma, así que se puede falsear; sirve solo para cosas cosméticas, y todo lo VIP de valor tiene que controlarlo el servidor con auth.jwt(). El mail del dueño figura como autor en los commits públicos (posible arreglo: mail noreply de GitHub para los commits futuros; lo decide Juan).
+- VIP (SW-6, v91): la marca sigue en el servidor (app_metadata.vip), pero en la v120 se sacó isVip() del celu porque solo abría colores. Si vuelve algo VIP, lo tiene que controlar el servidor con auth.jwt(). El mail del dueño figura como autor en los commits públicos (posible arreglo: mail noreply de GitHub para los commits futuros; lo decide Juan).
 - Medios de SW-1: los 11 arreglados en SW-2 (v87). Quedan los Bajos de SW-1 (detalle en .equipo/SW-1/paquete-cierre.md).
 - Pendientes de SW-2 (los elige Juan; detalle en .equipo/SW-2/paquete-cierre.md): [Medio] Swole comparte dirección y almacenamiento con jarvis-app y pedido-listo, y el SW de jarvis-app borra la caché de Swole al actualizarse (arreglo de fondo: dominio propio, Etapa 8). Bajos: caja sin index.html no se vuelve a guardar; las 16 fotos se vuelven a bajar con cada versión; cambiar objetivos volviendo en la bienvenida no recalcula calorías; CSP permite jsdelivr entero y no protege contra iframes; dos @keyframes glow (el brillo Élite no anda).
 
@@ -178,8 +177,8 @@ Publicada en https://laburodigital.github.io/swole/ · versión v104 (2026-11-30
 - Depende de: 4, 5.
 
 ### Etapa 8 — Claves pendientes  [pendiente]
-- Objetivo: activar foto con servidor, Spotify y mail de contraseña.
-- Te toca a vos: ANTHROPIC_API_KEY en Supabase Secrets, Client ID de Spotify, comprar dominio.
+- Objetivo: activar foto con servidor y mail de contraseña.
+- Te toca a vos: ANTHROPIC_API_KEY en Supabase Secrets, comprar dominio.
 - Depende de: nada (cuando tengas las cuentas).
 
 ## Decisiones
@@ -265,3 +264,4 @@ App Store (necesita Mac + cuenta Apple); widget de inicio; Apple Health y Google
 | 2026-12-22 | 4 (v117) | Juan en su iPhone (Safari): la barra con "Siguiente" de "Armame una rutina" era una caja flotante con media barra vacía y asomaban filas por debajo. Ahora hay una sola barra para todas las hojas y el entreno: a todo el ancho, hasta el borde, con lo de arriba fundido; siempre última en su hoja. El encabezado funde lo que pasa por debajo y cada ventana o paso arranca de arriba. Al terminar el descanso se vuelve a medir el espacio de abajo. La bienvenida usa la misma barra ("Siguiente" fijo, suelto con el teclado abierto) y se achica en pantallas muy bajas. Pruebas en `tests/v117.test.js`. Probado en Edge simulando Safari de iPhone (390×664 y 320×480) y la app instalada. | Que Juan lo vea en el iPhone. |
 | 2026-12-22 | 4 (v118) | L-sit decía Bronce I en un lado y Diamante II en otro con 1 segundo. La cuenta del nivel estaba bien; dos textos de la ficha no salían de ella. Ahora el primer objetivo de una habilidad es la base de su escala y lo que pide sale de la misma cuenta que el nivel (L-sit: 3 s para Diamante II; 1 o 2 s dan Diamante I). Vale para todas las habilidades; no cambia el nivel de nadie. Pruebas en `tests/v118.test.js`. | — |
 | 2026-12-23 | 4 (v119) | Progresión ya puesta en las series (se fue "Usar"): parte de la misma rutina, saltea semanas livianas, respeta la pirámide; la meta se cumple con todas las series. "Desafiar" 1 contra 1 en Torneos y en el perfil de un amigo (es un torneo de dos: no cambia el servidor). "+2 FUE" en la carta, el resumen y al cargar una marca. Camino al próximo rango (`js/camino.js`): fecha estimada en meses y barra "¿Y si subís la marca?". Unificado: una sola tarjeta de rango en la ficha, una sola de objetivos. Borrado: árbol radial sin uso, avisos de rango viejos, "Récords recientes" repetido. Pantalla grande: "Serie hecha" ya no queda tapado por el descanso. Pruebas en `tests/v119.test.js`. | — |
+| 2026-12-23 | 4 (v120) | Revisión externa. Bugs: el service worker solo borra las cajas de Swole (borraba las de otras apps de la misma dirección); animaciones definidas dos veces (el brillo Élite no se veía y las barras crecían para arriba); botón principal de 3:1 a 5:1 de contraste con un color propio (`--pri`); zoom con los dedos permitido y campos de 16 px. Inicio: hoy, rango, temporada y tu día; lo demás en "Ver más". Entrenar: "Empezar ahora" arriba y un solo "Nueva" para crear rutinas. Las misiones pasan a ser los retos de la Temporada (los puntos ganados siguen). Se fueron: conexión con Spotify (queda abrir tu app), selector de color y VIP en el celu, accesos rápidos repetidos, pastilla "Entreno de hoy" y código muerto. Nuevo: "Reportar un problema". En la revisión final: la X del resumen semanal en claro, la barra del entreno que tapaba "Continuar", el recuadro corrido del tutorial. Para que otra sesión siga sola: `CLAUDE.md`, `DONDE-QUEDE.md` y `tools/pantallas/`. Registro de cuentas revisado: funciona; falta el mail de recuperar contraseña. Pruebas en `tests/v120.test.js` (568 en total). | Que Juan la pruebe en el iPhone; mail propio (dominio) y mail de soporte. |

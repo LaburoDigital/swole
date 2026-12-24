@@ -51,8 +51,7 @@ test('v114: sin rutinas, Inicio ofrece armar una (no un entreno del día); borra
   assert.equal(run('db.routines.length'), 0);
   assert.equal(run('Object.keys(db.plan).length'), 0);
   assert.equal(run('plannedFor(today()).length'), 0);
-  assert.equal(run('todayGoHTML()'), '');
-  const h = run('todayCard()');
+  const h = run('hoyCard()');
   assert.match(h, /data-a="genOpen"/);
   assert.match(h, /Armame una rutina/);
   assert.doesNotMatch(h, /data-a="todayGo"/);

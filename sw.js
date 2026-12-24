@@ -1,6 +1,6 @@
 /* Service worker de Swole: hace que la app abra sin internet.
    Con cada cambio subí el número V (y el ?v= de index.html): lo hace solo  node tools/version.js N  */
-const V = 119;
+const V = 120;
 const VERSION = 'swole-v' + V;
 // Las fotos van en su propia caja, que NO se borra con cada versión (antes se bajaban de nuevo en cada actualización).
 const IMG = 'swole-img-1';
@@ -17,10 +17,11 @@ self.addEventListener('install', e => {
   ]).then(() => self.skipWaiting()));
 });
 
+// Solo se borran las cajas viejas de Swole: las otras apps de laburodigital.github.io comparten este almacenamiento.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== IMG).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('swole-') && k !== VERSION && k !== IMG).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
