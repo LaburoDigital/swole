@@ -320,19 +320,23 @@ function visFig(id,u){const q=vq(u),k=id+':'+q+VIS.camK;let s=VIS.cache.get(k);
 function visorHTML(m){const id=m.d.id,D=MKD[id],tl=VIS.id===id&&VIS.tl?VIS.tl:visTL(id);if(!D||!tl)return '<p class="mut">Este ejercicio no tiene dibujo.</p>';
   const F=VFASES[id],X=XT[id]||{},cues=X.cues||[],gi=visG(tl,VIS.t),gn=tl.G[gi].n,x=visX(tl,VIS.t);
   const gIdx=n=>tl.G.findIndex(g=>g.n===n);
+  const cl=cues.map((c,i)=>[c,F.c[i]||'todo']),pasos=cl.filter(c=>gIdx(c[1])>=0),siempre=cl.filter(c=>gIdx(c[1])<0);
   const gripBtn=D.grip?'<button class="vis-grip'+(D.ag?' ag1':'')+'" data-a="visGrip" aria-label="Ver el agarre en grande: '+esc(agNombre(D.grip,id))+'"><svg viewBox="0 0 '+(D.ag?AGW+' '+AGH:'38 26')+'" aria-hidden="true">'+(D.ag?agMini(D,{x:0,y:0,s:1},id):MK.gripGlyph(D.grip,{x:0,y:0,s:1}))+'</svg></button>':'';
   return '<div class="vis" id="vis" data-g="'+gi+'">'+
     /* SW-13: el 3D se gira con el dedo (de costado: alrededor del cuerpo; de arriba abajo: más alto o más bajo) */
-    (MK.vistaDe(D)==='3d'?'<div class="vis-stage vis-3d"><div class="vis-fig" id="visFig" data-q=""'+(vis3D(id)?' data-m3d="'+id+'"':'')+' aria-label="Girá el dibujo con el dedo">'+(vis3D(id)&&M3D.lista(id)?'':visFig(id,visU(tl,VIS.t)))+'</div></div>'+
+    (MK.vistaDe(D)==='3d'?'<div class="vis-stage vis-3d"><div class="vis-fig" id="visFig" data-q=""'+(vis3D(id)?' data-m3d="'+id+'"':'')+' aria-label="Girá el dibujo con el dedo">'+(vis3D(id)&&M3D.espera(id)?'<span class="m3d-esp"></span>':visFig(id,visU(tl,VIS.t)))+'</div></div>'+
       '<div class="vis-3dbar"><span class="mut sm-t">'+ic('swap',14)+' Girá con el dedo</span><button class="chip'+(VIS.cam?' on':'')+'" id="visCam" data-a="visCam"'+(VIS.cam?'':' disabled')+'>Vista recomendada</button></div>':
     '<div class="vis-stage"><div class="vis-fig" id="visFig" data-q="">'+visFig(id,visU(tl,VIS.t))+'</div></div>')+
-    '<div class="vis-ph"><div><b id="visPh">'+esc(gn)+'</b><span class="mut" id="visN">'+(tl.G.length>1?(gi+1)+' de '+tl.G.length:'Se sostiene')+'</span></div>'+gripBtn+'</div>'+
+    '<div class="vis-ph"><div><b id="visPh">'+esc(gn)+'</b><span class="mut" id="visN">'+(tl.G.length>1?(gi+1)+' de '+tl.G.length:'Se sostiene')+'</span></div>'+(MK.vistaDe(D)==='3d'?'':gripBtn)+'</div>'+
     '<div class="vis-bar" id="visBar"><div class="vis-segs">'+tl.G.map((g,i)=>'<button class="vis-seg'+(i===gi?' on':'')+'" data-a="visFase" data-v="'+i+'" aria-label="Ir a la fase '+esc(g.n)+'" aria-pressed="'+(i===gi)+'"><span>'+esc(g.n)+'</span></button>').join('')+'</div>'+
       '<div class="vis-track" role="slider" tabindex="0" aria-label="Recorrido del movimiento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(x*100)+'" aria-valuetext="'+esc(gn)+'">'+tl.G.slice(1).map((_,i)=>'<i class="vis-tick" style="left:'+((i+1)/tl.G.length*100).toFixed(2)+'%"></i>').join('')+'<i class="vis-head" id="visHead" style="left:'+(x*100).toFixed(2)+'%"></i></div></div>'+
     '<div class="vis-ctl"><button class="vis-play" id="visPlay" data-a="visPlay" aria-label="'+(VIS.play?'Pausa':'Reproducir')+'">'+ic(VIS.play?'pause':'play',22)+'</button>'+
-      '<div class="seg vis-vel" role="group" aria-label="Velocidad">'+[[1,'1×'],[.5,'0,5×'],[.25,'0,25×']].map(([v,l])=>'<button class="'+(VIS.vel===v?'on':'')+'" data-a="visVel" data-v="'+v+'" aria-pressed="'+(VIS.vel===v)+'">'+l+'</button>').join('')+'</div></div>'+
-    '<ul class="vis-cues" id="visCues">'+cues.map((c,i)=>{const f=F.c[i]||'todo',g=gIdx(f),todo1=f==='todo'&&F.c.indexOf('todo')===i;return '<li class="'+(f==='todo'?'all':f===gn?'on':'')+'" data-f="'+esc(f)+'">'+(g>=0?'<button data-a="visFase" data-v="'+g+'">':'<span>')+(f==='todo'&&!todo1?'':'<small>'+(f==='todo'?'Todo el recorrido':esc(f))+'</small>')+esc(c)+(g>=0?'</button>':'</span>')+'</li>';}).join('')+'</ul>'+
-    (X.err?'<p class="tech-err vis-err">'+ic('x',14)+'<span><b>Error común:</b> '+esc(X.err)+'</span></p>':'')+
+      '<div class="seg vis-vel" role="group" aria-label="Velocidad">'+[[1,'1×'],[.5,'0,5×'],[.25,'0,25×']].map(([v,l])=>'<button class="'+(VIS.vel===v?'on':'')+'" data-a="visVel" data-v="'+v+'" aria-pressed="'+(VIS.vel===v)+'">'+l+'</button>').join('')+'</div>'+(MK.vistaDe(D)==='3d'?gripBtn:'')+'</div>'+
+    /* v124 (Juan: "está raro eso de ahí abajo"): las claves eran una caja con su propio scroll. Ahora la hoja scrollea entera: primero las
+       de cada fase (se marca la que está pasando), después las que valen siempre y el error común */
+    '<div class="vis-tx">'+(pasos.length?'<ul class="vis-cues">'+pasos.map(([c,f])=>'<li class="'+(f===gn?'on':'')+'" data-f="'+esc(f)+'"><button data-a="visFase" data-v="'+gIdx(f)+'"><small>'+esc(f)+'</small>'+esc(c)+'</button></li>').join('')+'</ul>':'')+
+      (siempre.length?'<h4>'+(pasos.length?'Todo el recorrido':'Cómo se hace')+'</h4><ul class="vis-todo">'+siempre.map(([c])=>'<li>'+esc(c)+'</li>').join('')+'</ul>':'')+
+      (X.err?'<h4>Error común</h4><p class="vis-err">'+ic('x',16)+'<span>'+esc(X.err)+'</span></p>':'')+'</div>'+
     (m.d.grip?'<div class="vis-gp" role="dialog" aria-label="Agarre">'+agarreHTML(id)+'<button class="btn wide" data-a="visGripX">Volver al visor</button></div>':'')+
   '</div>';}
 /* el botón "Vista recomendada": se habilita cuando la cámara está girada */
@@ -342,15 +346,15 @@ VIS.nodos=new Map();
 function visNodo(id,u){const k=id+':'+vq(u)+VIS.camK;let n=VIS.nodos.get(k);if(n)return n;if(typeof document==='undefined'||!document.createElement)return null;
   const t=document.createElement('template');t.innerHTML=visFig(id,u);n=t.content.firstElementChild;if(!n)return null;if(VIS.nodos.size>VQ*3)VIS.nodos.clear();VIS.nodos.set(k,n);return n;}
 /* al abrir, los cuadros se preparan de a poco en segundo plano (así el primer recorrido ya no arma ni parsea) */
-function visCalentar(id){let i=0;const paso=()=>{if(!S.m2||S.m2.t!=='visor'||VIS.id!==id||i>VQ||vis3D(id)&&M3D.lista(id))return;for(let k=0;k<6&&i<=VQ;k++,i++)visNodo(id,i/VQ);setTimeout(paso,16);};setTimeout(paso,120);}
+function visCalentar(id){let i=0;const paso=()=>{if(!S.m2||S.m2.t!=='visor'||VIS.id!==id||i>VQ||vis3D(id)&&M3D.espera(id))return;for(let k=0;k<6&&i<=VQ;k++,i++)visNodo(id,i/VQ);setTimeout(paso,16);};setTimeout(paso,120);}
 function visPaint(){const tl=VIS.tl,id=VIS.id;if(!tl||typeof document==='undefined')return;const fig=document.getElementById('visFig');if(!fig)return;
-  if(vis3D(id)&&M3D.enVisor())M3D.visor();else{const u=visU(tl,VIS.t),q=String(vq(u))+VIS.camK;if(fig.dataset.q!==q){const n=visNodo(id,u);if(n)fig.replaceChildren(n);else fig.innerHTML=visFig(id,u);fig.dataset.q=q;}}
+  if(vis3D(id)&&M3D.enVisor())M3D.visor();else if(!vis3D(id)||fig.dataset.dib||!M3D.espera(id)){const u=visU(tl,VIS.t),q=String(vq(u))+VIS.camK;if(fig.dataset.q!==q){const n=visNodo(id,u);if(n)fig.replaceChildren(n);else fig.innerHTML=visFig(id,u);fig.dataset.q=q;}}
   const x=visX(tl,VIS.t),hd=document.getElementById('visHead');if(hd){hd.style.left=(x*100).toFixed(2)+'%';hd.parentElement.setAttribute('aria-valuenow',Math.round(x*100));}
   const w=document.getElementById('vis'),gi=visG(tl,VIS.t);if(w&&w.dataset.g!==String(gi)){w.dataset.g=gi;const gn=tl.G[gi].n;
     w.querySelectorAll('.vis-seg').forEach((b,i)=>{b.classList.toggle('on',i===gi);b.setAttribute('aria-pressed',i===gi);});
     const ph=document.getElementById('visPh');if(ph)ph.textContent=gn;const n=document.getElementById('visN');if(n&&tl.G.length>1)n.textContent=(gi+1)+' de '+tl.G.length;
     if(hd)hd.parentElement.setAttribute('aria-valuetext',gn);
-    w.querySelectorAll('.vis-cues li').forEach(li=>li.classList.toggle('on',li.dataset.f===gn));visCueVer();visSegVer();}}
+    w.querySelectorAll('.vis-cues li').forEach(li=>li.classList.toggle('on',li.dataset.f===gn));visSegVer();}}
 /* jefe (SW-11): ningún nombre de fase cortado. Si no entra, la letra se achica hasta 10 px; si aun así no entra, la fila scrollea de costado */
 function visFitSegs(){const row=document.querySelector('.vis-segs');if(!row)return;row.classList.remove('scroll');row.style.fontSize='';
   const sobra=()=>[...row.querySelectorAll('.vis-seg span')].some(x=>x.scrollWidth>x.clientWidth+.5);
@@ -360,26 +364,16 @@ function visSegVer(){const row=document.querySelector('.vis-segs.scroll'),b=row&
   /* medido con rectángulos (offsetLeft es desde .vis, no desde la fila: qa, B4) */const r=row.getBoundingClientRect(),q=b.getBoundingClientRect();
   if(q.left<r.left+6)row.scrollLeft+=q.left-r.left-6;else if(q.right>r.right-6)row.scrollLeft+=q.right-r.right+6;}
 if(typeof addEventListener==='function')addEventListener('resize',()=>{if(S.m2&&S.m2.t==='visor')visFitSegs();});
-/* la clave de la fase actual queda a la vista en la lista (scrollea solo la lista, nunca la pantalla) */
-/* si hay varias claves de la misma fase, se muestran todas las que entren desde la primera (qa, B5) */
-function visCueVer(){const ul=document.getElementById('visCues'),on=ul?[...ul.querySelectorAll('li.on')]:[];if(!on.length)return;const r=ul.getBoundingClientRect(),y=el=>el.getBoundingClientRect().top-r.top+ul.scrollTop;
-  const top=y(on[0]),bot=y(on[on.length-1])+on[on.length-1].offsetHeight;
-  /* v112 (Juan: "el texto del paso queda cortado debajo de los botones de velocidad"): la lista para siempre al principio de un paso (el
-     actual arriba, entero); nunca a mitad de un renglón */
-  /* abajo, el lugar justo para que el último paso también pueda quedar arriba */
-  const ult=ul.lastElementChild,pad=Math.max(18,ul.clientHeight-(ult?ult.offsetHeight:0)-4)+'px';if(ul.style.paddingBottom!==pad)ul.style.paddingBottom=pad;
-  /* el primer paso (desde arriba) desde el que el actual entra entero: así queda a la vista lo de antes, sin renglones cortados */
-  if(top<ul.scrollTop||bot>ul.scrollTop+ul.clientHeight){const ts=[...ul.children].map(y),t=ts.find(t=>t<=top&&t>=bot-ul.clientHeight+4);ul.scrollTop=Math.max(0,t!=null?t:top);}}
 function visTick(now){VIS.raf=0;if(!S.m2||S.m2.t!=='visor'||S.m2.d.id!==VIS.id||!VIS.play){VIS.last=0;return;}
   const dt=VIS.last?Math.min(.1,(now-VIS.last)/1000):0;VIS.last=now;if(!VIS.drag&&!document.hidden)VIS.t=(VIS.t+dt*VIS.vel)%VIS.tl.T;
   visPaint();VIS.raf=requestAnimationFrame(visTick);}
 function visRun(){if(!VIS.raf&&VIS.play&&typeof requestAnimationFrame==='function'){VIS.last=0;VIS.raf=requestAnimationFrame(visTick);}}
 function visSetPlay(on){VIS.play=on;if(typeof M3D!=='undefined')M3D.quieto();const b=typeof document!=='undefined'&&document.getElementById('visPlay');if(b){b.innerHTML=ic(on?'pause':'play',22);b.setAttribute('aria-label',on?'Pausa':'Reproducir');}if(on)visRun();else visPaint();}
 /* tocar una fase: pausa ahí (en la pose si es un tramo quieto, en el medio del recorrido si es un movimiento) */
-function visIrFase(g){const G=VIS.tl&&VIS.tl.G[g];if(!G)return;VIS.t=G.t0+G.dur*.5;visSetPlay(false);if(typeof document!=='undefined')visCueVer();}
+function visIrFase(g){const G=VIS.tl&&VIS.tl.G[g];if(!G)return;VIS.t=G.t0+G.dur*.5;visSetPlay(false);}
 Object.assign(ACTIONS,{
   visor(v){if(!MKD[v]||!VFASES[v])return;if(VIS.id!==v){VIS.id=v;VIS.tl=visTL(v);VIS.t=0;VIS.vel=1;VIS.cam=null;VIS.camK='';if(typeof M3D!=='undefined')M3D.A.zoom=1;}
-    VIS.play=true; /* v115: abre siempre andando, también con "Menos animaciones" (se pausa con el botón) */S.m2={t:'visor',d:{id:v}};renderModal();visCalentar(v); /* solo las hojas: render() redibujaba el selector y lo llevaba arriba (qa, B1) */if(typeof document!=='undefined'&&document.querySelector('.vis-segs')){visFitSegs();visCueVer();}visRun();},
+    VIS.play=true; /* v115: abre siempre andando, también con "Menos animaciones" (se pausa con el botón) */S.m2={t:'visor',d:{id:v}};renderModal();visCalentar(v); /* solo las hojas: render() redibujaba el selector y lo llevaba arriba (qa, B1) */if(typeof document!=='undefined'&&document.querySelector('.vis-segs'))visFitSegs();visRun();},
   visPlay(){visSetPlay(!VIS.play);},
   /* SW-13: vuelve a la cámara recomendada del ejercicio */
   visCam(){VIS.cam=null;VIS.camK='';if(typeof M3D!=='undefined')M3D.A.zoom=1;visCamBtn();visPaint();},
@@ -427,9 +421,9 @@ if(typeof document!=='undefined'&&document.addEventListener)(()=>{
     if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const g=visG(VIS.tl,VIS.t),n=VIS.tl.G.length;
     if(e.key==='ArrowRight'){e.preventDefault();visIrFase((g+1)%n);}else if(e.key==='ArrowLeft'){e.preventDefault();visIrFase((g-1+n)%n);}
     else if(e.key===' '&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();ACTIONS.visPlay();}},true);
-  /* deslizar hacia abajo cierra el visor (es de pantalla completa: el gesto común no la toma). La barra, las claves y los botones no cuentan */
+  /* deslizar hacia abajo cierra el visor (es de pantalla completa: el gesto común no la toma). La barra y los botones no cuentan */
   let sh=null,y0=0,x0=0,dy=0;
-  document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.msheet.vis-sh');if(!s||e.target.closest('#visBar,.vis-cues,.vis-gp,.vis-ctl,.vis-3d'))return;const mb=s.querySelector('.mbody');if(mb&&mb.scrollTop>0)return; /* con la hoja scrolleada, deslizar hacia abajo la sube (no la cierra) */
+  document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.msheet.vis-sh');if(!s||e.target.closest('#visBar,.vis-gp,.vis-ctl,.vis-3d'))return;const mb=s.querySelector('.mbody');if(mb&&mb.scrollTop>0)return; /* con la hoja scrolleada, deslizar hacia abajo la sube (no la cierra) */
     sh=s;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;sh.style.transition='none';},{passive:true});
   document.addEventListener('touchmove',e=>{if(!sh)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>4)sh.style.transform='translateY('+dy+'px)';},{passive:true});
   document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;s.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';
@@ -444,6 +438,6 @@ if(typeof document!=='undefined'&&document.addEventListener)(()=>{
   return h.replace(/<p class="tech-grip">([^<]*)<\/p>/,'<button type="button" class="tech-grip" data-a="agarre" data-v="'+id+'">$1 <span class="tech-grip-v">Ver las manos</span></button>');};}
 /* las hojas nuevas en el sistema de capas (segundo nivel: se abren encima de la ficha) */
 {const modalBody0=modalBody;modalBody=function(m,l2){
-  if(m&&m.t==='visor'){const ex=exById(m.d.id);if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{visFitSegs();visCueVer();});return sheet(ex?ex.n:'Ejercicio',visorHTML(m),{l2:true,full:true}).replace('class="msheet full"','class="msheet full vis-sh"');}
+  if(m&&m.t==='visor'){const ex=exById(m.d.id);if(typeof requestAnimationFrame==='function')requestAnimationFrame(visFitSegs);return sheet(ex?ex.n:'Ejercicio',visorHTML(m),{l2:true,full:true}).replace('class="msheet full"','class="msheet full vis-sh"');}
   if(m&&m.t==='agarre'){const ex=exById(m.d.id);return sheet('Agarre'+(ex?': '+ex.n:''),agarreHTML(m.d.id),{l2:true});}
   return modalBody0(m,l2);};}

@@ -22,6 +22,9 @@ Juan pidió que la información sea correcta. La escala la aprobó él: Élite e
 - **Lo que WINGS tiene y Swole no**, porque falta crear el ejercicio con su figura: dragon flag, dominada escapular y al pecho, un brazo asistida, half lay, maltese, vertical a un brazo.
 - **Pendiente en `swole-3d`:** ahí la sentadilla todavía lista los isquios. La app lo corrige en `js/m3d.js`, afuera del bloque horneado.
 - **Sin confirmar:** los músculos secundarios del face pull. No hay estudio con electrodos del back lever.
+- **Visor de los ejercicios (Juan lo probó en el iPhone):** el texto de abajo ya no es una caja con scroll propio; la hoja se mueve entera, primero las claves de cada fase y después las generales y el error común. El botón del agarre pasó a la fila de los controles (tapaba el disco).
+- **Imagen fantasma:** el dibujo viejo ya no aparece mientras carga el muñeco 3D (queda solo si el 3D no puede), cada ventana tiene su propio lienzo y las ventanas entran enteras, sin transparentarse.
+- **Dibujos corregidos:** banco Scott, press de pecho y de hombros en máquina, dominadas asistidas, Pallof, rotación externa, sentadilla española, soga, balón medicinal, tríceps sobre la cabeza, fondos en banco, saltos al cajón, curl de muñeca, crunch en polea y gemelos de pie.
 
 ## Qué trae la v123 (colores con vida y barra al borde)
 Juan dijo que la v122 "parece muerta" y eligió la versión 3 de tres muestras, cuidando que los colores no saturen.

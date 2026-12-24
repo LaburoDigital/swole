@@ -121,7 +121,7 @@ const M3=(()=>{
     const rDisco=Math.max(2,...((D.barra||{}).discos||[[0,2]]).map(x=>x[1]));
     for(let i=0;i<=12;i++){const J=jointsAt(D,i/12);for(const k of ['P','N','H','SL','SR','EL','ER','GL','GR','KL','KR','AL','AR','TL','TR','LL','LR'])if(J[k])pon(J[k],k==='H'?HEAD+.6:k==='P'||k==='N'?6:3.6);
       if(J.bar){const Lg=(D.barra||{}).largo||34;for(const t of [-1,1]){pon(add(J.bar.c,mul(J.bar.ax,t*Lg)),1.5);for(const [x] of (D.barra||{}).discos||[])pon(add(J.bar.c,mul(J.bar.ax,t*x)),rDisco);}}}
-    for(let i=0;i<=12;i+=3){const J=jointsAt(D,i/12);for(const e of D.eq||[]){for(const q of puntosEq(relEq(e,J)))pon(q,e.t==='piso'?.6:e.t==='rodillo'?(e.w||5)/2+.8:2);if(e.t==='piso')for(const j0 of e.sombras||[]){const j=j0.j||j0;if(J[j])pon([J[j][0],0,J[j][2]],Math.max(4.8,(j0.r||[0])[0]+.3));}}}
+    for(let i=0;i<=12;i+=3){const J=jointsAt(D,i/12);for(const e of D.eq||[]){if(e.t==='db3'&&J[e.at])pon(J[e.at],8);for(const q of puntosEq(relEq(e,J)))pon(q,e.t==='bola'?(e.r||5)+1.2:e.t==='piso'?.6:e.t==='rodillo'?(e.w||5)/2+.8:2);if(e.t==='piso')for(const j0 of e.sombras||[]){const j=j0.j||j0;if(J[j])pon([J[j][0],0,J[j][2]],Math.max(4.8,(j0.r||[0])[0]+.3));}}}
     let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of pts){lo=lo.map((v,i)=>Math.min(v,q[i]));hi=hi.map((v,i)=>Math.max(v,q[i]));}
     const c=mix(lo,hi,.5);let r=0;pts.forEach((q,i)=>r=Math.max(r,len(sub(q,c))+R[i]));
     const o={c,r,s:57/r,pts,R,V:new Map()};FIT.set(D,o);return o;}
@@ -317,7 +317,7 @@ const M3=(()=>{
       const caras=[[u,[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[mul(u,-1),[[-1,-1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1]]],[v,[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]],[mul(v,-1),[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]],[w,[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[mul(w,-1),[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]]]];
       const kc=prof(C)+(e.dk||0);for(const [n,q] of caras){if(dot(n,cam.tc)<=0)continue;out.push({eq:1,p3:C,k:kc,h:'<polygon class="'+(n===v&&e.tapa?e.tapa:e.cls||'tq-banco')+'" stroke-width="'+f1(1.2*s)+'" points="'+pts(q.map(([i,j,k])=>P(i,j,k)))+'"/>'});}}
     else if(e.t==='cable'){/* el cable: de la polea (un punto) a una mano (GL, GR) o al centro de la barra ('bar'); la polea, un círculo */
-      const b=e.a2==='bar'?(J.bar&&J.bar.c):e.a2?J[e.a2]:e.b;if(b){const A=pr(e.a),B=pr(b);out.push({eq:1,p3:mix(e.a,b,.5),k:(A[2]+B[2])/2-.2,h:'<line class="'+(e.cls||'tq-cab')+'" stroke-width="'+f1((e.w||1.4)*s)+'" x1="'+f1(A[0])+'" y1="'+f1(A[1])+'" x2="'+f1(B[0])+'" y2="'+f1(B[1])+'"/>'});
+      const b=e.a2==='bar'?(J.bar&&J.bar.c):e.a2?(e.mas&&J[e.a2]?add(J[e.a2],e.mas):J[e.a2]):e.b;if(b){const A=pr(e.a),B=pr(b);out.push({eq:1,p3:mix(e.a,b,.5),k:(A[2]+B[2])/2-.2,h:'<line class="'+(e.cls||'tq-cab')+'" stroke-width="'+f1((e.w||1.4)*s)+'" x1="'+f1(A[0])+'" y1="'+f1(A[1])+'" x2="'+f1(B[0])+'" y2="'+f1(B[1])+'"/>'});
         if(!e.sinPolea)out.push({eq:1,p3:e.a,k:A[2],h:'<circle class="tq-eq" cx="'+f1(A[0])+'" cy="'+f1(A[1])+'" r="'+f1(2.6*s)+'"/>'});}}
     else if(e.t==='db3'){/* mancuerna: la manija en la mano (en la dirección ax: 'lat' = de lado a lado, 'fwd' = adelante) y un disco en cada punta */
       const G=J[e.at];if(G){const ax=nz(e.ax==='fwd'?J.fwdC:e.ax==='lat'?J.leftC:e.ax==='up'?J.up:e.ax),u0=nz(Math.abs(dot(ax,[0,1,0]))>.9?cross(ax,[1,0,0]):cross(ax,[0,1,0])),v0=cross(ax,u0);

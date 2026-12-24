@@ -106,3 +106,24 @@ test('v124: el árbol se ve como árbol y la lista como lista', () => {
   assert.match(run('caminosCard()'), new RegExp(' de ' + run('arbolTot().n') + ' habilidades'));
   assert.doesNotMatch(run('Object.keys(SK_LBL).join()'), /agarre|core|rod|isq/);
 });
+
+/* ---- Juan probó la copia en el iPhone: el texto de abajo del visor y las imágenes raras ---- */
+test('visor: las claves están todas a la vista, primero las de cada fase y después las generales, sin caja con scroll', () => {
+  const g = appConPerfil().g, vis = g('visorHTML'), XT = g('XT'), VF = g('VFASES'), esc = g('esc');
+  for (const id of Object.keys(g('MKD')).filter(i => VF[i] && XT[i])) {
+    const h = vis({ d: { id } });
+    for (const c of XT[id].cues) assert.equal(h.split('>' + esc(c) + '<').length, 2, id + ': ' + c);
+    assert.ok(!h.includes('id="visCues"'), id);
+    if (h.includes('class="vis-cues"') && h.includes('class="vis-todo"')) assert.ok(h.indexOf('class="vis-cues"') < h.indexOf('class="vis-todo"'), id);
+  }
+  const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
+  assert.ok(!/\.vis-cues\{[^}]*overflow/.test(css) && !/\.vis-cues\{[^}]*mask/.test(css));
+});
+test('dibujos: la plataforma de las asistidas sube con las rodillas, el atril del banco Scott queda debajo de los brazos y las palancas llegan a las manos', () => {
+  const g = appConPerfil().g, M3 = g('M3'), MKD = g('MKD'), de = id => M3.de(MKD[id]);
+  const asis = de('assistpull').eq.find(e => e.t === 'losa'); assert.deepEqual([...asis.rel], ['KL', 'KR']);
+  const J = M3.joints(de('preacher').A), pad = de('preacher').eq.filter(e => e.t === 'losa').slice(-2);
+  for (const p of pad) { const n = p.ejes[1]; assert.ok(n[1] > 0 && n[2] > 0, 'mira hacia arriba y adelante');
+    const s = (J.EL[1] - p.c[1]) * n[1] + (J.EL[2] - p.c[2]) * n[2]; assert.ok(s > 1.5 && s < 7, 'el codo apoya: ' + s); }
+  for (const id of ['chestpress', 'machpress']) for (const m of ['GL', 'GR']) assert.ok(de(id).eq.some(e => e.t === 'linea' && e.rel === m), id + ' ' + m);
+});

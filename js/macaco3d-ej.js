@@ -3,6 +3,8 @@
    de la mano, si no sigue al antebrazo), codo (hacia dónde apunta), A (tobillo), rodilla (hacia dónde apunta) y pie (la punta).
    Etapa 1.5: cada pose sigue su ficha de técnica (.equipo/SW-13/tecnica/; los números en tests/fichas3d.js): columna, pelvis, escápulas,
    ancho del agarre y ángulos por fase. */
+/* las palancas de una máquina de empuje: salen del eje de atrás, pasan por afuera de los hombros y terminan en la manija de cada mano */
+const palancas3=(x,y,z)=>[{t:'linea',a:[x,y,z],b:[-x,y,z],w:3}].concat(...[['GL',1],['GR',-1]].map(([g,m])=>[{t:'cable',a:[m*x,y,z],a2:g,mas:[m*7,0,0],cls:'tq-lv',w:3,sinPolea:1},{t:'linea',rel:g,a:[m*7,0,0],b:[m*-3,0,0],w:2.6,cls:'tq-lv'}]));
 (()=>{
   const nz=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);},D=M3.DEFS;
   /* los dos lados a la vez: f(m) con m = 1 para la izquierda (+x) y -1 para la derecha */
@@ -126,7 +128,7 @@
   /* press de pecho en máquina: las manijas a la altura del pezón; atrás el codo a ~90°, adelante casi estirados */
   {const b=sentado(0),tec={escapulas:{pro:-10,elev:-6},cuello:0};
     const A=Object.assign(conLados(b,m=>({G:[m*14,46,20],codo:[m*.8,-.8,-.4]})),tec),B=Object.assign(conLados(b,m=>({desde:{dir:[-m*.1,0,1],codo:12},codo:[m*.6,-1,0]})),tec);
-    D.chestpress={cam:{yaw:40,pitch:15},apoyo:['pies'],eq:[{t:'piso',c:[0,0,6],r:28,sombras:['AL','AR']},...asiento(0),{t:'cable',a:[15,70,-14],a2:'GL',cls:'tq-lv',w:3,sinPolea:1},{t:'cable',a:[-15,70,-14],a2:'GR',cls:'tq-lv',w:3,sinPolea:1},{t:'linea',a:[15,70,-14],b:[-15,70,-14],w:3},{t:'linea',a:[0,70,-14],b:[0,0,-14],w:3}],A,B};}
+    D.chestpress={cam:{yaw:40,pitch:15},apoyo:['pies'],eq:[{t:'piso',c:[0,0,6],r:28,sombras:['AL','AR']},...asiento(0),...palancas3(24,70,-14),{t:'linea',a:[0,70,-14],b:[0,0,-14],w:3}],A,B};}
   /* pec deck: los brazos a la altura del hombro con los codos en ~15°; abierto hasta el plano del torso, cerrado con las manos juntas */
   {const b=sentado(0),tec={escapulas:{pro:-8,elev:-5},cuello:0};
     const A=Object.assign(conLados(b,m=>({desde:{dir:[m*1,.05,-.12],codo:15},codo:[m*.1,-1,-.2]})),tec),B=Object.assign(conLados(b,m=>({desde:{dir:[m*.14,.05,1],codo:15},codo:[m*.3,-1,0]})),tec);
@@ -214,10 +216,10 @@
   {const mano=m=>({G:[m*12.5,100,4],codo:[m*1,-.8,.2]}),pierna=(y)=>m=>({A:[m*5,y-20+1,-19],rodilla:[0,-1,0],pie:[0,-.3,-1],sinRodillaPie:1});
     const yA=43.3,yB=69;
     D.assistpull={cam:{yaw:150,pitch:12},apoyo:[],eq:[{t:'piso',c:[0,0,-6],r:26,sombras:[]},{t:'linea',a:[-16,100,4],b:[16,100,4],w:2.6},{t:'linea',a:[16,100,4],b:[16,112,-14],w:2.6},{t:'linea',a:[-16,100,4],b:[-16,112,-14],w:2.6},{t:'linea',a:[0,0,-26],b:[0,112,-26],w:3},
-        {t:'cable',a:[0,yA-23,-2],b:[0,yA-23,-24],cls:'tq-lv',w:3,sinPolea:1},losa([0,yA-23,-6],[1,0,0],[0,1,0],[0,0,1],[9,1.5,12])],
+        {t:'linea',rel:['KL','KR'],a:[0,-3,-2],b:[0,-3,-24],w:3,cls:'tq-lv'},Object.assign(losa([0,-4.6,-6],[1,0,0],[0,1,0],[0,0,1],[9,1.5,12]),{rel:['KL','KR']})],
       A:Object.assign({P:[0,yA,0],up:[0,1,0],fwd:[0,0,1],cuello:0,escapulas:{pro:0,elev:-5}},lados(m=>Object.assign(mano(m),pierna(yA)(m)))),
       B:Object.assign({P:[0,yB,0],up:nz([0,1,-.06]),fwd:[0,0,1],cuello:0,escapulas:{pro:-15,elev:-12}},lados(m=>Object.assign(mano(m),pierna(yB)(m))))};
-    /* la plataforma acompaña las rodillas: va en el mundo a la altura del cuadro A (la asistencia sube con el cuerpo; se dibuja en A) */}
+    /* v124: la plataforma va con las rodillas en todo el recorrido (antes quedaba abajo y el cuerpo subía solo) */}
   /* ---- 23. remo en máquina: el pecho contra el apoyo, tronco vertical; estirado con los brazos al frente, contraído con los codos detrás ---- */
   {const b=sentadoB(0);const A=Object.assign({},b,{escapulas:{pro:12,elev:0}},lados(m=>Object.assign({},b[m>0?'L':'R'],{desde:{dir:[-m*.05,0,1],codo:3},codo:[m*.4,-1,0]})));
     const B=Object.assign({},b,{escapulas:{pro:-16,elev:-6}},lados(m=>Object.assign({},b[m>0?'L':'R'],{G:[m*11,44,9],codo:[m*.3,-.3,-1]})));
@@ -243,7 +245,7 @@
   /* ---- 28. press de hombros en máquina: sentado; abajo manijas a la altura de la clavícula (codo ~100), arriba casi estirados ---- */
   {const base=sentadoB(0);const A=Object.assign(brazos(base,45,4,100,(J,m)=>[0,1,0]),{escapulas:{pro:0,elev:0}});
     const B=Object.assign({},base,{escapulas:{pro:0,elev:8,rot:25}},lados(m=>Object.assign({},base[m>0?'L':'R'],{desde:{dir:[-m*.1,1,.05],codo:12}})));
-    D.machpress={cam:{yaw:35,pitch:10},apoyo:['pies'],eq:[piso(28,[0,0,8]),...banquito,...respaldo,{t:'cable',a:[16,62,-12],a2:'GL',cls:'tq-lv',w:3,sinPolea:1},{t:'cable',a:[-16,62,-12],a2:'GR',cls:'tq-lv',w:3,sinPolea:1},{t:'linea',a:[0,0,-12],b:[0,90,-12],w:3},{t:'linea',a:[16,62,-12],b:[-16,62,-12],w:3}],A,B};}
+    D.machpress={cam:{yaw:35,pitch:10},apoyo:['pies'],eq:[piso(28,[0,0,8]),...banquito,...respaldo,...palancas3(24,58,-12),{t:'linea',a:[0,0,-12],b:[0,76,-12],w:3}],A,B};}
   /* ---- 29. elevaciones frontales: tronco vertical, codos en ~10; de delante de los muslos a los brazos horizontales ---- */
   {const base=Object.assign(parado(0,6,40.3),{escapulas:{pro:0,elev:0}});
     D.frontraise={cam:{yaw:55,pitch:10},apoyo:['pies'],eq:[piso(),{t:'db3',at:'GL',ax:'lat'},{t:'db3',at:'GR',ax:'lat'}],...arco(base,[8,5,10],[90,5,10],(J,m)=>[0,1,0])};}
@@ -274,11 +276,12 @@
     /* la muñeca gira respecto del antebrazo de verdad (el codo sale de la IK): primero se ubica el antebrazo, después la mano */
     const mano=(ang)=>m=>{const W=[m*6.3,27.5,20.5],sd=m>0?'L':'R',J=M3.joints(Object.assign({},base,{[sd]:Object.assign({},base[sd],{G:add(W,[0,0,4]),codo:[m*.3,-1,-.5]})})),fa=nz(sub(W,J['E'+sd])),
       ej=nz(perp([0,1,0],fa)),md=nz(add(mul(fa,Math.cos(rad(ang))),mul(ej,Math.sin(rad(ang)))));return {G:add(W,mul(md,4)),mano:md,codo:[m*.3,-1,-.5]};};
-    D.wrist={cam:{yaw:55,pitch:15},apoyo:['pies'],barra:{largo:12,discos:[]},eq:[piso(28,[0,0,8]),...banquito],
+    D.wrist={cam:{yaw:55,pitch:15},apoyo:['pies'],barra:{largo:17,discos:[[14,4.5]]},eq:[piso(28,[0,0,8]),...banquito],
       A:Object.assign({},base,{bar:{c:mano(-50)(1).G.map((v,i)=>i?v:0),ax:[1,0,0]}},lados(m=>Object.assign({},base[m>0?'L':'R'],mano(-50)(m)))),B:Object.assign({},base,{bar:{c:mano(60)(1).G.map((v,i)=>i?v:0),ax:[1,0,0]}},lados(m=>Object.assign({},base[m>0?'L':'R'],mano(60)(m))))};}
   /* ---- 38. curl en banco Scott: sentado, el brazo apoyado en el pad (hombro fijo en ~50); abajo codo ~15, arriba ~115 ---- */
   {const base=Object.assign(sentadoB(8),{escapulas:{pro:5,elev:-3}});
-    D.preacher=Object.assign({cam:{yaw:60,pitch:15},apoyo:['pies'],barra:{largo:26,discos:[[19,6]]},eq:[piso(28,[0,0,8]),...banquito,losa([0,44,13],[1,0,0],nz([0,.77,-.64]),nz([0,.64,.77]),[11,1.5,8]),{t:'linea',a:[0,40,10],b:[0,0,12],w:3}]},arco(base,[50,8,15],[50,8,115],null,1.5,10));}
+    D.preacher=Object.assign({cam:{yaw:60,pitch:15},apoyo:['pies'],barra:{largo:26,discos:[[19,6]]},eq:[piso(28,[0,0,8]),...banquito,/* v124: el atril baja hacia adelante, debajo de los brazos (estaba inclinado al revés y flotaba); en dos mitades para que cada una se tape bien con el brazo de su lado */
+      ...[1,-1].map(m=>losa([m*5.5,35.9,10.4],[1,0,0],nz([0,.64,.77]),nz([0,-.77,.64]),[5.5,1.5,7.5],0,0,m>0?0:-3)),{t:'linea',a:[0,32,11],b:[0,0,11],w:3}]},arco(base,[50,8,15],[50,8,115],null,1.5,10));}
   /* ---- 40. extensión de tríceps por encima de la cabeza: hombro fijo en ~170 con los codos arriba y adelante; abajo codo ~135 ---- */
   {const base=Object.assign(parado(0,6,40.4),{escapulas:{pro:0,elev:8,rot:30}});
     D.ohtri=Object.assign({cam:{yaw:60,pitch:15},apoyo:['pies'],eq:[piso(),{t:'db3',at:'GL',ax:[0,1,0]}]},arco(base,[170,-12,3],[167,-12,135],(J,m)=>mul(J.fwdC,-1),2));}
@@ -399,7 +402,7 @@
   const tobillo=(ang,m,T)=>{const a=rad(90-ang),fd=nz([m*.08,Math.cos(a),Math.sin(a)]);return {A:add(sub(T,mul(fd,7)),[0,1.8,0]),pie:fd,rodilla:[m*.08,0,1],sinRodillaPie:1};};
   {const T=m=>[m*6,10,7],pose=ang=>{const AL=tobillo(ang,1,T(1)),P=[0,AL.A[1]+38.9,0];const K=Object.assign({P,up:[0,1,0],fwd:[0,0,1],cuello:0},{L:AL,R:tobillo(ang,-1,T(-1))});
       const J=M3.joints(Object.assign({},K,{L:{},R:{}}));for(const sd of ['L','R'])K[sd]=Object.assign({},K[sd],{G:add(J['S'+sd],[sd==='L'?1:-1,4,11]),codo:[sd==='L'?1:-1,-1,0]});return K;};
-    D.calf={cam:{yaw:150,pitch:10},apoyo:[],eq:[piso(26,[0,0,2],[]),losa([0,5,12],[1,0,0],[0,1,0],[0,0,1],[12,5,5]),{t:'rodillo',rel:['SL','SR'],a:[-10,2.5,0],b:[10,2.5,0],w:5},{t:'linea',a:[17,0,-12],b:[17,96,-12],w:3},{t:'linea',a:[-17,0,-12],b:[-17,96,-12],w:3}],
+    D.calf={cam:{yaw:150,pitch:10},apoyo:[],eq:[piso(26,[0,0,2],[]),losa([0,5,12],[1,0,0],[0,1,0],[0,0,1],[12,5,5]),{t:'rodillo',rel:['SL','SR'],a:[-10,2.5,0],b:[10,2.5,0],w:5},{t:'linea',a:[25,0,6],b:[25,96,6],w:3},{t:'linea',a:[-25,0,6],b:[-25,96,6],w:3}],
       A:pose(15),B:pose(-40)};}
   {const T=m=>[m*6,10,26],pose=ang=>{const K=Object.assign({P:[0,30,0],up:[0,1,0],fwd:[0,0,1],cuello:0},{L:tobillo(ang,1,T(1)),R:tobillo(ang,-1,T(-1))});
       const J=M3.joints(Object.assign({},K,{L:{},R:{}}));for(const sd of ['L','R'])K[sd]=Object.assign({},K[sd],{G:add(J['H'+sd],[0,11,17]),codo:[sd==='L'?1:-1,-1,0]});return K;};
@@ -455,7 +458,7 @@
     const pose=(l,d)=>{const ph=Math.atan2(12*Math.sin(rad(l))+18*Math.sin(rad(l+d)),12*Math.cos(rad(l))+18*Math.cos(rad(l+d))),up=nz(add(mul(pu,Math.cos(ph)),mul(fwdP,Math.sin(ph))));
       const K=Object.assign({P:[0,22.5,-1],up,fwd:fwdP,cuello:d*.4,columna:{lumbar:l,dorsal:d},escapulas:{pro:5,elev:0}},lados(m=>({A:[m*6,2,-19],pie:[0,-.2,-1],rodilla:[m*.05,-.3,1],sinRodillaPie:1,codo:[m*.6,-1,.4]})));
       const J=J0(K);for(const sd of ['L','R'])K[sd].G=add(add(J.H,mul(J.left,sd==='L'?7:-7)),add(mul(J.hd,-2),mul(J.face,6)));return K;};
-    D.cablecrunch={cam:{yaw:65,pitch:12},apoyo:[],eq:[piso(28,[0,0,0],[]),{t:'linea',a:[0,0,30],b:[0,98,30],w:3},{t:'cable',a:[0,94,28],a2:'GL'},{t:'cable',a:[0,94,28],a2:'GR',sinPolea:1}],A:pose(0,0),fases:[Object.assign({u:.5},pose(12,18))],B:pose(25,35)};}
+    D.cablecrunch={cam:{yaw:65,pitch:12},apoyo:[],eq:[piso(28,[0,0,0],[]),{t:'linea',a:[0,0,50],b:[0,98,50],w:3},{t:'cable',a:[0,94,48],a2:'GL'},{t:'cable',a:[0,94,48],a2:'GR',sinPolea:1}],A:pose(0,0),fases:[Object.assign({u:.5},pose(12,18))],B:pose(25,35)};}
   /* ---- 66. rueda abdominal: de rodillas; de la cadera a ~70 con los brazos bajo los hombros, a la cadera ~20 con los brazos arriba; hollow ---- */
   {const pose=(lean,hipEx)=>{const a=rad(lean),Kn=[0,2.75,0],P=add(Kn,[0,20*Math.cos(a),20*Math.sin(a)]),b=rad(hipEx),up=nz([0,Math.cos(b),Math.sin(b)]);
       const K=Object.assign({P,up,fwd:nz(perp([0,-1,0],up)),face:[0,-1,0],cuello:-10,pelvis:-10,columna:{lumbar:0,dorsal:8},escapulas:{pro:8,elev:-3}},lados(m=>({A:[m*6,2,-19],pie:[0,-.2,-1],rodilla:[0,-1,.2],sinRodillaPie:1,codo:[m*.3,1,-.3]})));
@@ -591,7 +594,7 @@
   {const TAPA=22,mk=(codo,t,sz,lo,hi)=>{let K=cuerpo(t,Object.assign({columna:{lumbar:0,dorsal:3},pelvis:0,escapulas:{pro:-6,elev:-8}},lados(m=>({G:[m*9,TAPA+.8,-2],mano:[m*.1,-.15,1],codo:[m*.15,0,-1]}))));
       K=ubicar(K,codo,0,sz,lo,hi);for(const [sd,m] of [['L',1],['R',-1]])K[sd]=Object.assign({},K[sd],{A:[m*7,1.8,27],rodilla:[m*.1,.3,1],pie:[m*.1,0,1]});return K;};
     D.benchdip={cam:{yaw:120,pitch:10},apoyo:['pies'],eq:[{t:'piso',c:[0,0,6],r:30,sombras:['AL','AR']},{t:'caja',a:[-16,TAPA-3.5,-25],b:[16,TAPA,-2.5],cls:'tq-banco',tapa:'tq-banco-t',dk:-6},
-        ...[[1,-4],[-1,-4],[1,-23],[-1,-23]].map(([m,z])=>({t:'linea',a:[m*14,TAPA-3.5,z],b:[m*14,0,z],w:2.4}))],
+        ...[[1,-17],[-1,-17],[1,-24],[-1,-24]].map(([m,z])=>({t:'linea',a:[m*14,TAPA-3.5,z],b:[m*14,0,z],w:2.4}))],
       A:mk(3,3,.5,15,40),fases:[Object.assign({u:.5},mk(50,2,.3,8,35))],B:mk(90,0,0,3,30)};}
   /* ---- 83. fondos en anillas: las anillas al costado de la cadera (ancho 1,1), arriba codo 0 y cuerpo apenas hollow → abajo codo 95,
      hombro −65, tronco 25 adelante; las anillas no se separan ---- */
@@ -853,7 +856,7 @@
   {const hb=24,z0=18,zc=z0+12;
     const T=[[0,0,1.8,38,28,70,-45,0],[.15,0,1.8,32,22,55,10,0],[.25,0,3.5,19,9,22,105,-.243],[.3,0,6,12,2,6,160,-.6],[.4,z0*.2,13,13,12,40,155,-.6],
       [.5,z0*.5,hb+4,18,38,95,135,-.287],[.6,z0-1,hb+7,22,45,105,120,-.287],[.75,zc-2,hb+3,22,30,70,100,-.148],[.88,zc,hb+1.8,26,26,55,95,0],[1,zc,hb+1.8,30,34,72,90,0]];
-    D.boxjump=Object.assign({cam:{yaw:60,pitch:10},fwd:1,apoyo:[],eq:[{t:'piso',c:[0,0,10],r:30,sombras:['AL','AR']},{t:'caja',a:[-12,0,z0],b:[12,hb,z0+24]}]},
+    D.boxjump=Object.assign({cam:{yaw:60,pitch:10},fwd:1,apoyo:[],eq:[{t:'piso',c:[0,0,10],r:30,sombras:['AL','AR']},{t:'caja',a:[-12,0,z0],b:[12,hb,z0+24],cls:'tq-banco',tapa:'tq-banco-t'}]},
       porTabla(T,([u,z,y,l,t,r,br,fy])=>dosPies(z,y,l,t,r,br,pieFy(fy)),[[0,.3]]));}
   /* 125. sentadilla con salto: pies a 1,0 de los hombros con ~15 de apertura; carga en media sentadilla (rodilla ~85, tronco ~38, los brazos
      atrás, los talones apoyados); impulso con la extensión triple y los brazos arriba; arriba en el aire en línea, en puntas. La caída es el
@@ -911,7 +914,7 @@
     const lejos=add(ch,[0,1,biseca(z=>med(en(add(ch,[0,1,z]),1)).L.codo-3,4,34)]),mk=t=>en(mix(ch,lejos,t),t);
     const py=ch[1];
     D.pallof={cam:{yaw:35,pitch:12},apoyo:['pies'],eq:[{t:'piso',c:[0,0,6],r:30,sombras:['AL','AR']},{t:'linea',a:[46,0,ch[2]],b:[46,112,ch[2]],w:3},
-      {t:'cable',a:[45,py,ch[2]],a2:'GL',cls:'tq-lv',w:2}],A:mk(0),fases:[.25,.5,.75].map(u=>Object.assign({u},mk(u))),B:mk(1)};}
+      {t:'cable',a:[45,py,ch[2]],a2:'GL'}],A:mk(0),fases:[.25,.5,.75].map(u=>Object.assign({u},mk(u))),B:mk(1)};}
   /* 130. balón medicinal contra el piso: pies a ~1,05 de los hombros; las manos a los costados del balón (0,7). Arriba: el balón sobre la
      cabeza (hombro ~175, codos ~8), el cuerpo estirado. Lanzamiento: el hombro baja rápido mientras la cadera y la rodilla se flexionan y la
      dorsal se enrolla. Abajo: el balón pega en el piso delante de los pies (cadera ~75, rodilla ~55, tronco ~60). La vuelta es el camino al revés */
@@ -948,8 +951,8 @@
        detrás, en el hueco (bk: a cuánto detrás del centro de la rodilla, ox: a cuánto por fuera) */
     const A=mk(15,70),JA=M3.joints(A),ky=JA.KL[1]-1.5,kx=JA.KL[0],kz=JA.KL[2],pz=40,bk=3.2,ox=2.4;
     D.spansq={cam:{yaw:60,pitch:10},apoyo:['pies'],eq:[{t:'piso',c:[0,0,8],r:30,sombras:['AL','AR']},{t:'linea',a:[0,0,pz],b:[0,ky+14,pz],w:3.4},
-      ...[1,-1].map(m=>({t:'linea',a:[m*.8,ky,pz-1.7],b:[m*(kx+ox),ky,kz-bk*.3],w:2,cls:'tq-lv'})),...[1,-1].map(m=>({t:'linea',a:[m*(kx+ox),ky,kz-bk*.3],b:[m*kx*.6,ky,kz-bk],w:2,cls:'tq-lv'})),
-      {t:'linea',a:[kx*.6,ky,kz-bk],b:[-kx*.6,ky,kz-bk],w:2,cls:'tq-lv'}],A,B:mk(10,80)};}
+      ...[1,-1].map(m=>({t:'linea',a:[m*.8,ky,pz-1.7],b:[m*(kx+ox),ky,kz-bk*.3],w:1.8,cls:'tq-banda'})),...[1,-1].map(m=>({t:'linea',a:[m*(kx+ox),ky,kz-bk*.3],b:[m*kx*.6,ky,kz-bk],w:1.8,cls:'tq-banda'})),
+      {t:'linea',a:[kx*.6,ky,kz-bk],b:[-kx*.6,ky,kz-bk],w:1.8,cls:'tq-banda'}],A,B:mk(10,80)};}
   /* corre una pose entera (el cuerpo, los tobillos y las manos) */
   const correr=(K,d)=>{const o=Object.assign({},K,{P:add(K.P,d)});for(const sd of ['L','R']){const q=Object.assign({},K[sd]);if(q.A)q.A=add(q.A,d);if(q.G)q.G=add(q.G,d);o[sd]=q;}return o;};
   /* 134. elevación de tibial: la espalda contra la pared, el cuerpo una tabla inclinada 15 hacia atrás, las piernas estiradas (cadera
@@ -1079,7 +1082,7 @@
       o.escapulas={pro:-4*t,elev:-3};return o;};
     const px=40;
     D.extrot={cam:{yaw:35,pitch:25},apoyo:['pies'],eq:[{t:'piso',c:[8,0,4],r:34,sombras:['AL','AR']},{t:'linea',a:[px,0,E[2]+14],b:[px,96,E[2]+14],w:3},
-      {t:'cable',a:[px-1,E[1],E[2]+14],a2:'GR',cls:'tq-lv',w:2}],A:mk(0),fases:Array.from({length:7},(_,i)=>(i+1)/8).map(u=>Object.assign({u},mk(u))),B:mk(1)};}
+      {t:'cable',a:[px-1,E[1],E[2]+14],a2:'GR',cls:'tq-banda',w:1.8,sinPolea:1}],A:mk(0),fases:Array.from({length:7},(_,i)=>(i+1)/8).map(u=>Object.assign({u},mk(u))),B:mk(1)};}
   /* 145. deslizamiento en la pared: la espalda contra la pared (la cola y la espalda alta apoyadas; la pared donde toca la que esté más
      atrás), rodillas y cadera a 15 (la tibia vertical, los pies a ~10 de la pared), retroversión leve; la cabeza apoyada (el cuello se busca).
      Los brazos van en el plano de la pared (a 2 de ella): abducción a de 85 (W) a 160 (Y) y el codo de 90 a 10; el antebrazo
@@ -1157,7 +1160,7 @@
       for(const [sd,m] of [['L',1],['R',-1]]){const b=brazo(K,sd,10,25,45),G=add(b.G,[0,1.2*Math.cos(th),-1.2*Math.sin(th)]);o[sd]=Object.assign({},K[sd],{G,codo:b.codo});}return o;};
     const P=porTabla(T,mk),Gm=M3.joints(P.fases.find(f=>Math.abs(f.u-.5)<1e-9)).GL,yh=Gm[1],R=yh+.5;
     /* bb: los puntos de la soga que tiene que abarcar el encuadre (arriba, adelante y atrás) */
-    D.jumprope=Object.assign({cam:{yaw:125,pitch:8},ciclo:1,apoyo:[],eq:[{t:'piso',c:[0,0,2],r:26,sombras:['AL','AR']},{t:'soga',a:'GL',b:'GR',r:R,n:16,w:.8,bb:[[0,yh+R,Gm[2]],[0,yh,Gm[2]+R],[0,yh,Gm[2]-R]]}]},P);}
+    D.jumprope=Object.assign({cam:{yaw:176,pitch:8},ciclo:1,apoyo:[],eq:[{t:'piso',c:[0,0,2],r:26,sombras:['AL','AR']},{t:'soga',a:'GL',b:'GR',r:R,n:16,w:.8,bb:[[0,yh+R,Gm[2]],[0,yh,Gm[2]+R],[0,yh,Gm[2]-R]]}]},P);}
   /* 152. caminata de oso (en bucle: ciclo): de cuatro patas con las rodillas despegadas (a 2.5 sobre la de apoyo), la rodilla a 100,
      las puntas de los pies apoyadas; el tronco se busca para que el hombro quede a 28.7 sobre la
      mano, que va debajo del hombro y 1 adelante (así llega adelante y atrás con el codo casi estirado; el codo, si dobla, va hacia afuera). En el lugar, al trote: la mano izquierda y el pie derecho juntos, después los otros dos; cada apoyo se corre para atrás 12
