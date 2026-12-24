@@ -13,24 +13,23 @@
 <meta name="color-scheme" content="light dark">
 <title>Swole</title>
 <meta name="description" content="Registrá tus entrenamientos, mirá tu nivel de fuerza y controlá nutrición, agua y creatina.">
-<meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171A26" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EFEEF5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121021" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="alternate icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=121">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/apple-touch-icon.png?v=121">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=122">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/apple-touch-icon.png?v=122">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Swole">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=121">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=122">
 </head>
 <body>
-<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A78FF"/><stop offset=".5" stop-color="#B05BE0"/><stop offset="1" stop-color="#FF4F93"/></linearGradient>
 <linearGradient id="sppk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8DBA"/><stop offset=".45" stop-color="#FF4F93"/><stop offset="1" stop-color="#C21F63"/></linearGradient>
 <linearGradient id="sppv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A99BFF"/><stop offset=".45" stop-color="#7A66FF"/><stop offset="1" stop-color="#4A33CF"/></linearGradient></defs><path class="lbar" d="M80 24 H50 C35 24 28 31 28 39.5 C28 48 38 50 50 50 C62 50 72 52 72 60.5 C72 69 65 76 50 76 H20" fill="none" stroke="url(#spg)" stroke-width="12" stroke-linecap="round"/><path d="M80 24 H50 C35 24 28 31 28 39.5 C28 48 38 50 50 50 C62 50 72 52 72 60.5 C72 69 65 76 50 76 H20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" transform="translate(-.6 -1.6)"/><g class="lpl a"><rect x="76" y="19.5" width="3.5" height="9" rx="1.2" fill="#3A2A7A"/><rect x="79.5" y="11" width="10" height="26" rx="3.5" fill="url(#sppk)"/><rect x="80.7" y="13.5" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><rect x="90.5" y="15" width="6" height="18" rx="2.3076923076923075" fill="url(#sppk)"/><rect x="91.7" y="17.5" width="1.6" height="13" rx=".8" fill="#fff" opacity=".45"/></g><g class="lpl b"><rect x="20.5" y="71.5" width="3.5" height="9" rx="1.2" fill="#3A2A7A"/><rect x="10.5" y="63" width="10" height="26" rx="3.5" fill="url(#sppv)"/><rect x="11.7" y="65.5" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><rect x="3.5" y="67" width="6" height="18" rx="2.3076923076923075" fill="url(#sppv)"/><rect x="4.7" y="69.5" width="1.6" height="13" rx=".8" fill="#fff" opacity=".45"/></g></svg><b><span class="wm">sw<svg class="o-plate" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="spoo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A78FF"/><stop offset="1" stop-color="#FF4F93"/></linearGradient></defs><circle cx="20" cy="20" r="15" fill="none" stroke="url(#spoo)" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.4" stroke-dasharray="18 80" transform="rotate(200 20 20)"/><circle cx="20" cy="20" r="3.2" fill="url(#spoo)"/></svg>le</span></b></div>
@@ -80,21 +79,21 @@
 <div id="modal"></div>
 <div id="modal2"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/datos.js?v=121"></script>
-<script src="js/entreno.js?v=121"></script>
-<script src="js/progreso.js?v=121"></script>
-<script src="js/extras.js?v=121"></script>
-<script src="js/esqueleto.js?v=121"></script>
-<script src="js/macaco.js?v=121"></script>
-<script src="js/macaco-ej.js?v=121"></script>
-<script src="js/macaco3d.js?v=121"></script>
-<script src="js/macaco3d-ej.js?v=121"></script>
-<script src="js/camino.js?v=121"></script>
-<script src="js/pantallas.js?v=121"></script>
-<script src="js/acciones.js?v=121"></script>
-<script src="js/visor.js?v=121"></script>
-<script src="js/m3d.js?v=121"></script>
-<script src="js/tour.js?v=121"></script>
-<script src="js/sync.js?v=121"></script>
+<script src="js/datos.js?v=122"></script>
+<script src="js/entreno.js?v=122"></script>
+<script src="js/progreso.js?v=122"></script>
+<script src="js/extras.js?v=122"></script>
+<script src="js/esqueleto.js?v=122"></script>
+<script src="js/macaco.js?v=122"></script>
+<script src="js/macaco-ej.js?v=122"></script>
+<script src="js/macaco3d.js?v=122"></script>
+<script src="js/macaco3d-ej.js?v=122"></script>
+<script src="js/camino.js?v=122"></script>
+<script src="js/pantallas.js?v=122"></script>
+<script src="js/acciones.js?v=122"></script>
+<script src="js/visor.js?v=122"></script>
+<script src="js/m3d.js?v=122"></script>
+<script src="js/tour.js?v=122"></script>
+<script src="js/sync.js?v=122"></script>
 </body>
 </html>

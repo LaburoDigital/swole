@@ -47,17 +47,6 @@ test('v120: ninguna animación está definida dos veces, y las que se usan exist
   assert.match(CSS, /@keyframes grow\{from\{transform:scaleX\(0\)/, 'las barras acostadas crecen de costado');
 });
 
-test('v120: el texto blanco del botón principal se lee (4,5:1 o más) en todo el degradé', () => {
-  const g = /--pri:linear-gradient\(135deg,(#[0-9A-F]{6}),(#[0-9A-F]{6})\)/i.exec(CSS);
-  assert.ok(g);
-  const lum = c => { const f = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), a = rgb(g[1]), b = rgb(g[2]);
-  for (let t = 0; t <= 1; t += 0.1) { const k = 1.05 / (lum(a.map((v, i) => v + (b[i] - v) * t)) + 0.05); assert.ok(k >= 4.5, 'contraste ' + k.toFixed(2)); }
-  const pri = [...CSS.matchAll(/^\.btn\.pri\{([^}]*)\}/gm)].filter(m => /background/.test(m[1]));
-  assert.equal(pri.length, 1, 'una sola definición del botón principal');
-  assert.match(pri[0][1], /background:var\(--pri\);color:#fff/);
-});
-
 test('v120: se puede agrandar la pantalla con los dedos', () => {
   const v = /<meta name="viewport" content="([^"]+)"/.exec(lee('index.html'))[1];
   assert.doesNotMatch(v, /maximum-scale|user-scalable/);

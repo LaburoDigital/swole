@@ -61,7 +61,7 @@ function cardSVG(){
   const st=cardStats(),ups=cardUps(),p=db.profile||{},sp=SPORTS[(p.sports||[])[0]||p.sport];
   const nick=(p.nick||'Atleta').toUpperCase().slice(0,14);
   const defs=(document.querySelector('svg[focusable="false"] defs')||{innerHTML:''}).innerHTML;
-  const F='Archivo,Arial Black,Arial,sans-serif';
+  const F='Manrope,Arial Black,Arial,sans-serif';
   const badgeSvg=badge(L,132).replace('<svg class="badge"','<svg x="432" y="40"');
   const attr=(k,i)=>{const x=110+(i%3)*190,y=i<3?711:771,v=st[k];
     return '<text x="'+x+'" y="'+y+'" font-family="'+F+'" font-weight="800" font-size="44" fill="'+fg+'" text-anchor="end">'+(v==null?'--':v)+'</text>'+
@@ -90,7 +90,7 @@ function cardSVG(){
 function cardBackSVG(){
   const ov=overall(),L=ov?ov.L:-1,t=L<0?-1:Math.min(6,Math.floor(L/3));
   const bg=t<0?CARD_NONE:CARD_BG[t],dark=t===1||t===2,fg=dark?'#1B1D2E':'#FFFFFF',sub=dark?'rgba(27,29,46,.68)':'rgba(255,255,255,.78)',line=dark?'rgba(27,29,46,.22)':'rgba(255,255,255,.25)';
-  const F='Archivo,Arial Black,Arial,sans-serif',B='Geist,Arial,sans-serif',p=db.profile||{};
+  const F='Manrope,Arial Black,Arial,sans-serif',B='Manrope,Arial,sans-serif',p=db.profile||{};
   const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
   const top=rankedList().filter(x=>x.info.L>=0).slice(0,5),gl=groupLevels();
   const sess=allSess(),dates=sess.map(x=>x.date).sort(),since=dates[0];
@@ -137,7 +137,7 @@ function cartaHTML(big){
 async function shareCard(){
   const ov=overall(),t=ov?Math.min(6,Math.floor(ov.L/3)):-1,c=t<0?'#5B43F0':TCOL[t];
   const card=(S.modal&&S.modal.t==='carta'&&S.cardBack?cardBackSVG():cardSVG()).replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" class="carta-svg">','<svg x="120" y="300" width="840" height="1176" viewBox="0 0 600 840">');
-  const F='Archivo,Arial Black,Arial,sans-serif';
+  const F='Manrope,Arial Black,Arial,sans-serif';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">'+
    '<defs><radialGradient id="sbg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset="1" stop-color="#0D1020" stop-opacity="0"/></radialGradient></defs>'+
    '<rect width="1080" height="1920" fill="#0D1020"/><rect width="1080" height="1920" fill="url(#sbg)"/>'+
@@ -222,7 +222,7 @@ function rankUpScene(from,to){
   el.addEventListener('click',e=>{const b=e.target.closest('[data-ru]');if(!b)return;el.classList.add('out');setTimeout(()=>el.remove(),400);if(b.dataset.ru==='card'){S.m2=null;S.modal={t:'carta'};goTab('niveles');render();}});
 }
 /* ============ Mapa de recuperación ============ */
-const REC_COL={red:'#FF5C7A',yellow:'#FFC34D',green:'#3CCB8A'};
+const REC_COL={red:'#FF5C7A',yellow:'#FFC34D',green:'#8B7BFF'};
 function recovery(){
   const now=Date.now(),last={};
   db.logs.forEach(l=>{const t=parseK(l.date).getTime()+18*36e5;l.entries.forEach(en=>{const ex=exById(en.ex);if(!ex)return;const n=en.sets.filter(s=>!s.w).length;if(n<2)return;ex.p.forEach(k=>{if(!last[k]||t>last[k])last[k]=t;});});});
@@ -232,7 +232,7 @@ function recovery(){
     ms.forEach(k=>{if(!last[k]||t>last[k])last[k]=t;});});
   const st={},hrs={};
   Object.keys(MUSC).forEach(k=>{const hh=last[k]?Math.max(0,(now-last[k])/36e5):Infinity;hrs[k]=hh;st[k]=hh<30?'red':hh<54?'yellow':'green';});
-  /* grupos listos: todos sus músculos en verde, primero los que hace más que no entrenás */
+  /* grupos listos: todos sus músculos listos, primero los que hace más que no entrenás */
   const ready=Object.keys(GROUPS).filter(g=>GROUPS[g].every(k=>st[k]==='green')).sort((a,b)=>Math.min(...GROUPS[b].map(k=>hrs[k]))-Math.min(...GROUPS[a].map(k=>hrs[k])));
   return{st,hrs,ready};
 }
@@ -310,7 +310,7 @@ async function pngShare(svg,name,title){
   }catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo crear la imagen');}
 }
 function summarySVG(m){
-  const F='Archivo,Arial Black,Arial,sans-serif',B='Geist,Arial,sans-serif',acc='#8B7DFF',log=m.log;
+  const F='Manrope,Arial Black,Arial,sans-serif',B='Manrope,Arial,sans-serif',acc='#8B7DFF',log=m.log;
   const ov=overall(),c=ov?lvlColor(ov.L):acc;
   const ms={};log.entries.forEach(en=>{const ex=exById(en.ex);if(!ex)return;const n=en.sets.filter(s=>!s.w).length;ex.p.forEach(k=>ms[k]=(ms[k]||0)+n);});
   const top=Object.keys(ms).sort((a,b)=>ms[b]-ms[a]).slice(0,5).map(k=>MUSC[k]||k);
@@ -873,7 +873,7 @@ function duelTxt(c,fin){
   return a>b?(fin?'¡Le ganaste a '+n+'!':'Vas ganando'):(fin?'Esta vez ganó '+n:'Va ganando '+n);
 }
 /* el feed: entrenos de tus amigos (y los tuyos) con fuego y comentarios, más otras novedades */
-const AV_COL=['#7A66FF','#FF4F93','#1F9E95','#E8A23C','#4FA8FF','#7BE35A','#D77BFF','#FF6B6B'];
+const AV_COL=['#6A50E8','#C2336F','#5C6A86','#A8620F','#2A68C8','#4A3D8C','#9A45C4','#C2413F'];
 const avatar=(nick,uid,sz)=>'<span class="av" style="width:'+(sz||38)+'px;height:'+(sz||38)+'px;background:'+AV_COL[hashStr(String(uid||nick))%AV_COL.length]+'">'+esc(String(nick||'A').trim().charAt(0).toUpperCase())+'</span>';
 function postHTML(p,full){
   const me=Sync.user()&&Sync.user().id,mine=p.user_id===me,d=p.data||{},liked=p.likes.includes(me),open=S.cOpen===p.id;

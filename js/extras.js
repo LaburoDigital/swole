@@ -74,7 +74,7 @@ function topScrolled(prev,bottom,edge){const e=edge==null?64:edge;return prev?bo
     /* con segmento el título ya está fijo en la cabecera: "scrolled" (la línea de abajo) es solo si el contenido se movió */
     if(document.documentElement.classList.contains('conseg')){const y=SC().scrollTop;b.classList.toggle('scrolled',b.classList.contains('scrolled')?y>1:y>4);}
     /* el borde es el de abajo de la cabecera */
-    else if(t&&tt){const gone=topScrolled(b.classList.contains('scrolled'),t.getBoundingClientRect().bottom,cab?cab.getBoundingClientRect().bottom:64);b.classList.toggle('scrolled',gone);if(gone&&tt.textContent!==t.textContent)tt.textContent=t.textContent;}
+    else if(t&&tt){const gone=topScrolled(b.classList.contains('scrolled'),t.getBoundingClientRect().bottom,cab?cab.getBoundingClientRect().bottom:64);b.classList.toggle('scrolled',gone);if(gone){/* el título chico de la barra: la palabra en cursiva sola entra al lado de los botones */const em=t.querySelector('em'),x=em&&/(^Tu|,) $/.test(t.firstChild.textContent)?em.textContent:t.textContent,y=x[0].toUpperCase()+x.slice(1);if(tt.textContent!==y)tt.textContent=y;}}
     else b.classList.remove('scrolled');
     b.classList.remove('navhide');
   };
@@ -1163,7 +1163,7 @@ function recordsCard(){
   const rs=recordsList();if(!rs.length)return '';
   const all=S.recAll,list=all?rs:rs.slice(0,6);
   return '<div class="card"><div class="hd"><div><h3>Récords personales</h3><span class="mut sm-t">Tu mejor serie en cada ejercicio, del más reciente al más viejo</span></div>'+ic('trophy',20)+'</div>'+
-   list.map(x=>{const u=x.ex.time?' s':' reps',set=(+x.b.kg?num(+x.b.kg,1)+' kg × ':'')+x.b.reps+(x.ex.time?' s':' reps');
+   list.map(x=>{const u=x.ex.time?' s':' reps',set=(+x.b.kg?'<span data-n="1">'+num(+x.b.kg,1)+'</span> kg × ':'')+x.b.reps+(x.ex.time?' s':' reps');
      return '<button class="rec-r" data-a="exInfo" data-v="'+x.ex.id+'"><span class="grow"><b>'+esc(shortN(x.ex.n))+'</b><small class="mut">'+set+(x.ex.st&&!x.ex.sk?' · 1RM '+num(x.b.e,1)+' kg':'')+'</small></span><span class="rec-d">'+dayAgo(x.b.date)+'</span></button>';}).join('')+
    (rs.length>6?'<button class="btn sm line wide" style="margin-top:8px" data-a="recAll">'+(all?'Ver menos':'Ver los '+rs.length+' récords')+'</button>':'')+'</div>';
 }
@@ -1409,7 +1409,7 @@ const JZ=[
 const jUnit=u=>u==='s'?' s':u==='cm'?' cm':' reps';
 function jZoneScore(z){const v=z.tests.map(([id,t])=>Math.min(1,bestRep(id)/t));return v.reduce((a,b)=>a+b,0)/v.length;}
 function jScore(){const s=JZ.map(jZoneScore);return Math.round(s.reduce((a,b)=>a+b,0)/s.length*100);}
-const jCol=s=>s<.4?'#F0626A':s<.75?'#FFC34D':'#4CC38A';
+const jCol=s=>s<.4?'#F0626A':s<.75?'#FFC34D':'#8B7BFF';
 /* zonas para el bloque: las que elegiste, o las 2 más flojas */
 function jZones(){const pick=db.settings.jz;if(pick&&pick.length)return JZ.filter(z=>pick.includes(z.k));return JZ.slice().sort((a,b)=>jZoneScore(a)-jZoneScore(b)).slice(0,2);}
 /* bloque corto (unos 10 minutos) para el principio de tus rutinas */
@@ -1426,7 +1426,7 @@ function jointsHTML(){
   const C=2*Math.PI*42,on=!!db.settings.jointBlock,zs=jZones().map(z=>z.n.toLowerCase());
   let h='<div class="jt-hero"><div class="jt-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="jt-trk"/><circle cx="50" cy="50" r="42" class="jt-prog" style="stroke-dasharray:'+(C*sc/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+sc+'</b><small>de 100</small></div>'+
    '<div class="jt-body">'+bodyMap(null,{fills})+'</div></div>'+
-   '<p class="mut sm-t tc" style="margin:8px 0 12px">Tu índice de articulaciones. Hacé las pruebas de cada zona y cargá tu resultado: el mapa se pinta de rojo a verde.</p>';
+   '<p class="mut sm-t tc" style="margin:8px 0 12px">Tu índice de articulaciones. Hacé las pruebas de cada zona y cargá tu resultado: el mapa pasa de rojo a violeta.</p>';
   h+='<div class="card jt-block'+(on?' on':'')+'" style="margin:0 0 12px"><div class="row" style="gap:10px"><span class="mi-ic">'+ic('heart',16)+'</span><div class="grow"><b>Bloque de articulaciones en tus rutinas</b><br><span class="mut sm-t">'+(on?'Activo: ':'Se suma al principio, como calentamiento (~10 min): ')+esc(zs.join(' y '))+'</span></div></div>'+
    '<div class="g2" style="margin-top:10px">'+(on?'<button class="btn" data-a="jBlock" data-v="0">Quitar</button><button class="btn pri" data-a="jBlock" data-v="1">Actualizar</button>':'<button class="btn" data-a="jNow">'+ic('play',16)+' Sesión 15 min</button><button class="btn pri" data-a="jBlock" data-v="1">Sumar a rutinas</button>')+'</div></div>';
   h+=JZ.map(z=>{const s=jZoneScore(z),pick=(db.settings.jz||[]).includes(z.k);
@@ -1602,9 +1602,9 @@ function recapHTML(m){
     ()=>'<p class="rc-k">Movida total</p><div class="rc-big lg" data-fmt="1" data-n="'+Math.round(d.vol)+'">'+nf(d.vol)+'</div><p class="rc-l">kilos movidos</p><p class="rc-s">en '+d.sets+' series efectivas</p>',
     ()=>'<p class="rc-k">Récords</p>'+(d.prs.length?'<div class="rc-big" data-n="'+d.prs.length+'">'+d.prs.length+'</div><p class="rc-l">'+(d.prs.length===1?'récord personal':'récords personales')+'</p><div class="rc-list">'+d.prs.slice(0,4).map((ex,k)=>'<span style="animation-delay:'+(400+k*120)+'ms">'+ic('trophy',16)+' '+esc(ex.n)+'</span>').join('')+'</div>':'<div class="rc-big">0</div><p class="rc-l">récords esta vez</p><p class="rc-s">La semana que viene es tuya.</p>'),
     ()=>'<p class="rc-k">Lo que más laburaste</p><div class="rc-map">'+bodyMap(I,{cls:'live'})+'</div><p class="rc-l" style="font-size:30px">'+(d.top?MUSC[d.top]:'—')+'</p>',
-    ()=>'<p class="rc-k">Tu rango general</p><div class="rc-badge">'+badge(ov?ov.L:-1,140)+'</div><p class="rc-l" style="color:'+lvlColor(ov?ov.L:-1)+'">'+lvlName(ov?ov.L:-1)+'</p>'+(d.ach.length?'<p class="rc-s">+'+d.ach.length+(d.ach.length===1?' logro desbloqueado':' logros desbloqueados')+'</p>':'<p class="rc-s">¡Vamos por más esta semana!</p>')+'<button class="btn pri" data-a="recapClose" style="margin-top:18px">Arrancar la semana</button>'
+    ()=>'<p class="rc-k">Tu rango general</p><div class="rc-badge">'+badge(ov?ov.L:-1,140)+'</div><p class="rc-l" style="color:color-mix(in srgb,'+lvlColor(ov?ov.L:-1)+' 60%,#fff)">'+lvlName(ov?ov.L:-1)+'</p>'+(d.ach.length?'<p class="rc-s">+'+d.ach.length+(d.ach.length===1?' logro desbloqueado':' logros desbloqueados')+'</p>':'<p class="rc-s">¡Vamos por más esta semana!</p>')+'<button class="btn pri" data-a="recapClose" style="margin-top:18px">Arrancar la semana</button>'
   ];
-  const hues=['#5B43F0','#E8337A','#CC8A12','#1F9E95',lvlColor(ov?ov.L:-1)];
+  const hues=['#6A50E8','#B45CD9','#E08A5C','#8B7BFF',lvlColor(ov?ov.L:-1)];
   return '<div class="mback recap" style="--rc:'+hues[i]+'"><div class="rc-bars">'+slides.map((_,k)=>'<i class="'+(k<i?'done':k===i?'on':'')+'"></i>').join('')+'</div>'+
    '<button class="ib flat rc-x" data-a="recapClose" aria-label="Cerrar">'+ic('x')+'</button>'+
    '<button class="rc-prev" data-a="recapPrev" aria-label="Anterior"></button><button class="rc-next" data-a="recapNext" aria-label="Siguiente"></button>'+

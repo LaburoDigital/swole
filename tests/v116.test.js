@@ -14,7 +14,7 @@ test('v116: Guardar rutina y Guardar cambios no pierden el color de botón princ
 
 test('v116: la barra de descanso no se pasa del ancho y sus botones contrastan', () => {
   assert.match(css, /\.dock\{grid-template-columns:minmax\(0,1fr\)\}/);
-  assert.match(css, /\.restb \.row \.btn:not\(\.pri\):not\(\.bad\)\{[^}]*color:var\(--bg\)/);
+  assert.match(css, /\.restb \.row \.btn:not\(\.pri\):not\(\.bad\)\{[^}]*color:#fff/);
 });
 
 test('v116: el relleno cero es solo de la fila de comida, no de los menús', () => {

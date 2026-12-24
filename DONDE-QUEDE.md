@@ -3,7 +3,17 @@ Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 
 ## Hoy
 - **Publicada:** v121 en https://laburodigital.github.io/swole/ (24/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
+- **Lista sin publicar:** v122, look nuevo en toda la app (rama local `look-nuevo`). Espera el OK de Juan.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
+
+## Qué trae la v122 (look nuevo)
+La pidió Juan después de ver la muestra de Inicio y Entrenar. Cambia cómo se ve, no lo que hace.
+- **Colores planos:** sin degradés ni luces de fondo. Violeta noche en la barra de abajo y en lo elegido; durazno con texto oscuro solo en el botón principal; violeta en músculos y progreso. El verde queda solo para el rango Platino (y para los discos de 10 kg).
+- **Letra:** Manrope en todo y una palabra en cursiva (Instrument Serif) en el título de cada pantalla.
+- **Tarjetas** más redondas, sin borde y con sombra suave; botones píldora.
+- **Animaciones cortas:** las tarjetas entran una atrás de otra, los números de calorías, rango y récords giran hasta su valor y las secciones de Nivel aparecen fundidas. Con "Menos animaciones" o "Reducir movimiento" no hay ninguna.
+- **Se quedan con brillo:** el logo, las medallas, la carta y la pantalla de subir de rango. La página de presentación (`info/`) no se tocó.
+- Los colores están una vez por tema arriba de `app.css`; la capa del look va al final.
 
 ## Qué trae la v121 (muñeco 3D, etapa 1)
 La pidió Juan: es la excepción a la regla de no sumar funciones.

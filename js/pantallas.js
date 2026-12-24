@@ -2,6 +2,8 @@
 /* ============ Inicio ============
    Arriba, lo de todos los días: qué hacer hoy, tu rango, la temporada y tu día. Lo demás se abre con "Ver más" y queda como lo dejaste. */
 function greet(){const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches';}
+/* cada título lleva una sola palabra en cursiva: el apodo, o la segunda del saludo si todavía no hay apodo */
+function saludo(nick){const g=greet();if(nick)return g+', <em>'+esc(nick)+'</em>';const i=g.indexOf(' ');return g.slice(0,i)+' <em>'+g.slice(i+1)+'</em>';}
 function levelHero(){
   const ov=overall(),L=ov?ov.L:-1,col=lvlColor(L),st=ov?cardStats():null;
   const pct=ov?(L>=18?1:clamp(ov.pct,0,1)):0,C=2*Math.PI*58;
@@ -12,7 +14,7 @@ function levelHero(){
   return '<div class="lvl-hero" style="--c:'+col+'"><div class="lh-badge" data-a="cardOpen">'+ring+badge(L,84)+'</div><div class="lh-txt"><span class="lh-k">Tu rango general</span><h2 style="color:'+col+'">'+lvlName(L)+'</h2>'+
    '<p class="mut sm-t">'+(L<18?Math.round(pct*100)+' % hacia '+lvlName(L+1)+((c=>c&&c.ok?' · a este ritmo, '+c.cuando:'')(caminoGeneral())):'Nivel máximo')+'</p>'+
    '<div class="lh-chips"><span class="lh-ovr"><b data-n="'+st.OVR+'">'+st.OVR+'</b> puntaje'+upTxt(cardUps().OVR)+'</span>'+(top?'<span>'+ic('trophy',14)+' '+esc(top.ex.n)+'</span>':'')+'</div>'+
-   '<p class="lh-pct">Más fuerte que el <b>'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p></div><div class="lh-foot">'+
+   '<p class="lh-pct">Más fuerte que el <b data-n="1">'+pctFromV(ov.L+ov.pct)+' %</b> de '+whoTxt()+' <span class="mut">(estimado)</span></p></div><div class="lh-foot">'+
    (nh=>nh?'<button class="lh-next" data-a="camOpen" data-v="'+nh.ex.id+'">'+ic('up',14)+' <span class="grow">Más cerca de subir: <b>'+esc(shortN(nh.ex.n))+'</b> a '+lvlName(nh.L)+' con '+esc(needTxt(nh.ex,nh.L))+'</span>'+ic('right',14)+'</button>':'')(cercaDeSubir()[0])+
    '<div class="lh-btns"><button class="btn sm" data-a="cardOpen">Ver mi carta</button><button class="btn sm" data-a="markOpen">'+ic('bolt',16)+' Marca</button></div></div></div>';
 }
@@ -64,7 +66,7 @@ function diaCard(){
 }
 function viewInicio(){
   const p=db.profile||{},ancha=matchMedia('(min-width:900px)').matches,mas=ancha||!!db.settings.homeMore||!!S.masT,nt=mas?0:coachTips().length;
-  return '<div class="home"><div class="home-l"><div class="hello"><span class="mut">'+greet()+(p.nick?',':'')+'</span><h1 class="pg">'+(p.nick?esc(p.nick):'Swole')+'</h1></div>'+
+  return '<div class="home"><div class="home-l"><div class="hello"><h1 class="pg">'+saludo(p.nick)+'</h1></div>'+
    hoyCard()+levelHero()+seasonCard()+'</div><div class="home-r">'+diaCard()+
    (ancha?'':'<button class="mas-b" data-a="homeMore" aria-expanded="'+mas+'"><span class="grow"><b>'+(mas?'Ver menos':'Ver más')+'</b>'+(mas?'':'<small>Recuperación, tu semana y objetivos'+(nt?' · '+plu(nt,'consejo','consejos'):'')+'</small>')+'</span>'+ic('up',18)+'</button>')+
    (mas?coachCard()+recoveryCard()+semanaHTML()+goalsCard(true)+skillGoalCard()+friendsFeedCard():'')+'</div></div>';
@@ -176,7 +178,7 @@ function goalsCard(home){
   if(home)return act.length?'<div class="card"><div class="hd"><h3>Tus objetivos</h3><span class="tag">'+act.length+'/3</span></div><div class="gap">'+act.map(goalRow).join('')+'</div></div>':'';
   const g=caminoGeneral();if(!g)return '<div class="card"><h3>Camino al próximo rango</h3><p class="mut sm-t" style="margin-top:6px">Cargá alguna marca y te digo cuándo llegás al próximo rango.</p><button class="btn pri wide" style="margin-top:12px" data-a="markOpen">'+ic('bolt',16)+' Cargar marca</button></div>';
   const L=g.ov.L,sug=act.length<3?goalSuggest():[];
-  let h='<div class="card"><div class="hd"><h3>Camino al próximo rango</h3></div><div class="cam-gen">'+badge(L,56)+'<div class="grow"><div class="cam-gl"><b style="color:'+lvlColor(L)+'">'+lvlName(L)+'</b>'+(L<18?'<span class="mut">'+lvlName(L+1)+'</span>':'')+'</div><div class="bar"><i style="width:'+Math.round((L>=18?1:g.ov.pct)*100)+'%;background:'+lvlColor(L)+'"></i></div>'+(g.txt?etaHTML(g):'')+'</div></div>'+
+  let h='<div class="card"><div class="hd"><h3>Camino al próximo rango</h3></div><div class="cam-gen">'+badge(L,56)+'<div class="grow"><div class="cam-gl"><b style="color:'+lvlInk(L)+'">'+lvlName(L)+'</b>'+(L<18?'<span class="mut">'+lvlName(L+1)+'</span>':'')+'</div><div class="bar"><i style="width:'+Math.round((L>=18?1:g.ov.pct)*100)+'%;background:'+lvlColor(L)+'"></i></div>'+(g.txt?etaHTML(g):'')+'</div></div>'+
    (g.top?'<button class="lh-next" data-a="camOpen" data-v="'+g.top.ex.id+'">'+ic('bolt',14)+' <span class="grow">Lo que más lo acelera: <b>'+esc(shortN(g.top.ex.n))+'</b> a '+lvlName(g.top.L)+'</span>'+ic('right',14)+'</button>':'');
   if(act.length)h+=sub('Tus objetivos · '+act.length+' de 3')+'<div class="gap">'+act.map(goalRow).join('')+'</div>';
   if(sug.length)h+=sub(act.length?'También te convienen':'Elegí hasta 3 objetivos')+'<div class="gap">'+sug.map(s=>camRow(s.ex,s.L,{sug:1,why:s.why,pct:clamp(curV(s.ex)-s.L+1,0,1),btn:'<button class="ib" data-a="goalAdd" data-v="'+s.ex.id+'" data-l="'+s.L+'" aria-label="Fijar '+esc(shortN(s.ex.n))+' como objetivo">'+ic('plus',18)+'</button>'})).join('')+'</div>';
@@ -254,7 +256,7 @@ function achBadge(a,on){
 /* ============ Vista: Niveles ============ */
 function tierLegend(){return '<div class="tiers">'+TIERS.map((t,i)=>'<span><i style="background:'+TCOL[i]+'"></i>'+t+'</span>').join('')+'<span><i style="background:var(--muscle)"></i>Sin rango</span></div>';}
 function viewNiveles(){
-  let h='<h1 class="pg">Nivel</h1>';
+  let h='<h1 class="pg">Tu <em>nivel</em></h1>';
   if(!db.profile)return h+'<div class="card empty">'+emptyArt()+'<b>Completá tu perfil</b>Necesito sexo, edad y peso para calcular tus niveles.<button class="btn pri e-cta" data-a="tab" data-v="perfil">Completar perfil</button></div>';
   const r=rankedList(),ov=overall(),ml=muscleLevels(),T=S.ntab||'res';
   /* cuatro secciones: menos para leer de una y la pantalla se arma más rápido */
@@ -309,14 +311,14 @@ function viewNiveles(){
 /* ============ Vista: Nutrición ============ */
 function viewNutri(){
   const p=db.profile;
-  let h='<h1 class="pg">Nutrición</h1>';
+  let h='<h1 class="pg">Tu <em>nutrición</em></h1>';
   if(!p)return h+'<div class="card empty">'+emptyArt()+'<b>Completá tu perfil</b>Con tus datos calculo tus calorías y proteína.<button class="btn pri e-cta" data-a="tab" data-v="perfil">Completar perfil</button></div>';
   const n=nutri(p),t=today();
   h+=mealsCard(n);
   const objH='<div class="seg">'+Object.keys(GOALS).map(k=>'<button class="'+(p.goal===k?'on':'')+'" data-a="goal" data-v="'+k+'">'+GOALS[k]+'</button>').join('')+'</div>'+
    '<div class="field" style="margin-top:12px"><span>Actividad física</span><select data-a="act" aria-label="Actividad física"><option value="auto"'+(n.af.auto?' selected':'')+'>Automática (tus entrenos)</option>'+ACT.map((a,i)=>'<option value="'+i+'"'+(!n.af.auto&&p.activity===i?' selected':'')+'>'+a.l+'</option>').join('')+'</select></div>'+
    (n.af.auto?(()=>{const wl=weeklyLoad();return '<p class="mut sm-t" style="margin-top:6px">Esta semana cuento '+num(wl.gym,1)+' de entreno, '+wl.prac+' práctica'+(wl.prac===1?'':'s')+' y '+wl.match+' partido'+(wl.match===1?'':'s')+'.</p>';})():'')+
-   '<div class="div"></div><div class="big-n">'+nf(n.kcal)+'<span class="mut" style="font:700 18px var(--f-b);letter-spacing:0"> kcal al día</span></div>'+
+   '<div class="div"></div><div class="big-n"><span data-n="'+n.kcal+'">'+nf(n.kcal)+'</span><span class="mut" style="font:700 18px var(--f-b);letter-spacing:0"> kcal al día</span></div>'+
    '<p class="mut sm-t" style="margin:6px 0 16px">Mantenimiento estimado: '+nf(n.tdee)+' kcal</p>'+
    (n.ad?'<div class="goal'+(n.ad.kcal?'':' hit')+'" style="margin:0 0 14px"><span class="grow"><span class="mut sm-t">Ajuste por tu peso ('+n.ad.trend.days+' días, '+n.ad.trend.n+' registros)</span><br><b>'+(n.ad.kcal>0?'+':'')+n.ad.kcal+' kcal</b> <span class="mut sm-t">· vas '+(n.ad.trend.perWeek>=0?'+':'')+num(n.ad.trend.perWeek,2)+' kg/sem, la meta es '+(n.ad.target>=0?'+':'')+num(n.ad.target,2)+'</span></span>'+ic('weight',22)+'</div>'
     :'<p class="mut sm-t" style="margin:-8px 0 14px">Cargá tu peso 1 o 2 veces por semana: con 2 semanas de datos ajusto las calorías solo.</p>')+'<div class="gap">'+
@@ -596,9 +598,9 @@ function exDetail(id){
       /* la escalera de la progresión */
       h+='<div><h4 style="margin-bottom:8px">Progresión: '+esc(SKFAM[ex.sk.f])+'</h4><div class="gap">'+skFam(ex.sk.f).map(v=>{
         const bb=bestE1(v.id),L=bb?levelIdx(v,bb.e):null;
-        return '<button class="row" style="text-align:left;padding:8px 10px;border-radius:12px;background:'+(v.id===id?'var(--raise)':'transparent')+'" data-a="exInfo" data-v="'+v.id+'"><span class="lvl-t" style="color:'+lvlColor(v.sk.b)+';min-width:82px;font-size:13px">'+lvlName(v.sk.b)+'</span><span class="grow">'+esc(v.n)+'</span>'+(bb?'<span style="color:var(--ok)">'+ic('check',18)+'</span>':'')+'</button>';
+        return '<button class="row" style="text-align:left;padding:8px 10px;border-radius:12px;background:'+(v.id===id?'var(--raise)':'transparent')+'" data-a="exInfo" data-v="'+v.id+'"><span class="lvl-t" style="color:'+lvlInk(v.sk.b)+';min-width:82px;font-size:13px">'+lvlName(v.sk.b)+'</span><span class="grow">'+esc(v.n)+'</span>'+(bb?'<span style="color:var(--ok)">'+ic('check',18)+'</span>':'')+'</button>';
       }).join('')+'</div></div>';
-    }else h+='<div><h4 style="margin-bottom:8px">1RM estimado para cada rango (según tu perfil)</h4><div class="ladder">'+TIERS.map((t,k)=>'<div style="color:'+TCOL[k]+'">'+t+'<b>'+Math.round(thr(ex,k===6?18:k*3))+'</b></div>').join('')+'</div></div>';
+    }else h+='<div><h4 style="margin-bottom:8px">1RM estimado para cada rango (según tu perfil)</h4><div class="ladder">'+TIERS.map((t,k)=>'<div style="color:'+tInk(TCOL[k])+'">'+t+'<b>'+Math.round(thr(ex,k===6?18:k*3))+'</b></div>').join('')+'</div></div>';
   }else if(!hasRank(ex))h+='<p class="mut sm-t">Este ejercicio no tiene escala de rangos, pero igual podés registrarlo y ver su progreso.</p>';
   const pts=e1Points(id);
   if(hasRank(ex)||ex.time)h+='<div><h4 style="margin-bottom:8px">Progreso ('+(ex.sk||ex.time?'mejor serie':'1RM estimado')+')</h4>'+exChart(ex,pts,ex.sk||ex.time?(ex.time?'s':'reps'):'kg')+'</div>';
@@ -926,10 +928,10 @@ function pickResults(){const l=filterEx(S.picker.q,S.picker.g);return l.length?l
 
 /* ============ Render principal ============ */
 const SUBV={rutinas:viewRutinas,cal:viewCal};
-const stripTitle=x=>x.replace(/^<h1 class="pg">[^<]*<\/h1>/,'');
+const stripTitle=x=>x.replace(/^<h1 class="pg">.*?<\/h1>/,'');
 function viewEntrenar(){
   const e=SUBV[S.etab]?S.etab:'rutinas';
-  return '<h1 class="pg">Entrenar</h1><div class="seg zone-seg" style="margin-bottom:16px">'+ETABS.map(t=>'<button class="'+(e===t.id?'on':'')+'" data-a="etab" data-v="'+t.id+'">'+t.l+'</button>').join('')+'</div><div class="subview">'+stripTitle(SUBV[e]())+'</div>';
+  return '<h1 class="pg">Tu <em>entreno</em></h1><div class="seg zone-seg" style="margin-bottom:16px">'+ETABS.map(t=>'<button class="'+(e===t.id?'on':'')+'" data-a="etab" data-v="'+t.id+'">'+t.l+'</button>').join('')+'</div><div class="subview">'+stripTitle(SUBV[e]())+'</div>';
 }
 /* cómo se siente la app: vibración, botones abajo, animaciones */
 function prefsCard(){
@@ -941,7 +943,7 @@ function prefsCard(){
 }
 function applyPrefs(){const r=document.documentElement,s=db.settings||{};r.classList.toggle('oneh',s.oneHand!==false);r.classList.toggle('calm',!!s.calm);}
 function viewPerfil(){
-  let h='<h1 class="pg">Perfil</h1>';
+  let h='<h1 class="pg">Tu <em>perfil</em></h1>';
   if(!S.pf)S.pf=Object.assign({sex:'m',age:'',height:'',weight:'',activity:2,goal:'recomp',nick:'',sport:''},db.profile||{});
   h+=pushCard();
   h+=prefsCard();
@@ -959,7 +961,7 @@ function syncTopSeg(v){const slot=document.getElementById('topSeg');if(!slot)ret
   slot.textContent='';if(seg){seg.removeAttribute('style');
     /* el título de la pantalla pasa a la cabecera, grande como en Inicio y Nutrición (Juan, v106: "el menú quedó más arriba"), arriba del
        segmento; el h1 queda oculto a la vista pero sigue para lectores de pantalla */
-    const pg=v.querySelector('.pg');if(pg){pg.classList.add('pg-cab');const t=document.createElement('div');t.className='pg top-pg';t.setAttribute('aria-hidden','true');t.textContent=pg.textContent;slot.appendChild(t);}
+    const pg=v.querySelector('.pg');if(pg){pg.classList.add('pg-cab');const t=document.createElement('div');t.className='pg top-pg';t.setAttribute('aria-hidden','true');t.innerHTML=pg.innerHTML;slot.appendChild(t);}
     slot.appendChild(seg);}
   document.documentElement.classList.toggle('conseg',!!slot.firstElementChild);}
 function render0(){
@@ -979,15 +981,22 @@ function render0(){
   catch(err){console.error(err);S.lastErr=String(err&&err.message||err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, contanos qué estabas haciendo.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="contactOpen" data-v="bug">Reportar</button><button class="btn pri" data-a="reload">Recargar</button></div><button class="btn line wide" style="margin-top:8px" data-a="export">Bajar una copia de mis datos</button></div>';}
   revealSoon(v);
   if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);countUp(v);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
+  /* al cambiar de sección dentro de Nivel, el contenido aparece fundido */
+  const sec=S.tab+'/'+(S.tab==='niveles'?S.ntab||'res':'');if(!changed&&S.lastSec!==sec){v.classList.remove('enter','funde');void v.offsetWidth;v.classList.add('funde');countUp(v);}else if(changed)v.classList.remove('funde');S.lastSec=sec;
   }
   applyTheme();ajustaAlto();applyPrefs();renderModal();renderSess();renderPicker();renderPill();renderRest();syncLayers();
   /* el fondo toma el color de tu rango general */
   try{const ov=db.profile?overall():null;document.documentElement.style.setProperty('--tier',ov?TCOL[Math.min(6,Math.floor(ov.L/3))]:'#5B43F0');}catch(e){}
 }
+/* los números importantes ([data-n]) giran como un cuentakilómetros hasta su valor: cada cifra es una columna del 0 al 9.
+   Al terminar queda el texto de siempre. Con menos movimiento no se anima nada */
 function countUp(root){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n;if(!(to>0))return;const t0=performance.now(),d=700;
-    const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=el.dataset.fmt?nf(to*e):Math.round(to*e);if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+  if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches||db.settings.calm)return;
+  const vh=innerHeight;
+  root.querySelectorAll('[data-n]').forEach(el=>{
+    const txt=el.textContent,r=el.getBoundingClientRect();if(!/[1-9]/.test(txt)||el.children.length||r.top>vh||r.bottom<0)return;
+    let k=0;el.innerHTML=[...txt].map(c=>/\d/.test(c)?'<var class="odo" style="--d:'+c+';--k:'+(k++)+'">'+c+'<i aria-hidden="true">'+[0,1,2,3,4,5,6,7,8,9].map(n=>'<u>'+n+'</u>').join('')+'</i></var>':esc(c)).join('');
+    setTimeout(()=>{if(el.isConnected)el.textContent=txt;},750+k*60);});
 }
 /* ============ Gestos: arrastrar para ordenar, mover rutinas de día y mantener apretado ============
    Listas [data-dl]: el ítem [data-di] se agarra de la manija .dh y los demás se corren para hacerle lugar.

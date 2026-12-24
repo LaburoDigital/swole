@@ -183,11 +183,13 @@ function badge(L,size){
     s+='<rect x="'+(x-2.6).toFixed(2)+'" y="'+(y-4.5).toFixed(2)+'" width="5.2" height="9" rx="1.6" transform="rotate('+((i-1)*22)+' '+x.toFixed(2)+' '+y.toFixed(2)+')" fill="'+(i<=d||elite?'#0C0E16':'rgba(12,14,22,.25)')+'"/>';} /* muescas = división */
   /* Élite: la S (no tiene divisiones); el resto: número romano, un poco más grande en chico para que se lea a 40 px */
   s+=elite?sGlyph(50,50,sm?.36:.3,BM_STOPS[6][1])
-    :'<text x="50" y="'+(tiny?63:sm?62:61)+'" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="'+(tiny?35:sm?33:30)+'" letter-spacing=".5" fill="'+MET_L[t]+'"'+(tiny?'':' stroke="rgba(0,0,0,.6)" stroke-width="'+(sm?2.3:2.1)+'" paint-order="stroke"')+'>'+['I','II','III'][d]+'</text>';
+    :'<text x="50" y="'+(tiny?63:sm?62:61)+'" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-weight="800" font-size="'+(tiny?35:sm?33:30)+'" letter-spacing=".5" fill="'+MET_L[t]+'"'+(tiny?'':' stroke="rgba(0,0,0,.6)" stroke-width="'+(sm?2.3:2.1)+'" paint-order="stroke"')+'>'+['I','II','III'][d]+'</text>';
   return wrap(s);
 }
 const lvlColor=L=>L==null||L<0?'var(--mut)':TCOL[Math.min(6,Math.floor(L/3))];
-const lvlSpan=L=>'<span class="lvl-t" style="color:'+lvlColor(L)+'">'+lvlName(L)+'</span>';
+/* el color del rango para escribir: un poco hacia el color del texto, así se lee en claro y en oscuro */
+const tInk=c=>'color-mix(in srgb,'+c+' var(--tk),var(--text))',lvlInk=L=>L==null||L<0?'var(--mut)':tInk(lvlColor(L));
+const lvlSpan=L=>'<span class="lvl-t" style="color:'+lvlInk(L)+'">'+lvlName(L)+'</span>';
 
 /* ============ Gráfico de línea ============ */
 /* gráfico de un ejercicio: récords marcados, línea del próximo rango y cambio en el período */
@@ -311,11 +313,11 @@ function exRow(ex,act,extra){
    (b?badge(L,40):'')+'</button>';
 }
 /* ilustración propia para las pantallas vacías: una barra que sube y baja */
-function emptyArt(){return '<svg class="eart" viewBox="0 0 160 90" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A66FF"/><stop offset="1" stop-color="#FF4F93"/></linearGradient></defs>'+
+function emptyArt(){return '<svg class="eart" viewBox="0 0 160 90" aria-hidden="true">'+
  '<ellipse cx="80" cy="82" rx="52" ry="5" fill="var(--raise)"/><g class="eb"><rect x="22" y="40" width="116" height="6" rx="3" fill="var(--mut)" opacity=".55"/>'+
- '<rect x="30" y="22" width="12" height="42" rx="4" fill="url(#eg)"/><rect x="18" y="30" width="9" height="26" rx="3" fill="url(#eg)" opacity=".8"/>'+
- '<rect x="118" y="22" width="12" height="42" rx="4" fill="url(#eg)"/><rect x="133" y="30" width="9" height="26" rx="3" fill="url(#eg)" opacity=".8"/></g>'+
- '<g class="esp" fill="#FF4F93"><circle cx="60" cy="14" r="2"/><circle cx="100" cy="10" r="1.6"/><circle cx="80" cy="6" r="1.3"/></g></svg>';}
+ '<rect x="30" y="22" width="12" height="42" rx="4" fill="var(--acc)"/><rect x="18" y="30" width="9" height="26" rx="3" fill="var(--acc)" opacity=".8"/>'+
+ '<rect x="118" y="22" width="12" height="42" rx="4" fill="var(--acc)"/><rect x="133" y="30" width="9" height="26" rx="3" fill="var(--acc)" opacity=".8"/></g>'+
+ '<g class="esp" fill="var(--pri)"><circle cx="60" cy="14" r="2"/><circle cx="100" cy="10" r="1.6"/><circle cx="80" cy="6" r="1.3"/></g></svg>';}
 function sheet(title,body,o){
   o=o||{};const layer=(o.l2?'l2':'')+(o.full?' full':'');
   return '<div class="mback '+layer+'" data-a="back" data-v="'+(o.l2?'m2':'modal')+'"><div class="msheet'+(o.full?' full':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'+

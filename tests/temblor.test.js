@@ -140,7 +140,7 @@ test('v109 (Juan en el iPhone instalado): sin View Transitions al cambiar de pes
   assert.match(css, /#app\{position:fixed;top:0;left:0;right:0;height:100%\}/, 'la app ocupa la ventana, sin estirarse');
   assert.doesNotMatch(css, /--falta/, 'sin estirar la app más allá de la ventana');
   assert.match(css, /html\.ios-corto \.nav\{margin-bottom:6px/, 'con la ventana corta, la barra se apoya en el borde');
-  assert.match(css, /linear-gradient\(to bottom,transparent calc\(100% - 120px\),var\(--bg\)\)/, 'el borde de abajo se funde al color de la franja');
-  assert.match(css, /html\{background-color:var\(--bg\);background-image:/, 'el fondo con auroras llega hasta los bordes');
+  /* v122: el fondo es de un solo color en la página entera, así que no hay corte con la franja que pinta iOS */
+  assert.match(css, /(^|\n)html\{background-color:var\(--bg\)\}/, 'el fondo liso llega hasta los bordes');
   assert.match(ext, /function ajustaAlto\(\)/);
 });
