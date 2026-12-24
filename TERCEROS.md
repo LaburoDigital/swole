@@ -59,4 +59,10 @@ Todas vienen de Wikimedia Commons, con licencia libre. Se recortaron y achicaron
 - img/salud.jpg: FriskisSvettisOutdoor.jpg. Jmyreen. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:FriskisSvettisOutdoor.jpg
 - img/cali.jpg: Front lever - Serhii Solodkyi 73379.jpg. Fenix1000. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Front_lever_-_Serhii_Solodkyi_73379.jpg
 
+## Muñeco 3D (`m3d/`)
 
+- **three.js** (dentro de `m3d/motor.js`). MIT License, Copyright © 2010-2026 three.js authors. https://github.com/mrdoob/three.js
+- **meshoptimizer** (el decodificador, dentro de `m3d/motor.js`). MIT License, Copyright (c) 2016-2025 Arseny Kapoulkine. https://github.com/zeux/meshoptimizer
+- El texto de la licencia MIT es el mismo que está más arriba.
+- **Maniquí: X Bot, de Mixamo (Adobe).** Se puede usar dentro de apps y juegos, pero no repartir el personaje como archivo suelto. Por eso acá no está el archivo original: `m3d/cuerpo.bin` es una versión simplificada, en un formato propio, que solo abre el motor de la app. No subas a este repo el `.glb` ni el `.fbx`. Fuente: preguntas frecuentes de Mixamo, https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775
+- Los movimientos (`m3d/<ejercicio>.bin`) son propios, del repo swole-3d. No son animaciones de Mixamo.

@@ -8,3 +8,5 @@ tools/ia/node_modules/
 tools/pantallas/node_modules/
 tools/pantallas/out/
 tools/pantallas/package-lock.json
+tools/m3d/node_modules/
+tools/m3d/package-lock.json

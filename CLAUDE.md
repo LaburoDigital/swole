@@ -38,7 +38,8 @@ Al probar no crees cuentas, torneos ni reportes reales: simulá `Social` y `Sync
 ## El código
 - `index.html` carga `app.css` y los `js/` en orden; son globales compartidos: `db` (datos guardados), `S` (estado de la pantalla), `ACTIONS` (lo que hace cada botón), `render()` y `renderModal()`.
 - Botones: `data-a="acción" data-v="valor"`. Campos: `data-i`. Ventanas de abajo: `sheet(título, cuerpo)`; `S.modal` es el primer nivel y `S.m2` el segundo.
-- Qué hay en cada archivo: `datos` (ejercicios, alimentos, guardado), `entreno` (rutinas, generador), `progreso` (niveles, amigos, temporada), `extras` (buscador, retos, plan), `camino` (próximo rango), `pantallas` (las vistas), `acciones`, `tour`, `sync` (Supabase). El muñeco 3D son `macaco*`, `esqueleto` y `visor`: se trabaja en el repo `LaburoDigital/swole-3d`, no lo cambies acá.
+- Qué hay en cada archivo: `datos` (ejercicios, alimentos, guardado), `entreno` (rutinas, generador), `progreso` (niveles, amigos, temporada), `extras` (buscador, retos, plan), `camino` (próximo rango), `pantallas` (las vistas), `acciones`, `tour`, `sync` (Supabase). La figura dibujada son `macaco*` y `esqueleto`; `visor` es la ventana que la muestra en grande.
+- El muñeco 3D (`m3d`) reemplaza a la figura en los ejercicios de `M3D_EJ`; si el celu no puede, queda la figura. Los movimientos se hacen y se revisan en el repo `LaburoDigital/swole-3d`. Para traerlos: `cd tools/m3d && npm install`, y desde la raíz `node tools/m3d/hornear.js <carpeta de swole-3d>`. Eso reescribe `m3d/` y la lista de `js/m3d.js`: no los edites a mano. El archivo `.glb` del maniquí no va en este repo (ver `TERCEROS.md`).
 - Lo que escribe una persona pasa siempre por `esc()` antes de ir al HTML.
 - `localStorage` y las cajas del service worker se comparten con las otras apps de laburodigital.github.io: usá siempre claves `swole…` y borrá solo lo propio.
 

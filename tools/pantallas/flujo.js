@@ -5,7 +5,7 @@ const W=+process.argv[2]||390,H=+process.argv[3]||664;
 const tap=async(q,n)=>{const l=p.locator(q).nth(n||0);await l.scrollIntoViewIfNeeded();await l.tap({timeout:5000});await p.waitForTimeout(500);};
 const st=()=>ev(()=>({m:S.modal&&(S.modal.t||S.modal),m2:S.m2&&S.m2.t,o:!!S.sessOpen,act:db.active&&db.active.name,tab:S.tab}));
 const limpia=()=>ev(()=>{db.active=null;S.sessOpen=false;S.modal=S.m2=null;S.pick=null;save();render();renderModal&&renderModal();});
-await p.waitForTimeout(1500);await ev(()=>{clearTimeout(S.recapT);S.modal=null;render();});
+await p.waitForTimeout(1500);await ev(()=>{clearTimeout(S.recapT);S.modal=null;render();});await p.waitForTimeout(500); /* la app ignora los toques 350 ms después de cerrar una ventana */
 // Inicio
 await tap('.dia [data-a=sleepSet][data-v="4"]');ok('sueño guardado',await ev(()=>db.settings.sleep[today()]===4));
 const w0=await ev(()=>db.water[today()]||0);await tap('.dia [data-a=water][data-v="1"]');await tap('.dia [data-a=water][data-v="1"]');await tap('.dia [data-a=water][data-v="-1"]');ok('agua +2 −1',await ev(()=>db.water[today()])===w0+1,[w0,await ev(()=>db.water[today()])]);

@@ -2124,3 +2124,29 @@ html.kb .onb-foot{position:static}
 .card.empty .btn.wide{margin-top:14px}.card.empty .btn.wide+.btn.wide{margin-top:8px}
 .newr-t{gap:12px}
 .td-go.col{flex-direction:column}.td-go.col .btn{width:100%}
+
+/* ===== el muñeco 3D en la ficha y en el visor (js/m3d.js) ===== */
+.m3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none;animation:m3dIn .3s ease-out}
+.m3d-ft{animation:none}
+@keyframes m3dIn{from{opacity:0}}
+/* los músculos en el violeta de la app: el muñeco, la leyenda, el mapa y la figura dibujada mientras carga */
+.m3d-vio,.vis:has([data-m3d]),.tech-m3d{--mk-mp:#6A50F5;--mk-ms:#A294FF}
+:root[data-theme="dark"] :is(.m3d-vio,.vis:has([data-m3d]),.tech-m3d){--mk-mp:#7A66FF;--mk-ms:#B4A9FF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.m3d-vio,.vis:has([data-m3d]),.tech-m3d){--mk-mp:#7A66FF;--mk-ms:#B4A9FF}}
+.tech-m3d .tech-fig{overflow:hidden}
+@media (max-width:420px){.tech-m3d .tech-fig{width:100%;height:230px}.tech-m3d .tech-fig .tq{width:220px;height:220px}}
+@media (min-width:421px){.tech-m3d{grid-template-columns:200px 1fr}.tech-m3d .tech-fig{width:200px;height:240px}.tech-m3d .tech-fig .tq{width:190px;height:190px}}
+.vis-3d .vis-fig.m3d-on{inset:0}
+/* en el visor, la ayuda y "Vista recomendada" van sobre el muñeco: le quedan ~50 px más de alto. El botón aparece recién al girarlo */
+.vis:has([data-m3d]) .vis-3dbar{margin:-62px 10px 8px;pointer-events:none;min-height:44px}
+.vis:has([data-m3d]) .vis-3dbar .chip{pointer-events:auto;background:color-mix(in srgb,var(--surf) 86%,transparent)}
+.vis:has([data-m3d]) .vis-3dbar .chip:disabled{visibility:hidden}
+.vis:has([data-m3d]) .vis-3dbar:has(.chip:not(:disabled)) .mut{visibility:hidden}
+.vis:has([data-m3d]) .vis-3dbar .mut{white-space:nowrap}
+/* más lugar para el muñeco: el agarre va en una esquina del dibujo, el nombre de la fase ya lo dice el botón marcado, y si no entra todo
+   se achica primero la lista de claves (que scrollea) */
+.vis:has([data-m3d]) .vis-ph{position:absolute;top:8px;right:8px;z-index:2;min-height:0}
+.vis:has([data-m3d]) .vis-ph>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.vis:has([data-m3d]) .vis-stage{min-height:min(40vh,380px)}
+.vis:has([data-m3d]) .vis-cues{flex-shrink:9;min-height:84px}
+@media (max-height:600px){.vis:has([data-m3d]) .vis-stage{min-height:max(180px,41vh)}}

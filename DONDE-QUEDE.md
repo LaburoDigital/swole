@@ -5,6 +5,13 @@ Actualizado el 23/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 - **Publicada:** v120 en https://laburodigital.github.io/swole/ (23/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 
+## Lista para probar, sin publicar: v121 (muñeco 3D, etapa 1)
+Está en la rama `muneco-etapa1`. La pidió Juan: es la excepción a la regla de no sumar funciones.
+- El muñeco 3D aparece en 6 ejercicios: sentadilla, sentadilla frontal, press plano, press inclinado, dominadas y dominadas supinas. Se mueve en la ficha, entrenando y al elegir ejercicio; al tocarlo se abre grande y se gira. Los otros 148 siguen con su figura.
+- Se baja recién al abrir uno de esos ejercicios (unos 310 KB la primera vez, de 3 a 10 KB cada uno de los demás) y después anda sin conexión.
+- Sus músculos salen de la lista revisada en `swole-3d`. El volumen semanal y el rango siguen con las listas de siempre: falta decidir si se unifican.
+- **Falta:** probarlo en un iPhone real antes de sumar más ejercicios. La primera vez que se abre, la pantalla se traba cerca de un segundo en la compu de prueba.
+
 ## Qué trae la v120
 Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjddpRw3h25Ki (se abre con la cuenta de Juan).
 - **Errores:** al actualizarse, Swole borraba lo guardado sin conexión de las otras apps de la misma dirección; el brillo Élite no se veía; el botón principal se leía mal; no se podía hacer zoom; en tema claro, la X del resumen semanal era blanca sobre blanco; la barra del entreno en curso tapaba "Continuar" en Inicio.
