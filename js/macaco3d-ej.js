@@ -1160,7 +1160,7 @@ const palancas3=(x,y,z)=>[{t:'linea',a:[x,y,z],b:[-x,y,z],w:3}].concat(...[['GL'
       for(const [sd,m] of [['L',1],['R',-1]]){const b=brazo(K,sd,10,25,45),G=add(b.G,[0,1.2*Math.cos(th),-1.2*Math.sin(th)]);o[sd]=Object.assign({},K[sd],{G,codo:b.codo});}return o;};
     const P=porTabla(T,mk),Gm=M3.joints(P.fases.find(f=>Math.abs(f.u-.5)<1e-9)).GL,yh=Gm[1],R=yh+.5;
     /* bb: los puntos de la soga que tiene que abarcar el encuadre (arriba, adelante y atrás) */
-    D.jumprope=Object.assign({cam:{yaw:176,pitch:8},ciclo:1,apoyo:[],eq:[{t:'piso',c:[0,0,2],r:26,sombras:['AL','AR']},{t:'soga',a:'GL',b:'GR',r:R,n:16,w:.8,bb:[[0,yh+R,Gm[2]],[0,yh,Gm[2]+R],[0,yh,Gm[2]-R]]}]},P);}
+    D.jumprope=Object.assign({cam:{yaw:155,pitch:8},ciclo:1,apoyo:[],eq:[{t:'piso',c:[0,0,2],r:26,sombras:['AL','AR']},{t:'soga',a:'GL',b:'GR',r:R,n:16,w:.8,bb:[[0,yh+R,Gm[2]],[0,yh,Gm[2]+R],[0,yh,Gm[2]-R]]}]},P);}
   /* 152. caminata de oso (en bucle: ciclo): de cuatro patas con las rodillas despegadas (a 2.5 sobre la de apoyo), la rodilla a 100,
      las puntas de los pies apoyadas; el tronco se busca para que el hombro quede a 28.7 sobre la
      mano, que va debajo del hombro y 1 adelante (así llega adelante y atrás con el codo casi estirado; el codo, si dobla, va hacia afuera). En el lugar, al trote: la mano izquierda y el pie derecho juntos, después los otros dos; cada apoyo se corre para atrás 12
