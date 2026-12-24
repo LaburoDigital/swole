@@ -2,8 +2,8 @@
 Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v121 en https://laburodigital.github.io/swole/ (24/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
-- **Lista sin publicar:** v122, look nuevo en toda la app (rama local `look-nuevo`). Espera el OK de Juan.
+- **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
+- **Volver al look anterior (v121):** si a Juan no le gusta, en `main`: `git revert --no-edit v121..v122`, después `node tools/version.js 123`, `npm test`, commit y push. `v121` y `v122` son etiquetas de git. El número tiene que subir a 123: si no, los celulares se quedan con lo guardado de la v122. Los datos de la gente no cambian ni se pierden.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 
 ## Qué trae la v122 (look nuevo)
@@ -50,5 +50,5 @@ Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjd
 **Con dominio propio se arreglan juntas:** el mail de recuperar contraseña y compartir dirección con las otras apps (la de jarvis todavía puede borrar lo guardado sin conexión de Swole al actualizarse).
 
 ## Sin verificar
-- iPhone real: la v121 se probó en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
+- iPhone real: la v122 se probó en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
 - Copias de seguridad de Supabase: con el plan gratis, la exportación desde Perfil es el único respaldo seguro.
