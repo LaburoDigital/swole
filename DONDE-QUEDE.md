@@ -1,12 +1,12 @@
 # Swole: dónde quedó
-Actualizado el 23/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
+Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v120 en https://laburodigital.github.io/swole/ (23/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
+- **Publicada:** v121 en https://laburodigital.github.io/swole/ (24/12/2026, con el OK de Juan). Falta que Juan la pruebe en el iPhone.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 
-## Lista para probar, sin publicar: v121 (muñeco 3D, etapa 1)
-Está en la rama `muneco-etapa1`. La pidió Juan: es la excepción a la regla de no sumar funciones.
+## Qué trae la v121 (muñeco 3D, etapa 1)
+La pidió Juan: es la excepción a la regla de no sumar funciones.
 - El muñeco 3D aparece en 6 ejercicios: sentadilla, sentadilla frontal, press plano, press inclinado, dominadas y dominadas supinas. Se mueve en la ficha, entrenando y al elegir ejercicio; al tocarlo se abre grande y se gira. Los otros 148 siguen con su figura.
 - Se baja recién al abrir uno de esos ejercicios (unos 310 KB la primera vez, de 3 a 10 KB cada uno de los demás) y después anda sin conexión.
 - Sus músculos salen de la lista revisada en `swole-3d`. El volumen semanal y el rango siguen con las listas de siempre: falta decidir si se unifican.
@@ -40,5 +40,5 @@ Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjd
 **Con dominio propio se arreglan juntas:** el mail de recuperar contraseña y compartir dirección con las otras apps (la de jarvis todavía puede borrar lo guardado sin conexión de Swole al actualizarse).
 
 ## Sin verificar
-- iPhone real: la v120 se probó en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
+- iPhone real: la v121 se probó en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
 - Copias de seguridad de Supabase: con el plan gratis, la exportación desde Perfil es el único respaldo seguro.
