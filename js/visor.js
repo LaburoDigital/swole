@@ -422,12 +422,11 @@ if(typeof document!=='undefined'&&document.addEventListener)(()=>{
     if(e.key==='ArrowRight'){e.preventDefault();visIrFase((g+1)%n);}else if(e.key==='ArrowLeft'){e.preventDefault();visIrFase((g-1+n)%n);}
     else if(e.key===' '&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();ACTIONS.visPlay();}},true);
   /* deslizar hacia abajo cierra el visor (es de pantalla completa: el gesto común no la toma). La barra y los botones no cuentan */
-  let sh=null,y0=0,x0=0,dy=0;
+  let sh=null,y0=0,x0=0,dy=0;const rt=velDedo();
   document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.msheet.vis-sh');if(!s||e.target.closest('#visBar,.vis-gp,.vis-ctl,.vis-3d'))return;const mb=s.querySelector('.mbody');if(mb&&mb.scrollTop>0)return; /* con la hoja scrolleada, deslizar hacia abajo la sube (no la cierra) */
-    sh=s;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;sh.style.transition='none';},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!sh)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>4)sh.style.transform='translateY('+dy+'px)';},{passive:true});
-  document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;s.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';
-    if(dy>110){s.style.transform='translateY(110%)';setTimeout(()=>closeLayer('m2'),200);}else s.style.transform='';});
+    sh=s;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;rt.nuevo();sh.style.transition='none';},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!sh)return;dy=Math.max(0,e.touches[0].clientY-y0);rt.pon(dy);if(dy>4)sh.style.transform='translateY('+dy+'px)';},{passive:true});
+  document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;if(cierraHoja(dy,rt.ver())){closeLayer('m2');return;}s.style.transition='transform .25s var(--e-out)';s.style.transform='';});
   /* tocar el recuadro del agarre dentro del dibujo de la ficha abre el agarre (y no el visor) */
   document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.tech-fig .mk-grip');if(!g)return;const b=g.closest('[data-v]');if(!b)return;
     e.stopPropagation();e.preventDefault();ACTIONS.agarre(b.dataset.v);},true);

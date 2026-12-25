@@ -3,9 +3,16 @@ Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 
 ## Hoy
 - **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026).
-- **Listas, sin publicar:** v123 (colores con más vida y barra al borde, diseño aprobado por Juan) y v124 (niveles, ejercicios y árbol corregidos), las dos en la rama `escala-elite`. Falta el OK de Juan para publicar la v124. Para publicarla: pasar la rama a `main`, `npm test` en verde y push. Se publican juntas.
-- **Volver atrás, si después de publicarla no gusta:** en `main`, `git revert --no-edit v123..v124` (deja los colores y vuelve a los niveles de antes) o `git revert --no-edit v122..v124` (vuelve a la v122), después `node tools/version.js 125`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no cambian ni se pierden: el nivel se calcula de nuevo con las mismas marcas.
+- **Listas, sin publicar:** v123 (colores con más vida y barra al borde, diseño aprobado por Juan), v124 (niveles, ejercicios y árbol corregidos) y v125 (movimiento), las tres en la rama `escala-elite`. Falta el OK de Juan para publicar. Para publicarla: pasar la rama a `main`, `npm test` en verde y push. Se publican juntas.
+- **Volver atrás, si después de publicarla no gusta:** en `main`, `git revert --no-edit v124..v125` (saca solo el movimiento), `git revert --no-edit v123..v125` (deja los colores y vuelve a los niveles de antes) o `git revert --no-edit v122..v125` (vuelve a la v122), después `node tools/version.js 126`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no cambian ni se pierden: el nivel se calcula de nuevo con las mismas marcas.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
+
+## Qué trae la v125 (movimiento)
+- **Curvas y tiempos:** todas las animaciones usan las variables `--e-out`, `--e-mov`, `--e-sheet`, `--e-in` y `--e-salto` (`app.css`). Las hojas entran en 0,4 s y salen en 0,22 s. No agregar curvas sueltas: lo controla `tests/v125.test.js`.
+- **La barra del entreno:** un disco por ejercicio arriba del entreno (`barraHTML`, `barraPone`, `barraEntreno`). El nodo se conserva entre dibujos.
+- **La barra de abajo** ya no se rearma en cada toque (`navPone`).
+- **Arreglado:** cerrar una ventana y tocar una pestaña enseguida podía sacar de la app en Safari (`syncLayers` espera al "volver" anterior).
+- La escena de subida de rango se adelanta con un toque; la pantalla de carga dura 0,7 s.
 
 ## Qué trae la v124 (niveles, ejercicios y árbol)
 Juan pidió que la información sea correcta. La escala la aprobó él: Élite es el tope y nada se corta antes.

@@ -232,7 +232,7 @@ if(!db.profile)ACTIONS.startOnb();
 /* el resumen de la semana pasada se abre solo una vez por semana */
 setTimeout(()=>{try{if(db.profile&&!S.modal&&!S.m2&&!S.sessOpen){const d=recapData();if(d.n&&db.settings.recapSeen!==d.key)openRecap();}}catch(e){}},1400);
 /* la pantalla de carga se va sola */
-setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),600);}},matchMedia('(prefers-reduced-motion: reduce)').matches?150:1150);
+setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),300);}},matchMedia('(prefers-reduced-motion: reduce)').matches?150:700);
 try{checkAch(true);checkRankUp();checkRetos();}catch(e){}
 Sync.fromLink();
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.i==='cmt'){e.preventDefault();ACTIONS.cmtSend(t.dataset.e);}});

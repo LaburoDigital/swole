@@ -219,7 +219,8 @@ function rankUpScene(from,to){
    '<div class="ru-btns"><button class="btn pri" data-ru="card">Ver mi carta</button><button class="btn" data-ru="close">Seguir</button></div>';
   document.body.appendChild(el);
   setTimeout(()=>{confetti(90);buzz([40,40,40,40,200]);},2000);
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-ru]');if(!b)return;el.classList.add('out');setTimeout(()=>el.remove(),400);if(b.dataset.ru==='card'){S.m2=null;S.modal={t:'carta'};goTab('niveles');render();}});
+  /* un toque en cualquier lado adelanta la escena: no hay que esperar para seguir */
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-ru]');if(!b){if(el.getAnimations)el.getAnimations({subtree:true}).forEach(a=>{try{a.finish();}catch(x){}});return;}el.classList.add('out');setTimeout(()=>el.remove(),250);if(b.dataset.ru==='card'){S.m2=null;S.modal={t:'carta'};goTab('niveles');render();}});
 }
 /* ============ Mapa de recuperación ============ */
 const REC_COL={red:'#FF5C7A',yellow:'#FFC34D',green:'#3FC98A'};

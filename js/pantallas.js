@@ -471,8 +471,8 @@ function bigHTML(){
 }
 function sessHTML(){
   const a=db.active,big=!!db.settings.big&&a.entries.length;
-  if(big)return '<div class="sess"><div class="sess-in"><header class="sess-top"><button class="ib" data-a="sessMin" aria-label="Minimizar">'+ic('down')+'</button><div class="grow"><h2>'+esc(a.name)+'</h2><span class="mut sm-t" id="elapsed">'+fmtT((Date.now()-a.t0)/1000)+'</span></div><button class="ib on" data-a="bigTog" aria-label="Salir del modo grande">'+ic('big',20)+'</button><button class="btn pri sm" data-a="sessFinish">Terminar</button></header>'+musicHTML()+bigHTML()+'</div></div>';
-  return '<div class="sess"><div class="sess-in"><header class="sess-top"><button class="ib" data-a="sessMin" aria-label="Minimizar">'+ic('down')+'</button><div class="grow"><h2>'+esc(a.name)+'</h2><span class="mut sm-t" id="elapsed">'+fmtT((Date.now()-a.t0)/1000)+'</span></div><button class="ib" data-a="bigTog" aria-label="Modo grande: una serie a la vez">'+ic('big',20)+'</button><button class="btn pri sm" data-a="sessFinish">Terminar</button></header>'+musicHTML()+
+  if(big)return '<div class="sess"><div class="sess-in"><header class="sess-top"><button class="ib" data-a="sessMin" aria-label="Minimizar">'+ic('down')+'</button><div class="grow"><h2>'+esc(a.name)+'</h2><span class="mut sm-t" id="elapsed">'+fmtT((Date.now()-a.t0)/1000)+'</span></div><button class="ib on" data-a="bigTog" aria-label="Salir del modo grande">'+ic('big',20)+'</button><button class="btn pri sm" data-a="sessFinish">Terminar</button>'+barraHTML(a)+'</header>'+musicHTML()+bigHTML()+'</div></div>';
+  return '<div class="sess"><div class="sess-in"><header class="sess-top"><button class="ib" data-a="sessMin" aria-label="Minimizar">'+ic('down')+'</button><div class="grow"><h2>'+esc(a.name)+'</h2><span class="mut sm-t" id="elapsed">'+fmtT((Date.now()-a.t0)/1000)+'</span></div><button class="ib" data-a="bigTog" aria-label="Modo grande: una serie a la vez">'+ic('big',20)+'</button><button class="btn pri sm" data-a="sessFinish">Terminar</button>'+barraHTML(a)+'</header>'+musicHTML()+
    '<div class="row" style="margin:0 0 12px;gap:8px"><span class="mut sm-t" style="font-weight:700">'+ic('timer',16)+'</span><span class="mut sm-t" style="font-weight:700">Descanso</span><div class="scroll-x grow" style="padding:0">'+
    [45,60,90,120,180,240].map(s=>'<button class="chip '+(db.settings.rest===s?'on':'')+'" data-a="restSet" data-v="'+s+'" aria-pressed="'+(db.settings.rest===s)+'">'+(s<60?s+' s':fmtT(s))+'</button>').join('')+'</div></div>'+
    '<p class="mut sm-t" style="margin:-4px 0 12px">Tocá el número de una serie para marcarla como calentamiento (C): no cuenta para niveles ni récords.</p>'+
@@ -860,14 +860,27 @@ function renderModal(){syncLayers();
 }
 /* capas que entran y salen con movimiento: solo la primera vez entran (redibujar no repite la animación) y al cerrarse salen antes de borrarse */
 const calmMotion=()=>!!(db.settings&&db.settings.calm)||matchMedia('(prefers-reduced-motion: reduce)').matches;
-function leaveLayer(el,sel,still){const x=el.querySelector(sel);if(!x||calmMotion()){el.innerHTML='';return;}if(x.classList.contains('leaving'))return;x.classList.remove('stay','same');x.classList.add('leaving');clearTimeout(el._lv);el._lv=setTimeout(()=>{if(still())el.innerHTML='';},280);}
+function leaveLayer(el,sel,still){const x=el.querySelector(sel);if(!x||calmMotion()){el.innerHTML='';return;}if(x.classList.contains('leaving'))return;x.classList.remove('stay','same');x.classList.add('leaving');clearTimeout(el._lv);el._lv=setTimeout(()=>{if(still())el.innerHTML='';},230);}
 function enterLayer(el,sel,draw){const had=el.querySelector(sel+':not(.leaving)');clearTimeout(el._lv);draw();const x=el.querySelector(sel);if(x&&had)x.classList.add('stay');}
 /* ejercicios dibujados con algo pasajero (la serie recién tildada, la pregunta "¿cuántas más podías?"):
    en el próximo parche se vuelven a dibujar para que no les quede puesto */
 const sessTransient=()=>[S.justDone,S.rirAsk].filter(Boolean).map(k=>+String(k).split(':')[0]);
+/* la barra del entreno: un disco por ejercicio a cada lado (los calentamientos no cuentan, salvo que no haya otra cosa) */
+const barraDatos=a=>a.entries.map(en=>{const w=en.sets.filter(s=>!s.w),l=w.length?w:en.sets;return{n:l.length,d:l.filter(s=>s.done).length};});
+const barraFirma=a=>a.entries.map(en=>en.ex).join(',');
+function barraHTML(a){const n=a.entries.length;if(!n)return '';const col=[25,20,15,10],
+  ds=a.entries.map((_,k)=>'<i style="--h:'+Math.max(14,30-k*(n>6?16/n:2.6)).toFixed(0)+'px;--c:'+PCOL[col[k%4]]+';--p:0"><b></b></i>').join('');
+  return '<div class="bl" role="progressbar" aria-label="Series hechas" aria-valuemin="0"><span class="bl-d izq" aria-hidden="true">'+ds+'</span><span class="bl-t"></span><span class="bl-d" aria-hidden="true">'+ds+'</span></div>';}
+function barraPone(b,a){if(!b||!a)return;const l=barraDatos(a),n=l.reduce((t,x)=>t+x.n,0),d=l.reduce((t,x)=>t+x.d,0),antes=b._d;b._d=d;b._f=barraFirma(a);
+  b.querySelectorAll('.bl-d').forEach(s=>[...s.children].forEach((i,k)=>{const x=l[k];if(!x)return;i.style.setProperty('--p',x.n?(x.d/x.n).toFixed(3):0);i.classList.toggle('ok',!!x.n&&x.d===x.n);}));
+  b.querySelector('.bl-t').textContent=d+' de '+n+(n===1?' serie':' series');b.setAttribute('aria-valuemax',n);b.setAttribute('aria-valuenow',d);b.setAttribute('aria-valuetext',d+' de '+n);
+  const llena=n>0&&d===n;b.classList.toggle('llena',llena);b.classList.toggle('sube',llena&&antes!=null&&antes<d);}
+/* si la hoja se rearmó entera, vuelve el nodo de antes: así la serie nueva se ve cargar */
+function barraEntreno(el,vieja){const a=db.active,b=el.querySelector('.bl');if(!a||!b)return;let x=b;
+  if(vieja&&vieja._f===barraFirma(a)){b.replaceWith(vieja);x=vieja;void x.offsetWidth;}barraPone(x,a);}
 function renderSess(){
-  const el=$('#sess');S._sessTr=sessTransient();
-  if(db.active&&S.sessOpen){enterLayer(el,'.sess',()=>keepScroll(el,()=>{el.innerHTML=sessHTML();}));document.body.classList.add('sessopen');}
+  const el=$('#sess'),blv=el.querySelector('.sess:not(.leaving) .bl');S._sessTr=sessTransient();
+  if(db.active&&S.sessOpen){enterLayer(el,'.sess',()=>keepScroll(el,()=>{el.innerHTML=sessHTML();}));barraEntreno(el,blv);document.body.classList.add('sessopen');}
   else{leaveLayer(el,'.sess',()=>!(db.active&&S.sessOpen));document.body.classList.remove('sessopen');
     /* si el entreno se cerró por un camino que no pasa por render(), la pestaña de atrás se pone al día ahora */
     if(S.viewDirty)render();}
@@ -890,7 +903,7 @@ function sessPatch(idx){
   if(!plan){renderSess();return;}
   const top=sh.scrollTop;
   plan.forEach(i=>{const t=document.createElement('template');t.innerHTML=entryHTML(db.active.entries[i],i);const nc=t.content.querySelector('.card.entry');if(nc)cards[i].replaceWith(nc);});
-  sh.scrollTop=top;
+  sh.scrollTop=top;barraPone(sh.querySelector('.bl'),db.active);
 }
 function renderPill(){
   const el=$('#pill');
@@ -964,14 +977,21 @@ function syncTopSeg(v){const slot=document.getElementById('topSeg');if(!slot)ret
     const pg=v.querySelector('.pg');if(pg){pg.classList.add('pg-cab');const t=document.createElement('div');t.className='pg top-pg';t.setAttribute('aria-hidden','true');t.innerHTML=pg.innerHTML;slot.appendChild(t);}
     slot.appendChild(seg);}
   document.documentElement.classList.toggle('conseg',!!slot.firstElementChild);}
+/* la barra de abajo se arma una sola vez y después solo cambia lo que cambió: rearmarla en cada toque hacía saltar el ícono
+   y la marca de la pestaña no se deslizaba */
+function navPone(slot,html){const n=$('#nav'),t=document.createElement('template');t.innerHTML=html;const nv=[...t.content.children],vj=[...n.children];
+  if(vj.length!==nv.length||!vj.length){n.innerHTML=html;return;}
+  nv.forEach((b,k)=>{const o=vj[k];if(!k){o.style.setProperty('--s',slot);o.style.opacity=slot<0?0:1;return;}
+    if(o.dataset.a!==b.dataset.a||o.innerHTML!==b.innerHTML){o.replaceWith(b);return;}
+    if(o.classList.contains('fab'))return;o.classList.toggle('on',b.classList.contains('on'));if(b.hasAttribute('aria-current'))o.setAttribute('aria-current','page');else o.removeAttribute('aria-current');});}
 function render0(){
   const tb=t=>'<button class="'+(S.tab===t.id?'on':'')+'" data-a="tab" data-v="'+t.id+'" '+(S.tab===t.id?'aria-current="page"':'')+'>'+ic(t.i,22)+'<span>'+t.l+'</span></button>';
   const ti=TABS.findIndex(t=>t.id===S.tab),slot=ti<0?-1:ti<2?ti:ti+1;
-  $('#nav').innerHTML='<span class="nav-ind" style="--s:'+slot+';opacity:'+(slot<0?0:1)+'"></span>'+tb(TABS[0])+tb(TABS[1])+'<button class="fab'+(db.active?' live':'')+'" data-a="'+(db.active?'sessOpen':'quickOpen')+'" aria-label="'+(db.active?'Volver al entreno':'Acción rápida')+'">'+ic(db.active?'timer':'plus',26)+'<span class="fab-l">'+(db.active?'Volver al entreno':'Acción rápida')+'</span></button>'+tb(TABS[2])+tb(TABS[3]);
+  navPone(slot,'<span class="nav-ind" style="--s:'+slot+';opacity:'+(slot<0?0:1)+'"></span>'+tb(TABS[0])+tb(TABS[1])+'<button class="fab'+(db.active?' live':'')+'" data-a="'+(db.active?'sessOpen':'quickOpen')+'" aria-label="'+(db.active?'Volver al entreno':'Acción rápida')+'">'+ic(db.active?'timer':'plus',26)+'<span class="fab-l">'+(db.active?'Volver al entreno':'Acción rápida')+'</span></button>'+tb(TABS[2])+tb(TABS[3]));
   /* el encabezado también queda protegido: si falla, se ve el avatar sin color y se puede llegar a Perfil */
   const av=$('#avatarSlot');if(av){try{av.innerHTML=avatarHTML();}catch(err){console.error(err);av.innerHTML='<button class="avatar" data-a="tab" data-v="perfil" aria-label="Perfil">'+ic('user',20)+'</button>';}}
   const v=$('#view'),key=S.tab+'/'+(S.tab==='entrenar'?S.etab||'hoy':''),changed=S.lastTab!==key;
-  if(changed&&S.lastTab&&!db.settings.calm){const nb=document.querySelector('#nav button.on');if(nb)nb.classList.add('pop');}
+  if(changed&&S.lastTab&&!db.settings.calm){const nb=document.querySelector('#nav button.on');document.querySelectorAll('#nav .pop').forEach(b=>b.classList.remove('pop'));if(nb)nb.classList.add('pop');}
   const order=['inicio/','entrenar/rutinas','entrenar/cal','niveles/','nutri/','perfil/'],dir=order.indexOf(key)>=order.indexOf(S.lastTab||'')?'fwd':'back';S.lastTab=key;
   /* con el entreno abierto la pestaña de atrás no se ve (la hoja ocupa toda la pantalla): no se rearma en cada toque de serie,
      queda marcada y se rearma cuando el entreno se cierra o termina */
@@ -996,7 +1016,7 @@ function countUp(root){
   root.querySelectorAll('[data-n]').forEach(el=>{
     const txt=el.textContent,r=el.getBoundingClientRect();if(!/[1-9]/.test(txt)||el.children.length||r.top>vh||r.bottom<0)return;
     let k=0;el.innerHTML=[...txt].map(c=>/\d/.test(c)?'<var class="odo" style="--d:'+c+';--k:'+(k++)+'">'+c+'<i aria-hidden="true">'+[0,1,2,3,4,5,6,7,8,9].map(n=>'<u>'+n+'</u>').join('')+'</i></var>':esc(c)).join('');
-    setTimeout(()=>{if(el.isConnected)el.textContent=txt;},750+k*60);});
+    setTimeout(()=>{if(el.isConnected)el.textContent=txt;},560+k*40);});
 }
 /* ============ Gestos: arrastrar para ordenar, mover rutinas de día y mantener apretado ============
    Listas [data-dl]: el ítem [data-di] se agarra de la manija .dh y los demás se corren para hacerle lugar.
@@ -1053,7 +1073,7 @@ document.addEventListener('pointerdown',e=>{const sv=e.target.closest('svg.chart
   show(e);const mv=ev2=>show(ev2),up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);};document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);},{passive:true});
 /* ============ Capas como en una app nativa ============ */
 /* Cada ventana abierta suma una entrada al historial: el botón atrás de Android la cierra en vez de salir de la app. */
-let hDepth=0,ignorePop=0,layerQ=false,wakeLock=null;
+let hDepth=0,ignorePop=0,popT=0,layerQ=false,wakeLock=null;
 const openLayers=()=>(S.sessOpen&&db.active?1:0)+(S.modal?1:0)+(S.picker?1:0)+(S.m2?1:0);
 /* estar fuera de Inicio cuenta como un paso más del historial: atrás en Android vuelve a Inicio en vez de cerrar la app */
 const histDepth=()=>openLayers()+(S.tab!=='inicio'?1:0);
@@ -1061,14 +1081,17 @@ const histDepth=()=>openLayers()+(S.tab!=='inicio'?1:0);
 const DRAFT_T=['routine','logedit','gen','excreate','comp','import','login','delacc'];
 const isDraft=w=>{const m=w==='m2'?S.m2:S.modal;return !!m&&(DRAFT_T.includes(m.t)||(m.t==='mark'&&m.d.step==='form')||(m.t==='food'&&['new','quick'].includes(m.d.step)));};
 function syncLayers(){if(layerQ)return;layerQ=true;queueMicrotask(()=>{layerQ=false;
-  const d=histDepth();
-  while(hDepth<d){try{history.pushState({sw:hDepth+1},'');}catch(e){}hDepth++;}
-  if(hDepth>d){const n=hDepth-d;hDepth=d;ignorePop++;try{history.go(-n);}catch(e){ignorePop--;}}
   lockScroll(openLayers()>0);
   keepAwake(!!db.active);
+  /* history.go tarda: si mientras tanto se suma un paso (cerrar una ventana y tocar una pestaña enseguida) los dos se cruzan y
+     el "volver" se pasa de largo y sale de la app. Se espera a que llegue y recién ahí se acomoda lo que falte */
+  if(ignorePop>0)return;
+  const d=histDepth();
+  while(hDepth<d){try{history.pushState({sw:hDepth+1},'');}catch(e){}hDepth++;}
+  if(hDepth>d){const n=hDepth-d;hDepth=d;ignorePop=1;clearTimeout(popT);popT=setTimeout(()=>{ignorePop=0;syncLayers();},1500);try{history.go(-n);}catch(e){ignorePop=0;clearTimeout(popT);}}
 });}
 window.addEventListener('popstate',()=>{
-  if(ignorePop>0){ignorePop--;return;}
+  if(ignorePop>0){ignorePop=0;clearTimeout(popT);syncLayers();return;}
   hDepth=Math.max(0,hDepth-1);
   if(S.modal&&S.modal.t==='recap')clearTimeout(S.recapT);
   /* en la marca, atrás vuelve del formulario a la lista en vez de cerrar todo */
@@ -1096,15 +1119,18 @@ async function keepAwake(on){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake(!!db.active);});
 /* deslizar una ventana hacia abajo la cierra */
-(()=>{let sh=null,y0=0,dy=0,which=null;
+/* al soltar decide la velocidad del dedo o la distancia; si cierra, la salida sigue desde donde quedó la hoja, sin esperar */
+const velDedo=()=>{let y=0,t=0,v=0;return{pon(n){const h=performance.now();if(t&&h>t)v=.6*(n-y)/(h-t)+.4*v;y=n;t=h;},ver:()=>performance.now()-t>80?0:v,nuevo(){y=t=v=0;}};};
+const cierraHoja=(dy,v)=>dy>110&&v>-.2||dy>24&&v>.45;
+(()=>{let sh=null,y0=0,dy=0,which=null;const rt=velDedo();
   document.addEventListener('touchstart',e=>{
     const s=e.target.closest('.msheet');if(!s||s.classList.contains('full'))return;
     const bar=e.target.closest('.mh-bar');if(!bar&&s.scrollTop>0)return;
     if(!s.querySelector('[data-a="close"]'))return;
     if(e.target.closest('input,textarea,select,.dh,[data-wkr]')||isDraft(s.parentElement.dataset.v))return;
-    sh=s;y0=e.touches[0].clientY;dy=0;which=s.parentElement.dataset.v;sh.style.transition='none';
+    sh=s;y0=e.touches[0].clientY;dy=0;which=s.parentElement.dataset.v;sh.style.transition='none';rt.nuevo();
   },{passive:true});
-  document.addEventListener('touchmove',e=>{if(!sh)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>4)sh.style.transform='translateY('+dy+'px)';},{passive:true});
-  document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;s.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';
-    if(dy>110){s.style.transform='translateY(110%)';setTimeout(()=>closeLayer(which),200);}else s.style.transform='';});
+  document.addEventListener('touchmove',e=>{if(!sh)return;dy=Math.max(0,e.touches[0].clientY-y0);rt.pon(dy);if(dy>4)sh.style.transform='translateY('+dy+'px)';},{passive:true});
+  document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;if(cierraHoja(dy,rt.ver())){closeLayer(which);return;}
+    s.style.transition='transform .25s var(--e-out)';s.style.transform='';});
 })();

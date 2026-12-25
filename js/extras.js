@@ -66,7 +66,7 @@ function navTo(v,dir){
     dx=edge?x*.15:x;const v=$('#view');v.style.transition='none';v.style.transform='translateX('+(dx*.35)+'px)';v.style.opacity=String(1-Math.min(.35,Math.abs(dx)/600));
   },{passive:true});
   document.addEventListener('touchend',()=>{
-    if(!ok)return;ok=false;const v=$('#view');v.style.transition='transform .25s cubic-bezier(.22,1,.36,1),opacity .25s';v.style.transform='';v.style.opacity='';
+    if(!ok)return;ok=false;const v=$('#view');v.style.transition='transform .25s var(--e-out),opacity .25s';v.style.transform='';v.style.opacity='';
     if(lock!=='x')return;
     const i=TAB_ORDER.indexOf(S.tab),fast=Date.now()-t0<450;
     if(Math.abs(dx)>(fast?80:140)){const j=i+(dx<0?1:-1);if(j>=0&&j<TAB_ORDER.length){setTimeout(()=>{v.style.transition='';navTo(TAB_ORDER[j],dx<0?1:-1);},10);}}
