@@ -78,9 +78,8 @@ test('piel, pelo y ropa: capas aparte que no tapan el agarre ni los músculos pi
 test('ficha: leyenda chica con los músculos pintados', () => {
   const h = g('techCard')(EX.find(e => e.id === 'legpress'));
   assert.match(h, /class="tech-leg"/); assert.match(h, /class="lp"><\/i>Cuádriceps, Glúteos/); assert.match(h, /class="ls"><\/i>Isquio/);
-  /* con muñeco 3D manda su lista revisada: en el press plano los tres trabajan fuerte */
   const b = g('techCard')(EX.find(e => e.id === 'bench'));
-  assert.match(b, /class="lp"><\/i>Pecho, Tríceps, Hombros/); assert.doesNotMatch(b, /class="ls"/);
+  assert.match(b, /class="lp"><\/i>Pecho/); assert.match(b, /class="ls"><\/i>Tríceps, Hombros/);
 });
 
 test('motor de formas: cada músculo es un path que sigue a su hueso en todos los cuadros, y una forma puede cruzar dos huesos', () => {

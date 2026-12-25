@@ -6,8 +6,6 @@ const Mov=(()=>{
   const CV={},cv=n=>CV[n]||(CV[n]=(getComputedStyle(document.documentElement).getPropertyValue('--e-'+n)||'').trim()||'ease-out');
   const anima=(el,k,ms,c,o)=>{try{return el.animate(k,Object.assign({duration:ms,easing:cv(c||'out'),fill:'backwards'},o||{}));}catch(e){return null;}};
   const caja=el=>{const r=recta(el);return{x:r.left,y:r.top,w:r.width,h:r.height,b:r.bottom};};
-  let hasta=0;/* mientras una ventana crece, lo pesado (el muñeco 3D) espera: si no, la animación se traba en el celu */
-  const falta=()=>Math.max(0,hasta-performance.now());
 
   /* ---- cada botón y cada tarjeta se puede volver a encontrar después de redibujar ---- */
   const RAIZ='#picker,#modal2,#modal,#sess,#pill,#view,#nav,#cab';
@@ -41,7 +39,7 @@ const Mov=(()=>{
   const visible=r=>r.w>0&&r.h>0&&r.b>40&&r.y<innerHeight-24;
   /* una copia de lo tocado viaja con la ventana y se funde con ella */
   function copia(n,r,bg,rd){const solo=!!n.closest('#nav')||r.h>innerHeight*.7,c=solo?document.createElement('div'):n.cloneNode(true);c.classList.add('mov-c');c.setAttribute('aria-hidden','true');c.removeAttribute('data-a');
-    c.querySelectorAll('[id],[data-a],[data-m3d]').forEach(x=>{x.removeAttribute('id');x.removeAttribute('data-a');x.removeAttribute('data-m3d');});
+    c.querySelectorAll('[id],[data-a]').forEach(x=>{x.removeAttribute('id');x.removeAttribute('data-a');});
     c.style.cssText+=';left:'+r.x+'px;width:'+r.w+'px;height:'+r.h+'px;border-radius:'+(rd||'20px')+(bg&&bg!=='rgba(0, 0, 0, 0)'?';background-color:'+bg:'');return c;}
   const recorte=(f,r,rd)=>'inset(0px '+Math.max(0,f.x+f.w-r.x-r.w).toFixed(1)+'px '+Math.max(0,f.h-r.h).toFixed(1)+'px '+Math.max(0,r.x-f.x).toFixed(1)+'px round '+(rd||'20px')+')';
   /* la fila que quedó a medias debajo de la cabecera o de la barra de abajo: la copia se corta justo ahí, si no la tapa y al final salta */
@@ -54,7 +52,7 @@ const Mov=(()=>{
     const o=toma();capa._or=null;
     if(poco()){h.style.animation='none';anima(h,[{opacity:0},{opacity:1}],180);return;}
     if(!o)return;h.style.animation='none';const f=caja(h);if(!f.w||!visible(o.r)){h.style.animation='';return;}
-    capa._or=o.k;const dy=o.r.y-f.y,ms=440;hasta=performance.now()+ms+30;
+    capa._or=o.k;const dy=o.r.y-f.y,ms=440;
     const fondo=h.parentElement;if(fondo.matches('.mback.full'))anima(fondo,[{backgroundColor:'transparent'},{backgroundColor:'transparent',offset:.85},{}],ms);
     anima(h,[{transform:'translateY('+dy+'px)',clipPath:recorte(f,o.r,o.rd)},{transform:'translateY(0px)',clipPath:llano(h)}],ms,'sheet').id='abre';
     [...h.children].forEach(x=>anima(x,[{opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.42},{opacity:1}],ms,'out',{easing:'linear'}));
@@ -239,5 +237,5 @@ const Mov=(()=>{
   /* al soltar algo arrastrado va a su lugar desde donde quedó el dedo */
   const vuelveA=el=>{const t=el.style.transform;el.style.transform='';if(t&&!nada()&&!poco())anima(el,[{transform:t},{transform:'none'}],260,'sheet');};
   const salta=el=>{if(!nada()&&!poco()&&!carga())anima(el,[esc_(.7),esc_(1)],360,'salto');};
-  return{piso,sale,abre,cierra,guarda,detras,relevo,entra,paso,antes,despues,cambia,marcas,segs,id,falta,poco,nada,recta,fondo,dibuja,flota,tema,desdeFoto,arranca,vuelveA,salta};
+  return{piso,sale,abre,cierra,guarda,detras,relevo,entra,paso,antes,despues,cambia,marcas,segs,id,poco,nada,recta,fondo,dibuja,flota,tema,desdeFoto,arranca,vuelveA,salta};
 })();

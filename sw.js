@@ -4,11 +4,8 @@ const V = 125;
 const VERSION = 'swole-v' + V;
 // Las fotos van en su propia caja, que NO se borra con cada versión (antes se bajaban de nuevo en cada actualización).
 const IMG = 'swole-img-1';
-// El muñeco 3D (motor, cuerpo y ejercicios): se guarda recién cuando se usa y tampoco se borra con cada versión. Cada archivo lleva su
-// huella (?h=…): si cambia, se baja el nuevo y se tira el viejo.
-const M3D = 'swole-m3d-1';
 const PICS = 'basquet cali ciclismo combate dep fuerza futbol grasa hip hockey natacion rugby running salud tenis voley'.split(' ').map(k => './img/' + k + '.jpg');
-const APP = ['app.css'].concat('datos entreno progreso extras esqueleto macaco macaco-ej macaco3d macaco3d-ej camino movimiento pantallas acciones visor m3d tour sync'.split(' ').map(k => 'js/' + k + '.js')).map(f => './' + f + '?v=' + V);
+const APP = ['app.css'].concat('datos entreno progreso extras esqueleto macaco macaco-ej macaco3d macaco3d-ej camino movimiento pantallas acciones visor tour sync'.split(' ').map(k => 'js/' + k + '.js')).map(f => './' + f + '?v=' + V);
 const CORE = ['./', './index.html'].concat(APP, ['./data/comida-ia.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png?v=2', './icons/logo.svg']);
 
 self.addEventListener('install', e => {
@@ -24,7 +21,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('swole-') && k !== VERSION && k !== IMG && k !== M3D).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('swole-') && k !== VERSION && k !== IMG).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -48,14 +45,6 @@ self.addEventListener('fetch', e => {
   // Fotos: de la caja de fotos al instante; si falta, se baja y se guarda.
   if (url.origin === self.location.origin && url.pathname.includes('/img/')) {
     e.respondWith(caches.open(IMG).then(c => c.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
-    return;
-  }
-
-  if (url.origin === self.location.origin && url.pathname.includes('/m3d/') && url.searchParams.has('h')) {
-    e.respondWith(caches.open(M3D).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copia = res.clone(); e.waitUntil(c.keys().then(l => Promise.all(l.filter(k => new URL(k.url).pathname === url.pathname).map(k => c.delete(k)))).then(() => c.put(req, copia)).catch(() => {})); }
-      return res;
-    }))));
     return;
   }
 

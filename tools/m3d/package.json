@@ -1,6 +1,0 @@
-{
-  "name": "swole-m3d",
-  "private": true,
-  "description": "Arma m3d/ (el muñeco 3D de la app) a partir del repo swole-3d. La app no lo usa.",
-  "dependencies": { "three": "0.187.0", "esbuild": "^0.25.0", "meshoptimizer": "^0.25.0", "playwright-core": "^1.66.1" }
-}

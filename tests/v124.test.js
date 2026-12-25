@@ -63,7 +63,6 @@ test('v124: el orden del árbol, y el muscle-up solo cuenta si lo hiciste', () =
 test('v124: correcciones de los ejercicios', () => {
   const E = exById, cues = id => g('XT')[id].cues.join(' ');
   for (const id of ['squat', 'smithsquat', 'airsquat']) assert.ok(E(id).s.includes('aductores') && !E(id).s.includes('isquios'), id);
-  { const m = g('M3D').musc('squat'); assert.ok(m.p.includes('aductores') && !m.s.includes('isquios'), 'el muñeco dice lo mismo que la ficha'); }
   assert.ok(E('deadlift').p.includes('cuadriceps') && !E('deadlift').s.includes('cuadriceps'));
   for (const id of ['tuckbl', 'advbl', 'straddlebl', 'fullbl']) { assert.deepEqual([...E(id).p], ['hombros', 'pecho', 'biceps'], id); assert.ok(E(id).s.includes('dorsales')); assert.match(cues(id), /escápulas neutras/); }
   assert.ok(!E('lsit').p.includes('oblicuos'));
