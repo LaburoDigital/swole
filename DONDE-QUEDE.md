@@ -55,6 +55,7 @@ Juan pidió que la información sea correcta. La escala la aprobó él: Élite e
 
 **Se puede hacer sin esperar a nadie, si Juan lo elige**
 - Rango más honesto: el puntaje general puede sumar hasta 8 puntos, y pocos ejercicios se comparan con tablas reales de gente que entrena. Falta decirlo en la app o ajustarlo.
+- Detalles vistos al revisar la v125: el resumen dice "1 minutos" y "1 series"; el aviso "Quitaste…" tapa unos segundos el descanso si justo está corriendo.
 - Botones chicos: en la lista de ejercicios, el "+" mide 40×28.
 - Texto con el color del rango (Oro, Platino, Diamante, Élite): se lee poco, entre 2 y 3 de contraste.
 - Lo que ve un menor en Amigos y en Nutrición: comentarios y calorías.
