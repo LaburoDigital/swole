@@ -11,7 +11,7 @@ function SC(){return document.getElementById('scroller')||document.scrollingElem
 function ajustaDock(){const sc=SC(),d=document.getElementById('dock'),rt=document.documentElement;if(!sc||!d||!sc.getBoundingClientRect)return;
   const it=[...d.children].filter(c=>c.childElementCount&&c.getBoundingClientRect().height>0);
   if(!it.length){rt.classList.remove('dock-on');rt.style.removeProperty('--dockpad');return;}
-  const top=Math.min(...it.map(c=>c.getBoundingClientRect().top)),pad=Math.ceil(sc.getBoundingClientRect().bottom-top+16);
+  const top=Math.min(...it.map(c=>c.getBoundingClientRect().top)),pad=Math.ceil(Mov.recta(sc).bottom-top+16);
   rt.classList.add('dock-on');rt.style.setProperty('--dockpad',Math.max(0,pad)+'px');}
 addEventListener('resize',()=>ajustaDock());
 /* v110: en el iPhone instalado la ventana puede medir menos que la pantalla (Juan: 797 de 844, la franja lisa de abajo). Debajo de la ventana

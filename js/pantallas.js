@@ -61,7 +61,7 @@ function diaCard(){
   if(db.profile&&db.logs.length&&!doneOn(t).length)h+=sl?
     fila('moon','Dormiste '+SLEEP[sl-1][1].toLowerCase(),sl<=2?'Si entrenás hoy, te bajo un poco la carga':sl===5?'Buen día para un récord':'Carga normal','<button class="ib" data-a="sleepSet" data-v="0" aria-label="Cambiar cómo dormiste">'+ic('edit',16)+'</button>')
     :fila('moon','¿Cómo dormiste?','Ajusta la carga de hoy','')+'<div class="sleep-o">'+SLEEP.map(([v,n])=>'<button data-a="sleepSet" data-v="'+v+'"><b>'+v+'</b><small>'+n+'</small></button>').join('')+'</div>';
-  return h+fila('drop','Agua',wa+' de '+wg+' vasos','<button class="ib" data-a="water" data-v="-1" aria-label="Quitar un vaso">'+ic('minus',18)+'</button><button class="ib" data-a="water" data-v="1" aria-label="Sumar un vaso">'+ic('plus',18)+'</button>')+
+  return h+fila('drop','Agua','<span data-n="1">'+wa+'</span> de '+wg+' vasos','<button class="ib" data-a="water" data-v="-1" aria-label="Quitar un vaso">'+ic('minus',18)+'</button><button class="ib" data-a="water" data-v="1" aria-label="Sumar un vaso">'+ic('plus',18)+'</button>')+
    fila('pill','Creatina',taken?'Tomada hoy':late?'<span style="color:var(--bad)">Falta la de hoy</span>':'Todavía no la marcaste','<button class="ib'+(taken?' ok':'')+'" data-a="creaToggle" data-v="'+t+'" aria-pressed="'+taken+'" aria-label="'+(taken?'Desmarcar la creatina de hoy':'Marcar la creatina como tomada')+'">'+ic('check',18)+'</button>')+'</div>';
 }
 function viewInicio(){
@@ -346,7 +346,7 @@ function viewNutri(){
   const cm=S.crM,cnt=Object.keys(db.creatine).filter(k=>k.startsWith(cm.getFullYear()+'-'+pad(cm.getMonth()+1))).length,rm=db.settings.remind,tomo=!!db.creatine[t];
   const wa=db.water[t]||0,wg=waterGoal();
   const aguaH='<div class="card ac-card"><div class="hd"><h3>Agua y creatina</h3></div>'+
-   '<div class="row ac-h"><b class="grow">Agua</b><span class="mut sm-t">'+wa+' de '+wg+' vasos de 250 ml</span></div><div class="glasses" style="margin:8px 0 10px;grid-template-columns:repeat('+(Math.max(wg,wa)>8?Math.ceil(Math.max(wg,wa)/2):Math.max(wg,wa))+',1fr)">'+Array.from({length:Math.max(wg,wa)},(_,i)=>'<span class="glass'+(i<wa?' f':'')+'"></span>').join('')+'</div>'+
+   '<div class="row ac-h"><b class="grow">Agua</b><span class="mut sm-t"><span data-n="1">'+wa+'</span> de '+wg+' vasos de 250 ml</span></div><div class="glasses" style="margin:8px 0 10px;grid-template-columns:repeat('+(Math.max(wg,wa)>8?Math.ceil(Math.max(wg,wa)/2):Math.max(wg,wa))+',1fr)">'+Array.from({length:Math.max(wg,wa)},(_,i)=>'<span class="glass'+(i<wa?' f':'')+'"></span>').join('')+'</div>'+
    '<div class="row"><button class="btn sm grow" data-a="water" data-v="-1" aria-label="Quitar un vaso">'+ic('minus',18)+'</button><button class="btn pri sm grow" data-a="water" data-v="1">'+ic('plus',18)+' Vaso</button></div>'+
    '<div class="div"></div><div class="row ac-h"><div class="grow"><b>Creatina</b><br><span class="mut sm-t">'+cnt+' '+(cnt===1?'día':'días')+' este mes</span></div>'+
    '<button class="btn sm '+(tomo?'':'pri')+'" data-a="creaToggle" data-v="'+t+'" aria-pressed="'+tomo+'">'+ic(tomo?'check':'plus',16)+(tomo?' Tomada hoy':' Tomé creatina hoy')+'</button></div>'+
@@ -454,7 +454,7 @@ function bigHTML(){
   const ci=bigCur(),en=E[ci],ex=exById(en.ex);if(!ex)return '';
   const j=en.sets.findIndex(s=>!s.done),inc=kgStep(ex),allDone=E.every(x=>x.sets.every(s=>s.done)),ls=lastSets(en.ex);
   const eff=en.sets.filter(s=>!s.w).length,num_=j<0?0:en.sets.slice(0,j+1).filter(s=>!s.w).length;
-  let h='<div class="bigm"><div class="big-nav"><button class="ib" data-a="bigNav" data-v="-1" aria-label="Ejercicio anterior"'+(ci?'':' disabled')+'>'+ic('left',22)+'</button><span>Ejercicio '+(ci+1)+' de '+E.length+'</span><button class="ib" data-a="bigNav" data-v="1" aria-label="Ejercicio siguiente"'+(ci<E.length-1?'':' disabled')+'>'+ic('right',22)+'</button></div>'+
+  let h='<div class="bigm" data-pasa="serie:'+(ci*100+(j<0?99:j))+'"><div class="big-nav"><button class="ib" data-a="bigNav" data-v="-1" aria-label="Ejercicio anterior"'+(ci?'':' disabled')+'>'+ic('left',22)+'</button><span>Ejercicio '+(ci+1)+' de '+E.length+'</span><button class="ib" data-a="bigNav" data-v="1" aria-label="Ejercicio siguiente"'+(ci<E.length-1?'':' disabled')+'>'+ic('right',22)+'</button></div>'+
    '<button class="big-name" data-a="exInfo" data-v="'+ex.id+'"><b>'+esc(ex.n)+'</b><span>'+(ls?'Última vez: '+ls.slice(0,3).map(s=>setTxt(ex,s)).join(', '):esc(ex.eq))+'</span></button>'+
    (en.goal&&!en.hit&&!en.back?'<p class="big-goal">'+ic('target',15)+' <span>Meta: <b>'+goalTxt(ex,en.goal)+'</b> · '+esc(en.goal.why)+'</span></p>':en.hit?'<p class="big-goal ok">'+ic('check',15)+' ¡Meta cumplida!</p>':'');
   if(j>=0){const s=en.sets[j];
@@ -563,12 +563,12 @@ function restNote(title,body,silent){try{if(!('Notification' in window)||Notific
 function restNoteClear(){try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'swole-rest'})).then(l=>l&&l.forEach(n=>n.close())).catch(()=>{});}catch(e){}}
 /* si salís de la app durante el descanso, el celu te avisa a qué hora termina y cuando termina */
 document.addEventListener('visibilitychange',()=>{if(!S.rest)return;if(document.hidden){const hm=new Date(S.rest.end).toTimeString().slice(0,5);restNote('Descansando','Termina a las '+hm,true);clearTimeout(S.restN);S.restN=setTimeout(()=>{if(S.rest&&document.hidden)restNote('Descanso terminado','Volvé a la siguiente serie',false);},Math.max(0,S.rest.end-Date.now()));}else{clearTimeout(S.restN);restNoteClear();}});
-function endRest(alarm){clearInterval(restT);clearTimeout(S.restN);const hid=document.hidden;S.rest=null;$('#restbar').innerHTML='';ajustaDock();if(alarm){beep();toast('Descanso terminado');if(hid)restNote('Descanso terminado','Volvé a la siguiente serie',false);}else restNoteClear();}
+function endRest(alarm){clearInterval(restT);clearTimeout(S.restN);const hid=document.hidden;S.rest=null;Mov.flota($('#restbar'),'');ajustaDock();if(alarm){beep();toast('Descanso terminado');if(hid)restNote('Descanso terminado','Volvé a la siguiente serie',false);}else restNoteClear();}
 function renderRest(){
-  if(!S.rest){$('#restbar').innerHTML='';ajustaDock();return;}
+  if(!S.rest){Mov.flota($('#restbar'),'');ajustaDock();return;}
   const left=Math.max(0,Math.ceil((S.rest.end-Date.now())/1000));
-  $('#restbar').innerHTML='<div class="restb"><div class="row"><div class="ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="rbg"/><circle id="restF" cx="30" cy="30" r="26" class="rfg" style="stroke-dashoffset:'+(163.4*(1-left/S.rest.total)).toFixed(1)+'"/></svg><b id="restT">'+fmtT(left)+'</b></div>'+
-   '<span class="grow"><span style="font-size:12px;font-weight:700;opacity:.7">Descanso</span><br><span style="font-weight:700">'+fmtT(S.rest.total)+'</span></span><button class="btn" data-a="restAdd" data-v="-15">-15</button><button class="btn" data-a="restAdd" data-v="15">+15</button><button class="btn" data-a="restSkip">Saltar</button></div></div>';
+  Mov.flota($('#restbar'),'<div class="restb"><div class="row"><div class="ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="rbg"/><circle id="restF" cx="30" cy="30" r="26" class="rfg" style="stroke-dashoffset:'+(163.4*(1-left/S.rest.total)).toFixed(1)+'"/></svg><b id="restT">'+fmtT(left)+'</b></div>'+
+   '<span class="grow"><span style="font-size:12px;font-weight:700;opacity:.7">Descanso</span><br><span style="font-weight:700">'+fmtT(S.rest.total)+'</span></span><button class="btn" data-a="restAdd" data-v="-15">-15</button><button class="btn" data-a="restAdd" data-v="15">+15</button><button class="btn" data-a="restSkip">Saltar</button></div></div>');
   ajustaDock();
 }
 
@@ -642,7 +642,7 @@ function accountHTML(){
 function agoTxt(t){if(!t)return '';const s=Math.round((Date.now()-t)/1000);if(s<60)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';return 'el '+shortDate(t);}
 const LOGIN_T={in:'Entrar',up:'Crear cuenta',forgot:'Recuperar contraseña',newpw:'Contraseña nueva',sent:'Revisá tu email'};
 function loginHTML(d){
-  const dis=d.busy?' disabled':'';
+  const dis=d.busy?' disabled aria-busy="true"':'';
   const em='<label class="field">Email<input type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" data-i="d" data-f="email" placeholder="vos@ejemplo.com"></label>';
   const pw=(lbl,f,ac)=>'<label class="field">'+lbl+'<input type="password" autocomplete="'+ac+'" value="'+esc(d[f]||'')+'" data-i="d" data-f="'+f+'" placeholder="Mínimo 6 caracteres"></label>';
   if(d.mode==='sent')return '<p>'+esc(d.msg||'')+'</p><p class="mut sm-t">Si no lo ves en un par de minutos, fijate en spam.</p><button class="btn pri wide" data-a="loginMode" data-v="in">Ya está, entrar</button>';
@@ -857,7 +857,7 @@ function renderModal(){syncLayers();
     /* misma ventana: sin fundido; mismo paso: el contenido no vuelve a animarse */
     if(t&&prev.split('|')[0]===t)el.querySelectorAll('.mback').forEach(x=>x.classList.add('stay'));if(kk&&prev===kk)el.querySelectorAll('.mback').forEach(x=>x.classList.add('same'));S[k]=kk;
     /* movimiento (js/movimiento.js): crece desde lo que se tocó; la misma hoja corre lo que cambió; otro paso entra de costado */
-    if(!m)return;const mb=el.querySelector(':scope>.mback'),h=mb&&mb.querySelector(':scope>.msheet');if(!h)return;
+    if(!m)return;Mov.dibuja(el,el.id,!vieja||!misma);const mb=el.querySelector(':scope>.mback'),h=mb&&mb.querySelector(':scope>.msheet');if(!h)return;
     if(!vieja)Mov.abre(el,h);else if(misma)Mov.despues(el,antes);
     else if(prev.split('|')[0]===t)Mov.paso(h,typeof p0==='number'&&typeof el._paso==='number'&&el._paso<p0?-1:1);
     else{const f=Mov.detras(el,vieja);if(f){f.style.background='none';mb.classList.add('stay');setTimeout(()=>f.remove(),450);}Mov.abre(el,h);}};
@@ -923,14 +923,14 @@ function renderPill(){
 /* Selector de ejercicios */
 /* las tarjetas que están más abajo aparecen suaves cuando llegan a la pantalla */
 const REV=('IntersectionObserver' in window)&&!matchMedia('(prefers-reduced-motion: reduce)').matches?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');REV.unobserve(e.target);}}),{rootMargin:'0px 0px -6% 0px'}):null;
-function revealSoon(v){if(!REV||db.settings.calm)return;requestAnimationFrame(()=>{const vh=innerHeight;v.querySelectorAll(':scope>.card,:scope>.subview>.card,:scope>section').forEach(c=>{if(c.dataset.rv)return;c.dataset.rv=1;if(c.getBoundingClientRect().top>vh*.92){c.classList.add('rv');REV.observe(c);}});});}
+function revealSoon(v){if(!REV||db.settings.calm)return;requestAnimationFrame(()=>{const vh=innerHeight;v.querySelectorAll(':scope>.card,:scope>.subview>.card,:scope>section,.home-l>*,.home-r>*,:scope>.gen-cta').forEach(c=>{if(c.dataset.rv)return;c.dataset.rv=1;if(c.getBoundingClientRect().top>vh*.92){c.classList.add('rv');REV.observe(c);}});});}
 function renderPicker(){
   const el=$('#picker');syncLayers();
   if(!S.picker){leaveLayer(el,'.pick',()=>!S.picker);return;}
   /* un ejercicio abierto: su figura, su nivel y todo lo que sabemos de él, con "Elegir este" a mano */
   if(S.picker.view){const ex=exById(S.picker.view);if(ex){const had0=Mov.guarda(el.querySelector('.pick:not(.leaving)'));/* qa SW-11 B1: si se vuelve a dibujar la misma vista (al cerrar el visor, el agarre o una marca), el scroll queda donde estaba */const pv0=el.querySelector('.pick.pk-view:not(.leaving)');el._pst=pv0?pv0.scrollTop:0;if(had0&&!pv0)el._ls=had0.scrollTop;clearTimeout(el._lv);const lbl=pickCtx()?'Elegir este':'Agregar';
     el.innerHTML='<div class="pick pk-view'+(S.picker.target==='gen'?' ptop':'')+(had0?' stay':'')+'"><div class="pick-in"><div class="pick-top"><div class="row"><button class="ib" data-a="pickBack" aria-label="Volver a la lista">'+ic('left',20)+'</button><h2 class="grow" style="font:800 22px var(--f-d)">'+esc(ex.n)+'</h2><button class="btn pri sm" data-a="pickAdd" data-v="'+ex.id+'">'+lbl+'</button></div></div><div class="pk-body">'+exDetail(ex.id)+'</div></div></div>';
-    const pk=el.querySelector('.pick');if(pk)pk.scrollTop=pv0&&el._pv===S.picker.view?el._pst||0:0;const otra=el._pv!==S.picker.view;el._pv=S.picker.view;if(!had0)Mov.abre(el,pk);else if(!pv0)Mov.relevo(el,had0,pk);else if(otra)Mov.entra(pk.querySelector('.pk-body')||pk,1);return;}S.picker.view=null;}
+    const pk=el.querySelector('.pick');if(pk)pk.scrollTop=pv0&&el._pv===S.picker.view?el._pst||0:0;const otra=el._pv!==S.picker.view;el._pv=S.picker.view;if(!had0)Mov.abre(el,pk);else if(!pv0)Mov.relevo(el,had0,pk);else if(otra)Mov.entra(pk.querySelector('.pk-body')||pk,1);Mov.dibuja(el,'picker',otra||!had0);return;}S.picker.view=null;}
   const had=Mov.guarda(el.querySelector('.pick:not(.leaving)')),deFicha=!!had&&had.matches('.pk-view');clearTimeout(el._lv);el._pv=null;if(deFicha)el._ls=el._ls||0;else if(!had)el._ls=0;
   keepScroll(el,()=>{el.innerHTML='<div class="pick'+(S.picker.target==='gen'?' ptop':'')+'"><div class="pick-in"><div class="pick-top"><div class="row"><h2 class="grow" style="font:800 24px var(--f-d)">'+(pickCtx()?'Cambiar ejercicio':'Elegir ejercicios')+'</h2><button class="btn pri sm" data-a="pickDone">Listo</button></div>'+
    '<div class="field"><input id="pq" type="search" placeholder="Buscar ejercicio" value="'+esc(S.picker.q)+'" data-i="pq" aria-label="Buscar ejercicio"></div><div class="scroll-x" id="pg">'+pickChips()+'</div></div>'+pickSimilar()+'<div class="gap" id="pres">'+pickResults()+'</div>'+(S.picker.target==='gen'||S.picker.target==='rswap'?'':'<button class="btn wide" style="margin-top:14px" data-a="newEx">'+ic('plus',18)+' Crear ejercicio propio</button>')+'</div></div>';});
@@ -991,7 +991,7 @@ function syncTopSeg(v){const slot=document.getElementById('topSeg');if(!slot)ret
 function navPone(slot,html){const n=$('#nav'),t=document.createElement('template');t.innerHTML=html;const nv=[...t.content.children],vj=[...n.children];
   if(vj.length!==nv.length||!vj.length){n.innerHTML=html;return;}
   nv.forEach((b,k)=>{const o=vj[k];if(!k){o.style.setProperty('--s',slot);o.style.opacity=slot<0?0:1;return;}
-    if(o.dataset.a!==b.dataset.a||o.innerHTML!==b.innerHTML){o.replaceWith(b);return;}
+    if(o.dataset.a!==b.dataset.a||o.innerHTML!==b.innerHTML){o.replaceWith(b);if(b.classList.contains('fab'))Mov.salta(b.querySelector('.ic')||b);return;}
     if(o.classList.contains('fab'))return;o.classList.toggle('on',b.classList.contains('on'));if(b.hasAttribute('aria-current'))o.setAttribute('aria-current','page');else o.removeAttribute('aria-current');});}
 function render0(){
   const tb=t=>'<button class="'+(S.tab===t.id?'on':'')+'" data-a="tab" data-v="'+t.id+'" '+(S.tab===t.id?'aria-current="page"':'')+'>'+ic(t.i,22)+'<span>'+t.l+'</span></button>';
@@ -1012,10 +1012,10 @@ function render0(){
   try{const h=VIEWS[S.tab]();igual=!changed&&!otraSec&&v._h===h&&!!v.firstElementChild;if(!igual){keepX(v,()=>{v.innerHTML=h;},changed);v._h=h;syncTopSeg(v);if(S.tab==='entrenar')restoEx($('#exres'),filaEx,false);}}
   catch(err){v._h=null;console.error(err);S.lastErr=String(err&&err.message||err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, contanos qué estabas haciendo.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="contactOpen" data-v="bug">Reportar</button><button class="btn pri" data-a="reload">Recargar</button></div><button class="btn line wide" style="margin-top:8px" data-a="export">Bajar una copia de mis datos</button></div>';}
   revealSoon(v);
-  if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);Mov.entra(v,0);countUp(v);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
+  if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);if(!(S.tab==='perfil'&&Mov.desdeFoto()))Mov.entra(v,0);countUp(v);Mov.dibuja(v,'view',true);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
   /* otra sección de la misma pantalla (Rutinas y Ejercicios, las de Nivel): entra desde el lado hacia donde se fue. Si es la misma, se corre lo que cambió */
-  if(otraSec){const nv=S.tab==='niveles',l=nv?[...document.querySelectorAll('.nv-seg button')].map(b=>'niveles/'+b.dataset.v):['entrenar/rut','entrenar/ej'],dr=l.indexOf(sec)<l.indexOf(sec0)?-1:1;v.classList.remove('enter');Mov.sale(piso,dr);Mov.entra(v,dr);countUp(v);Mov.marcas(antes&&antes.s);}
-  else if(!changed&&!igual)Mov.despues(v,antes);S.lastSec=sec;
+  if(otraSec){const nv=S.tab==='niveles',l=nv?[...document.querySelectorAll('.nv-seg button')].map(b=>'niveles/'+b.dataset.v):['entrenar/rut','entrenar/ej'],dr=l.indexOf(sec)<l.indexOf(sec0)?-1:1;v.classList.remove('enter');Mov.sale(piso,dr);Mov.entra(v,dr);countUp(v);Mov.dibuja(v,'view',true);Mov.marcas(antes&&antes.s);}
+  else if(!changed&&!igual){Mov.despues(v,antes);Mov.dibuja(v,'view',false);}S.lastSec=sec;
   }
   applyTheme();ajustaAlto();applyPrefs();renderModal();renderSess();renderPicker();renderPill();renderRest();syncLayers();
   /* el fondo toma el color de tu rango general */
@@ -1070,8 +1070,10 @@ const DLISTS={
     if(lp){clearTimeout(lp.t);lp=null;}
     /* el toque que suelta el dedo no puede activar lo que quedó abajo */
     if(lpFired){lpFired=false;S.layT=performance.now();}
-    if(L){const{from,to,items,list,el}=L,name=list.dataset.dl;L=null;items.forEach(x=>x.style.transform='');el.classList.remove('dragging');list.classList.remove('dragging');
-      if(to!==from&&DLISTS[name]){DLISTS[name](from,to);buzz(10);}}
+    if(L){const{from,to,items,list,el}=L,name=list.dataset.dl;L=null;el.classList.remove('dragging');list.classList.remove('dragging');items.forEach(x=>{const t=getComputedStyle(x).transform;x.style.transition='none';if(t&&t!=='none')x.style.transform=t;});
+      /* se redibuja con todo donde lo dejó el dedo: el movimiento sale de ahí y no del lugar viejo */
+      if(to!==from&&DLISTS[name]){DLISTS[name](from,to);buzz(10);}
+      items.forEach(x=>{if(x===el)Mov.vuelveA(x);else x.style.transform='';x.style.transition='';});}
     if(W){const w=W;W=null;if(!w.on)return;w.g.remove();w.c.classList.remove('ghosted');document.querySelectorAll('.wkp-d.over').forEach(x=>x.classList.remove('over'));S.layT=performance.now();
       if(w.day){const[id,from]=w.c.dataset.wkr.split('|');S.wkSel=null;wkMove(id,+from,+w.day.dataset.wkday);}}
   };
@@ -1094,7 +1096,7 @@ const histDepth=()=>openLayers()+(S.tab!=='inicio'?1:0);
 const DRAFT_T=['routine','logedit','gen','excreate','comp','import','login','delacc'];
 const isDraft=w=>{const m=w==='m2'?S.m2:S.modal;return !!m&&(DRAFT_T.includes(m.t)||(m.t==='mark'&&m.d.step==='form')||(m.t==='food'&&['new','quick'].includes(m.d.step)));};
 function syncLayers(){if(layerQ)return;layerQ=true;queueMicrotask(()=>{layerQ=false;
-  lockScroll(openLayers()>0);
+  lockScroll(openLayers()>0);Mov.fondo(openLayers()>0&&!(S.modal&&S.modal.t==='cmd'));
   keepAwake(!!db.active);
   /* history.go tarda: si mientras tanto se suma un paso (cerrar una ventana y tocar una pestaña enseguida) los dos se cruzan y
      el "volver" se pasa de largo y sale de la app. Se espera a que llegue y recién ahí se acomoda lo que falte */

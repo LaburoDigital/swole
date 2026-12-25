@@ -107,7 +107,7 @@ const ACTIONS={
   cmdOpen(){S.modal={t:'cmd',q:'',i:0};render();setTimeout(()=>{const i=$('#cmdQ');if(i)i.focus();},60);},
   cmdGo(v){cmdRun(+v);},
   etab(v){S.etab=v;scArriba();render();},
-  theme(){db.settings.theme=effTheme()==='dark'?'light':'dark';save();applyTheme();},
+  theme(){db.settings.theme=effTheme()==='dark'?'light':'dark';save();Mov.tema(()=>{applyTheme();if(S.tab==='perfil')render();});},
   profile(){goTab('perfil');render();},
   pfSex(v){pfD().sex=v;render();},
   pfGoal(v){pfD().goal=v;render();},

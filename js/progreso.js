@@ -550,7 +550,7 @@ async function shrinkPhoto(file){
   return new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
 }
 function photoGrid(){
-  if(!photoCache)return '<p class="mut sm-t">Cargando…</p>';
+  if(!photoCache)return esqHTML(3,'fotos');
   if(!photoCache.length)return '<p class="mut sm-t">Todavía no hay fotos. Sacate una de frente y otra de costado, con la misma luz cada vez.</p>';
   return '<div class="pgrid">'+photoCache.slice().reverse().map(p=>'<button class="ph" data-a="photoView" data-v="'+p.id+'"><img src="'+photoURLs[p.id]+'" alt="Foto de progreso del '+esc(longDate(p.date))+'"><span>'+esc(shortDate(parseK(p.date).getTime()))+'</span></button>').join('')+'</div>'+
    (photoCache.length>1?'<button class="btn wide" style="margin-top:10px" data-a="photoCompare">'+ic('swap',16)+' Comparar antes y después</button>':'');
@@ -808,7 +808,7 @@ function friendsHTML(m){
   const rin=sv?(sv.req||[]).filter(r=>r.dir==='in'):[],cinv=sv?(sv.comps||[]).filter(c=>{const me=(c.swole_comp_member||[]).find(x=>sv.me&&x.user_id===sv.me.user_id);return me&&!me.joined&&c.end_day>=today();}):[];
   const dot=n=>n?' <span class="soc-dot">'+n+'</span>':'';
   const tabs='<div class="seg soc-tabs">'+[['rank','Ranking',0],['comp','Torneos',cinv.length],['feed','Novedades',0],['list','Amigos',rin.length]].map(([k,n,c])=>'<button class="'+(tab===k?'on':'')+'" data-a="socTab" data-v="'+k+'">'+n+dot(c)+'</button>').join('')+'</div>';
-  if(!sv)return head+tabs+'<p class="mut tc" style="padding:30px 0">Cargando…</p>';
+  if(!sv)return head+tabs+esqHTML(4);
   const teen=isTeen()?'<p class="soc-teen">'+ic('info',16)+'<span>Aceptá solo a gente que conocés en persona. Si alguien te molesta, bloquealo o denuncialo: no se entera.</span></p>':'';
   const reqBox=rin.length&&tab!=='list'?'<button class="soc-alert" data-a="socTab" data-v="list">'+ic('user',18)+'<span class="grow"><b>'+(rin.length===1?esc(rin[0].nick)+' quiere ser tu amigo':rin.length+' solicitudes de amistad')+'</b><small>Tocá para responder</small></span>'+ic('right',16)+'</button>':'';
   const nf0=!sv.friends.length?'<div class="card empty" style="margin:0">'+ic('user',30)+'<b>Todavía no tenés amigos en Swole</b>Pasales tu código o tocá Invitar para mandarles el link.</div>':'';
@@ -1002,10 +1002,10 @@ function reportHTML(d){
    (isTeen()&&!other?'<p class="mut sm-t">Si te sentís en peligro, contáselo ya a un adulto de confianza. Si es urgente, llamá a la emergencia de tu país.</p>':'')+
    (d.bug?'<p class="mut sm-t">Se agrega solo: '+esc(diagTxt())+'. Nada de tus entrenos ni de tus datos.</p>':'')+
    (sin?'<p class="mut sm-t">Sin cuenta no nos llega desde acá: compartilo con quien te pasó Swole, o entrá y mandalo directo.</p>':'')+
-   '<button class="btn pri wide" data-a="'+(sin?'reportShare':'reportGo')+'"'+(d.busy?' disabled':'')+'>'+(sin?ic('share',16)+' Compartir el reporte':d.busy?'Mandando…':'Mandar')+'</button>'+(sin?'<button class="btn line wide" data-a="loginOpen">Entrar con mi cuenta</button>':'');
+   '<button class="btn pri wide" data-a="'+(sin?'reportShare':'reportGo')+'"'+(d.busy?' disabled aria-busy="true"':'')+'>'+(sin?ic('share',16)+' Compartir el reporte':d.busy?'Mandando…':'Mandar')+'</button>'+(sin?'<button class="btn line wide" data-a="loginOpen">Entrar con mi cuenta</button>':'');
 }
 function blockedHTML(m){
-  if(!m.list)return '<p class="mut tc" style="padding:24px 0">Cargando…</p>';
+  if(!m.list)return esqHTML(3);
   return m.list.length?'<div class="lb">'+m.list.map(r=>'<div class="lb-r"><span class="grow"><b>'+esc(r.nick)+'</b><small class="mut">Bloqueado '+dayAgo(String(r.created_at).slice(0,10))+'</small></span><button class="btn sm line" data-a="unblock" data-v="'+r.user_id+'">Desbloquear</button></div>').join('')+'</div><p class="mut sm-t" style="margin-top:8px">Desbloquear no los vuelve amigos: tendrían que agregarse de nuevo.</p>'
    :'<div class="card empty" style="margin:0">'+ic('flag',30)+'<b>No bloqueaste a nadie</b>Si alguien te molesta, tocá la bandera al lado de su nombre.</div>';
 }

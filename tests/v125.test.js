@@ -81,3 +81,29 @@ test('v125: las tarjetas que crecen existen en la pantalla que las abre', () => 
   const m = lee('movimiento.js').match(/SUBE=\{([^}]+)\}/)[1], todo = ['pantallas.js', 'entreno.js', 'extras.js'].map(lee).join('');
   for (const [, a] of m.matchAll(/(\w+):'/g)) assert.ok(todo.includes('data-a="' + a + '"'), a);
 });
+
+/* la segunda mitad del motor: lo que se dibuja, los esqueletos, las páginas y las escenas */
+test('v125: lo que espera para dibujarse nunca queda invisible con «Menos animaciones» ni con «Reducir movimiento»', () => {
+  for (const [r, c] of [[true, false], [false, true]]) {
+    const M = conAjuste(r, c), cl = [], n = Object.assign(pieza([]), { classList: { add: x => cl.push(x), remove() {} } });
+    M.dibuja({ querySelectorAll: () => [n] }, 'view', true); assert.deepEqual(cl, []);
+  }
+  assert.match(lee('movimiento.js'), /!IO\|\|nada\(\)\|\|poco\(\)\|\|carga\(\)/, 'sin IntersectionObserver tampoco se esconde');
+});
+
+test('v125: mientras algo se baja hay un esqueleto, no la palabra «Cargando…»', () => {
+  assert.doesNotMatch(lee('progreso.js'), /Cargando…<\/p>/);
+  const h = appConPerfil().g('esqHTML')(4); assert.equal((h.match(/<i>/g) || []).length, 4); assert.match(h, /role="status" aria-label="Cargando"/);
+  assert.match(css, /\.esq i::after/);
+});
+
+test('v125: el mes, el día y el ejercicio llevan su número para saber de qué lado entran', () => {
+  const { g } = appConPerfil(), n = m => +g('monthGrid')(new Date(...m), () => '').match(/data-pasa="mes:(\d+)"/)[1];
+  assert.equal(n([2027, 0, 1]) - n([2026, 11, 1]), 1, 'diciembre y enero son vecinos');
+  assert.match(lee('datos.js'), /data-pasa="dia:/); assert.match(lee('pantallas.js'), /data-pasa="serie:/);
+});
+
+test('v125: el tema cambia siempre, aunque no se pueda animar, y los aros no se vuelven a dibujar en cada cambio', () => {
+  let n = 0; for (const [r, c] of [[false, false], [true, false], [false, true]]) conAjuste(r, c).tema(() => { n++; }); assert.equal(n, 3);
+  assert.doesNotMatch(css, /ringIn/); assert.match(lee('movimiento.js'), /d\.theme=db\.settings\.theme/);
+});

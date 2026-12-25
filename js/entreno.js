@@ -303,6 +303,8 @@ const frCount=()=>S.social?S.social.friends.length:(db.settings.frCount||0);
 function applyTheme(){const t=db.settings.theme;if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const b=$('#themeBtn');if(b)b.innerHTML=ic(effTheme()==='dark'?'sun':'moon');}
 
 /* ============ Piezas reutilizables ============ */
+/* mientras algo se baja: la forma de lo que viene, en el lugar donde va a quedar */
+function esqHTML(n,c){return '<div class="esq'+(c?' '+c:'')+'" role="status" aria-label="Cargando">'+'<i><u></u><b></b><s></s></i>'.repeat(n||3)+'</div>';}
 function miniMap(I){return '<div class="mini">'+bodyMap(I)+'</div>';}
 function chipsMus(ex){return ex.p.map(k=>'<span class="chip on">'+MUSC[k]+'</span>').join('')+ex.s.map(k=>'<span class="chip">'+MUSC[k]+'</span>').join('');}
 function exRow(ex,act,extra){
@@ -404,7 +406,7 @@ function exResults(){const l=filterEx(S.q,S.grp);return l.length?listaEx(l,filaE
 /* ============ Vista: Calendario ============ */
 function monthGrid(m,cell){
   const y=m.getFullYear(),mo=m.getMonth(),off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
-  let h='<div class="mgrid">'+['L','M','M','J','V','S','D'].map(d=>'<span class="dow">'+d+'</span>').join('');
+  let h='<div class="mgrid" data-pasa="mes:'+(y*12+mo)+'">'+['L','M','M','J','V','S','D'].map(d=>'<span class="dow">'+d+'</span>').join('');
   for(let i=0;i<off;i++)h+='<span></span>';
   for(let d=1;d<=n;d++)h+=cell(dkey(new Date(y,mo,d)),d);
   return h+'</div>';
