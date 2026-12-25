@@ -397,7 +397,7 @@ function filterEx(q,g){
 const EX_1=14;
 function listaEx(l,fila){return l.slice(0,EX_1).map(fila).join('')+(l.length>EX_1?'<i class="ex-resto" data-resto="'+l.slice(EX_1).map(e=>e.id).join(' ')+'" hidden></i>':'');}
 function restoEx(cont,fila,ya){const m=cont&&cont.querySelector&&cont.querySelector('.ex-resto');if(!m||!m.dataset||!m.isConnected)return;clearTimeout(cont._rs);
-  const ids=String(m.dataset.resto).split(' '),n=ya?ids.length:24,h=ids.slice(0,n).map(exById).filter(Boolean).map(fila).join('');
+  const ids=String(m.dataset.resto).split(' '),n=ya?ids.length:12,h=ids.slice(0,n).map(exById).filter(Boolean).map(fila).join('');
   const sigue=()=>{if(!m.isConnected)return;m.insertAdjacentHTML('beforebegin',h);if(ids.length>n){m.dataset.resto=ids.slice(n).join(' ');restoEx(cont,fila,false);}else m.remove();};
   if(ya)sigue();else cont._rs=setTimeout(sigue,m._ya?30:480);m._ya=1;}
 const filaEx=e=>exRow(e);

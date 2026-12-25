@@ -63,7 +63,7 @@ test('temblor (estructura): la cabecera es un bloque arriba con el segmento aden
   /* después de cada render el segmento de Entrenar o de Nivel pasa al bloque de cabecera */
   const pant = JS.find(([f]) => f === 'js/pantallas.js')[1];
   assert.match(pant, /function syncTopSeg\(v\)\{[^]*?querySelector\('\.zone-seg,\.nv-seg'\)[^]*?appendChild\(seg\)/);
-  assert.match(pant, /const h=VIEWS\[S\.tab\]\(\);[^\n]*?v\.innerHTML=h;\},changed\);v\._h=h;syncTopSeg\(v\);/);
+  assert.match(pant, /const h=VIEWS\[S\.tab\]\(\)[^\n]*?v\.innerHTML=h;\},changed\);v\._h=hh;syncTopSeg\(v\);/);
 });
 
 function app() {

@@ -1,5 +1,5 @@
 # Swole: dónde quedó
-Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
+Actualizado el 25/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
 - **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026).
@@ -12,6 +12,11 @@ Actualizado el 24/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 - **La barra del entreno:** un disco por ejercicio arriba del entreno (`barraHTML`, `barraPone`, `barraEntreno`). El nodo se conserva entre dibujos.
 - **La barra de abajo** ya no se rearma en cada toque (`navPone`).
 - **Arreglado:** cerrar una ventana y tocar una pestaña enseguida podía sacar de la app en Safari (`syncLayers` espera al "volver" anterior).
+- **El motor (`js/movimiento.js`, `Mov`):** todo pasa por ahí. Las ventanas crecen desde lo tocado y vuelven a eso; las listas se corren cuando algo entra o sale; las pantallas entran en fila; gráficos, aros y barras se trazan cuando llegan a la vista, una vez por visita; con una ventana encima, lo de atrás se aleja; el tema cambia con un círculo desde el botón; Perfil se abre desde la foto; el logo de la carga viaja hasta el encabezado; mientras algo se baja hay un esqueleto (`esqHTML`).
+- **Para usarlo:** `data-k` identifica lo que se corre, `data-n` un número que gira, `data-pasa="nombre:número"` lo que pasa de página (mes, día, serie). Ojo: con una ventana abierta `#app` está achicado, así que se mide con `Mov.recta`, no con `getBoundingClientRect`.
+- **Por qué en el iPhone se veía menos:** un toque corto no llegaba a hundir el botón, cada toque redibujaba 154 ejercicios (ahora salen por tandas) y "Reducir movimiento" apagaba todo (ahora deja fundidos y Perfil lo avisa).
+- **Sin View Transitions:** en el iPhone instalado rompían la barra (v109). Lo controla `tests/temblor.test.js`.
+- **No se anima a propósito:** ±kg, ±repeticiones y el buscador, porque se usan cientos de veces.
 - La escena de subida de rango se adelanta con un toque; la pantalla de carga dura 0,7 s.
 
 ## Qué trae la v124 (niveles, ejercicios y árbol)

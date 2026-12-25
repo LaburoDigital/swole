@@ -2161,3 +2161,5 @@ body.scrolled .cab{border-bottom-color:transparent;box-shadow:0 10px 18px -14px 
 /* el tema nuevo se abre en un círculo; el logo de la carga viaja hasta su lugar */
 .tema-c{position:fixed;inset:0;z-index:999;pointer-events:none}
 #splash.vuela{opacity:1;transform:none;transition:none}
+/* listas largas: las filas que no se ven no se calculan (abrir una ventana encima costaba 90 ms de más) */
+.exgrid>.ex{content-visibility:auto;contain-intrinsic-size:auto 59px}

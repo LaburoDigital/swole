@@ -1006,15 +1006,15 @@ function render0(){
      queda marcada y se rearma cuando el entreno se cierra o termina */
   if(db.active&&S.sessOpen&&!changed&&S.viewOk){S.viewDirty=true;}
   else{S.viewDirty=false;S.viewOk=true;
-  const rt=S.tab==='entrenar'?S.rtab:'',sec=S.tab+'/'+(S.tab==='niveles'?S.ntab||'res':rt),sec0=S.lastSec,otraSec=!changed&&sec0!==sec,antes=changed?null:Mov.antes(v),piso=otraSec?Mov.piso(v):null;
+  const rt=S.tab==='entrenar'?S.rtab:'',sec=S.tab+'/'+(S.tab==='niveles'?S.ntab||'res':rt),sec0=S.lastSec,otraSec=!changed&&sec0!==sec,segs=otraSec?Mov.segs():null,piso=otraSec?Mov.piso(v):null;let antes=null;
   /* si la pantalla de atrás quedó igual (abrir o cerrar una ventana), no se vuelve a armar: era lo que más frenaba cada toque */
   let igual=false;
-  try{const h=VIEWS[S.tab]();igual=!changed&&!otraSec&&v._h===h&&!!v.firstElementChild;if(!igual){keepX(v,()=>{v.innerHTML=h;},changed);v._h=h;syncTopSeg(v);if(S.tab==='entrenar')restoEx($('#exres'),filaEx,false);}}
+  try{/* las insignias numeran sus degradés en cada dibujo: ese número no cuenta como cambio */const h=VIEWS[S.tab](),hh=h.replace(/\b(b[ms]x)\d+/g,'$1');igual=!changed&&!otraSec&&v._h===hh&&!!v.firstElementChild;if(!igual){if(!changed&&!otraSec)antes=Mov.antes(v);keepX(v,()=>{v.innerHTML=h;},changed);v._h=hh;syncTopSeg(v);if(S.tab==='entrenar')restoEx($('#exres'),filaEx,false);}}
   catch(err){v._h=null;console.error(err);S.lastErr=String(err&&err.message||err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, contanos qué estabas haciendo.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="contactOpen" data-v="bug">Reportar</button><button class="btn pri" data-a="reload">Recargar</button></div><button class="btn line wide" style="margin-top:8px" data-a="export">Bajar una copia de mis datos</button></div>';}
   revealSoon(v);
   if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);if(!(S.tab==='perfil'&&Mov.desdeFoto()))Mov.entra(v,0);countUp(v);Mov.dibuja(v,'view',true);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
   /* otra sección de la misma pantalla (Rutinas y Ejercicios, las de Nivel): entra desde el lado hacia donde se fue. Si es la misma, se corre lo que cambió */
-  if(otraSec){const nv=S.tab==='niveles',l=nv?[...document.querySelectorAll('.nv-seg button')].map(b=>'niveles/'+b.dataset.v):['entrenar/rut','entrenar/ej'],dr=l.indexOf(sec)<l.indexOf(sec0)?-1:1;v.classList.remove('enter');Mov.sale(piso,dr);Mov.entra(v,dr);countUp(v);Mov.dibuja(v,'view',true);Mov.marcas(antes&&antes.s);}
+  if(otraSec){const nv=S.tab==='niveles',l=nv?[...document.querySelectorAll('.nv-seg button')].map(b=>'niveles/'+b.dataset.v):['entrenar/rut','entrenar/ej'],dr=l.indexOf(sec)<l.indexOf(sec0)?-1:1;v.classList.remove('enter');Mov.sale(piso,dr);Mov.entra(v,dr);countUp(v);Mov.dibuja(v,'view',true);Mov.marcas(segs);}
   else if(!changed&&!igual){Mov.despues(v,antes);Mov.dibuja(v,'view',false);}S.lastSec=sec;
   }
   applyTheme();ajustaAlto();applyPrefs();renderModal();renderSess();renderPicker();renderPill();renderRest();syncLayers();

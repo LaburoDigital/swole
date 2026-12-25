@@ -107,3 +107,9 @@ test('v125: el tema cambia siempre, aunque no se pueda animar, y los aros no se 
   let n = 0; for (const [r, c] of [[false, false], [true, false], [false, true]]) conAjuste(r, c).tema(() => { n++; }); assert.equal(n, 3);
   assert.doesNotMatch(css, /ringIn/); assert.match(lee('movimiento.js'), /d\.theme=db\.settings\.theme/);
 });
+
+test('v125: abrir una ventana no rearma la pantalla de atrás: dos dibujos iguales se reconocen aunque cambie el número de la insignia', () => {
+  const V = appConPerfil().g('VIEWS'), n = h => h.replace(/\b(b[ms]x)\d+/g, '$1');
+  for (const t of ['inicio', 'entrenar', 'niveles', 'nutri', 'perfil']) assert.equal(n(V[t]()), n(V[t]()), t);
+  assert.ok(lee('pantallas.js').includes("hh=h.replace(/\\b(b[ms]x)\\d+/g,'$1')"));
+});

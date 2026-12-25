@@ -115,8 +115,8 @@ const Mov=(()=>{
   /* las tarjetas sueltas de cada pantalla también se reconocen entre un dibujo y otro: por su clase propia o por su título */
   function nombra(root){if(root.id!=='view')return;const q={};root.querySelectorAll('.home-l>*,.home-r>*,.subview>*,:scope>*').forEach(x=>{if(x.dataset.k||x.matches('.home,.home-l,.home-r,.subview,.pg,.pg-cab,.seg,.field,.scroll-x,.ex-resto,#exres'))return;
       const c=[...x.classList].filter(y=>!/^(card|rv|in|row|lleno|por-dib|empty)$/.test(y))[0],pa=x.querySelector('[data-pasa]'),t=pa?pa.dataset.pasa.split(':')[0]:c||((x.querySelector('h3,b')||x).textContent||'').slice(0,28);x.dataset.k='t'+t+(q[t]=(q[t]||0)+1);});}
-  function cosas(root){nombra(root);const m=new Map(),vh=innerHeight;
-    root.querySelectorAll('[data-k]').forEach(n=>{if(n.closest('.leaving'))return;const r=recta(n);if(r.height&&r.bottom>-vh*.5&&r.top<vh*1.5){const p=n.parentElement.closest('[data-k]');m.set((p?p.dataset.k+'>':'')+n.dataset.k,{n,r,p});}});
+  function cosas(root){nombra(root);const m=new Map(),vh=innerHeight;let fin=null;/* de una lista larga se mide solo lo que está cerca */
+    root.querySelectorAll('[data-k]').forEach(n=>{if(n.parentElement===fin||n.closest('.leaving'))return;const r=recta(n);if(r.top>=vh*1.5)fin=n.parentElement;else if(r.height&&r.bottom>-vh*.5){const p=n.parentElement.closest('[data-k]');m.set((p?p.dataset.k+'>':'')+n.dataset.k,{n,r,p});}});
     /* lo que viene después de la lista (botones, notas) también se corre */
     root.querySelectorAll('.mbody,.subview,.sess-in,.entry').forEach(c=>{const h=[...c.children];let u=-1;h.forEach((x,i)=>{if(x.matches('[data-k]')||x.querySelector('[data-k]'))u=i;});if(u<0)return;
       const pk=c.closest('[data-k]');h.slice(u+1).forEach((x,i,l)=>{if(x.matches('.stick,.sess-fin'))return;const r=recta(x);if(r.height&&r.top<vh*1.5)m.set((pk?pk.dataset.k:c.className)+'/'+(l.length-i),{n:x,r,p:pk});});});
@@ -165,7 +165,7 @@ const Mov=(()=>{
     if(!a||!n.closest||performance.now()>hz&&!raiz.classList.contains('hondo')||!n.closest('#app'))return r;
     let z=1;try{z=new DOMMatrixReadOnly(getComputedStyle(a).transform).a||1;}catch(e){}if(z===1)return r;
     const cx=a.offsetWidth/2,cy=a.offsetHeight/2,x=cx+(r.left-cx)/z,y=cy+(r.top-cy)/z,w=r.width/z,h=r.height/z;return{left:x,top:y,width:w,height:h,right:x+w,bottom:y+h};}
-  function fondo(on){on=!!on&&!nada()&&!poco()&&innerWidth<900;if(raiz.classList.contains('hondo')===on)return;hz=performance.now()+600;raiz.classList.toggle('hondo',on);}
+  function fondo(on){if(raiz.classList.contains('hondo')===!!on)return;on=!!on&&!nada()&&!poco();if(raiz.classList.contains('hondo')===on)return;hz=performance.now()+600;raiz.classList.toggle('hondo',on);}
 
   /* ---- 9. lo que se dibuja: gráficos, aros, barras y el mapa de músculos se trazan cuando llegan a la pantalla, una sola vez por visita ---- */
   const DIB=new Set(),IO=('IntersectionObserver' in window)?new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;IO.unobserve(e.target);const f=e.target._dib;e.target._dib=null;if(f)f();}),{rootMargin:'0px 0px -6% 0px'}):null;
@@ -237,5 +237,5 @@ const Mov=(()=>{
   /* al soltar algo arrastrado va a su lugar desde donde quedó el dedo */
   const vuelveA=el=>{const t=el.style.transform;el.style.transform='';if(t&&!nada()&&!poco())anima(el,[{transform:t},{transform:'none'}],260,'sheet');};
   const salta=el=>{if(!nada()&&!poco()&&!carga())anima(el,[esc_(.7),esc_(1)],360,'salto');};
-  return{piso,sale,abre,cierra,guarda,detras,relevo,entra,paso,antes,despues,cambia,marcas,id,falta,poco,nada,recta,fondo,dibuja,flota,tema,desdeFoto,arranca,vuelveA,salta};
+  return{piso,sale,abre,cierra,guarda,detras,relevo,entra,paso,antes,despues,cambia,marcas,segs,id,falta,poco,nada,recta,fondo,dibuja,flota,tema,desdeFoto,arranca,vuelveA,salta};
 })();

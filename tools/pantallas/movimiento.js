@@ -56,4 +56,4 @@ const C=[
     const q=await b.newPage({viewport:{width:T.length*(w*.5+6),height:h*.5+4}});await q.setContent('<body style="margin:0;display:flex;gap:6px;background:#f0f">'+cuadros.map(x=>'<img style="height:'+h*.5+'px" src="data:image/png;base64,'+x+'">').join(''));await q.waitForTimeout(150);await q.screenshot({path:path.join(out,n+'.png')});await q.close();
    }catch(e){mal.push(n+': '+e.message.split('\n')[0]);}
    p.errs.forEach(e=>mal.push(n+': '+e));await p.context().close();}};
- await Promise.all(Array.from({length:6},uno));console.log(mal.length?mal.join('\n'):'sin errores');await b.close();s.close();process.exit(mal.length?1:0);})();
+ await Promise.all(Array.from({length:4},uno));console.log(mal.length?mal.join('\n'):'sin errores');await b.close();s.close();process.exit(mal.length?1:0);})();
