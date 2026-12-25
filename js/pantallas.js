@@ -415,7 +415,7 @@ function entryHTML(en,i){
   const prev=ls?'<p class="mut sm-t" style="margin-top:6px">Última vez: '+ls.map(s=>setTxt(ex,s)).join(', ')+'</p>':'';
   const ssPrev=i>0&&db.active.entries[i-1].ss,ssNext=en.ss&&i<n-1;
   const aj=en.sets.findIndex(s=>!s.done),inc=kgStep(ex);
-  const rows=en.sets.map((s,j)=>'<div class="set'+(s.done?' done':'')+(s.w?' warm':'')+(S.justDone===i+':'+j?' just':'')+'">'+
+  const rows=en.sets.map((s,j)=>'<div data-k="'+Mov.id(s)+'" class="set'+(s.done?' done':'')+(s.w?' warm':'')+(S.justDone===i+':'+j?' just':'')+'">'+
     '<button class="sn" data-a="setW" data-e="'+i+'" data-s="'+j+'" aria-pressed="'+!!s.w+'" aria-label="'+(s.w?'Serie de calentamiento: tocá para hacerla efectiva':'Marcar serie '+(j+1)+' como calentamiento')+'">'+(s.w?'C':(j+1-en.sets.slice(0,j).filter(x=>x.w).length))+'</button>'+
     (ex.time?'<span></span>':'<label><input class="num" type="number" inputmode="decimal" step="0.5" min="0" value="'+esc(s.kg)+'" data-i="set" data-e="'+i+'" data-s="'+j+'" data-f="kg" aria-label="Peso de la serie '+(j+1)+'"><small>'+kgLbl(ex)+'</small></label>')+
     '<label><input class="num" type="number" inputmode="numeric" min="0" value="'+esc(s.reps)+'" data-i="set" data-e="'+i+'" data-s="'+j+'" data-f="reps" aria-label="Repeticiones de la serie '+(j+1)+'"><small>'+(ex.time?'segundos':'reps')+'</small></label>'+
@@ -423,7 +423,7 @@ function entryHTML(en,i){
     (S.rirAsk===i+':'+j&&s.done&&!s.w?'<div class="rir"><span>¿Cuántas más podías?</span>'+[0,1,2,3].map(v=>'<button data-a="rirSet" data-e="'+i+'" data-s="'+j+'" data-v="'+v+'">'+(v===3?'3+':v)+'</button>').join('')+'</div>':'')+
     (j===aj?'<div class="stepr">'+(ex.time?'':'<button data-a="stepKg" data-e="'+i+'" data-s="'+j+'" data-v="-'+inc+'">−'+num(inc,2)+' kg</button><button data-a="stepKg" data-e="'+i+'" data-s="'+j+'" data-v="'+inc+'">+'+num(inc,2)+' kg</button><i></i>')+
       '<button data-a="stepRep" data-e="'+i+'" data-s="'+j+'" data-v="-'+(ex.time?5:1)+'">−'+(ex.time?'5 s':'1')+'</button><button data-a="stepRep" data-e="'+i+'" data-s="'+j+'" data-v="'+(ex.time?5:1)+'">+'+(ex.time?'5 s':'1 rep')+'</button></div>'+quickSet(en,ex,i,j):'')).join('');
-  return (ssNext&&!ssPrev?'<p class="ss-tag">'+ic('swap',14)+' Superserie</p>':'')+'<div class="card entry'+(ssNext?' ss-a':'')+(ssPrev?' ss-b':'')+'" data-di="'+i+'" data-lp="'+i+'"><div class="row"><span class="dh" role="button" aria-label="Arrastrar '+esc(ex.n)+' para cambiarlo de lugar">'+ic('list',18)+'</span>'+miniMap(mapOf(ex)).replace('mini','mini" style="width:52px')+'<button class="grow" style="text-align:left" data-a="exInfo" data-v="'+ex.id+'"><h3 style="font-size:17px">'+esc(ex.n)+'</h3><span class="mut sm-t">'+esc(ex.eq)+'</span></button>'+
+  return (ssNext&&!ssPrev?'<p class="ss-tag">'+ic('swap',14)+' Superserie</p>':'')+'<div class="card entry'+(ssNext?' ss-a':'')+(ssPrev?' ss-b':'')+'" data-k="'+Mov.id(en)+'" data-di="'+i+'" data-lp="'+i+'"><div class="row"><span class="dh" role="button" aria-label="Arrastrar '+esc(ex.n)+' para cambiarlo de lugar">'+ic('list',18)+'</span>'+miniMap(mapOf(ex)).replace('mini','mini" style="width:52px')+'<button class="grow" style="text-align:left" data-a="exInfo" data-v="'+ex.id+'"><h3 style="font-size:17px">'+esc(ex.n)+'</h3><span class="mut sm-t">'+esc(ex.eq)+'</span></button>'+
    /* en celulares (≤440 px) los 3 íconos se juntan en "Más opciones" para que el nombre del ejercicio tenga lugar */
    '<button class="ib flat ex-x" data-a="replEx" data-e="'+i+'" aria-label="Cambiar por otro ejercicio">'+ic('swap',18)+'</button>'+
    (i<n-1?'<button class="ib flat ex-x'+(en.ss?' on-ss':'')+'" data-a="ssTog" data-e="'+i+'" aria-pressed="'+!!en.ss+'" aria-label="Superserie con el siguiente">'+ic('link',18)+'</button>':'')+
@@ -665,7 +665,7 @@ function routineHTML(d){
    '<div class="field"><span>Días fijos (opcional)</span><div class="chips">'+days.map(x=>'<button class="chip '+(d.days.includes(x)?'on':'')+'" data-a="rDay" data-v="'+x+'" aria-pressed="'+d.days.includes(x)+'">'+DIAS3[x]+'</button>').join('')+'</div></div>'+
    '<div class="field"><span>Ejercicios</span></div>'+
    (d.items.length?'<div class="dlist" data-dl="rt" data-noswipe>'+d.items.map((it,i)=>{const ex=exById(it.ex);if(!ex)return '';
-     return '<div class="card ritem" data-di="'+i+'" style="margin:0;padding:12px"><div class="row"><span class="dh" role="button" aria-label="Arrastrar '+esc(ex.n)+' para cambiarlo de lugar">'+ic('list',18)+'</span>'+miniMap(mapOf(ex)).replace('mini','mini" style="width:44px')+'<b class="grow" style="font-size:15px">'+esc(ex.n)+'</b>'+
+     return '<div class="card ritem" data-k="'+Mov.id(it)+'" data-di="'+i+'" style="margin:0;padding:12px"><div class="row"><span class="dh" role="button" aria-label="Arrastrar '+esc(ex.n)+' para cambiarlo de lugar">'+ic('list',18)+'</span>'+miniMap(mapOf(ex)).replace('mini','mini" style="width:44px')+'<b class="grow" style="font-size:15px">'+esc(ex.n)+'</b>'+
       '<button class="ib flat" data-a="rSwap" data-v="'+i+'" aria-label="Cambiar '+esc(ex.n)+' por otro">'+ic('swap',18)+'</button><button class="ib flat" data-a="rUp" data-v="'+i+'" aria-label="Subir"'+(i?'':' disabled')+'>'+ic('up',18)+'</button><button class="ib flat" data-a="rDel" data-v="'+i+'" aria-label="Quitar">'+ic('x',18)+'</button></div>'+
       '<div class="g2" style="margin-top:10px"><label class="field">Series<input type="number" inputmode="numeric" min="1" max="12" value="'+it.sets+'" data-i="item" data-e="'+i+'" data-f="sets"></label><label class="field">'+(ex.time?'Segundos':'Repeticiones')+'<input type="number" inputmode="numeric" min="1" max="200" value="'+it.reps+'" data-i="item" data-e="'+i+'" data-f="reps"></label></div></div>';}).join('')+'</div>':'<p class="mut sm-t">Todavía no agregaste ejercicios.</p>')+
    '<button class="btn wide" data-a="pickEx" data-v="routine">'+ic('plus',18)+' Agregar ejercicio</button>'+
@@ -849,19 +849,27 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPU
    metido debajo del encabezado */
 const hojaId=m=>m?[m.t,m.id||'',m.step!=null?m.step:'',m.d&&typeof m.d==='object'&&m.d.step!=null?m.d.step:''].join('|'):'';
 function renderModal(){syncLayers();
-  const put=(el,m,l2,k)=>{const hid=hojaId(m),misma=el._hid===hid;el._hid=hid;
+  const put=(el,m,l2,k)=>{const hid=hojaId(m),misma=el._hid===hid;el._hid=hid;const vieja=Mov.guarda(el.querySelector(':scope>.mback:not(.leaving)')),antes=misma&&vieja?Mov.antes(el):null,p0=el._paso;el._paso=m&&m.d&&typeof m.d==='object'?m.d.step:null;
     /* al cerrar, la hoja baja y se desvanece antes de irse */
-    if(!m){if(el.querySelector(':scope>.mback')&&!el.querySelector(':scope>.mback.leaving')){S[k]=null;if(S[k+'s']){S[k+'s']='';S.layT=performance.now();}leaveLayer(el,':scope>.mback',()=>!(k==='_mk'?S.modal:S.m2));return;}if(el.querySelector(':scope>.mback.leaving'))return;}
+    if(!m){if(el.querySelector(':scope>.mback')&&!el.querySelector(':scope>.mback.leaving:not(.mov-f)')){S[k]=null;if(S[k+'s']){S[k+'s']='';S.layT=performance.now();}leaveLayer(el,':scope>.mback',()=>!(k==='_mk'?S.modal:S.m2));return;}if(el.querySelector(':scope>.mback.leaving:not(.mov-f)'))return;}
     else clearTimeout(el._lv);
     if(m&&m.d&&typeof m.d==='object'&&(m._s==null||m._ss!==m.d.step)){m._ss=m.d.step;m._s=snapOf(m);}(misma?keepScroll:keepX)(el,()=>{el.innerHTML=m?modalBody(m,l2):'';});const t=m?m.t:null,ke=el.querySelector('[key]'),kk=t?t+'|'+(ke?ke.getAttribute('key'):''):null,prev=S[k]||'';{const dg=el.querySelector('[role=dialog]'),sg=t?t+'|'+(dg?dg.getAttribute('aria-label'):''):'';if(sg!==(S[k+'s']||'')){S[k+'s']=sg;S.layT=performance.now();}}
     /* misma ventana: sin fundido; mismo paso: el contenido no vuelve a animarse */
-    if(t&&prev.split('|')[0]===t)el.querySelectorAll('.mback').forEach(x=>x.classList.add('stay'));if(kk&&prev===kk)el.querySelectorAll('.mback').forEach(x=>x.classList.add('same'));S[k]=kk;};
+    if(t&&prev.split('|')[0]===t)el.querySelectorAll('.mback').forEach(x=>x.classList.add('stay'));if(kk&&prev===kk)el.querySelectorAll('.mback').forEach(x=>x.classList.add('same'));S[k]=kk;
+    /* movimiento (js/movimiento.js): crece desde lo que se tocó; la misma hoja corre lo que cambió; otro paso entra de costado */
+    if(!m)return;const mb=el.querySelector(':scope>.mback'),h=mb&&mb.querySelector(':scope>.msheet');if(!h)return;
+    if(!vieja)Mov.abre(el,h);else if(misma)Mov.despues(el,antes);
+    else if(prev.split('|')[0]===t)Mov.paso(h,typeof p0==='number'&&typeof el._paso==='number'&&el._paso<p0?-1:1);
+    else{const f=Mov.detras(el,vieja);if(f){f.style.background='none';mb.classList.add('stay');setTimeout(()=>f.remove(),450);}Mov.abre(el,h);}};
   put($('#modal'),S.modal,false,'_mk');put($('#modal2'),S.m2,true,'_m2k');
 }
 /* capas que entran y salen con movimiento: solo la primera vez entran (redibujar no repite la animación) y al cerrarse salen antes de borrarse */
 const calmMotion=()=>!!(db.settings&&db.settings.calm)||matchMedia('(prefers-reduced-motion: reduce)').matches;
-function leaveLayer(el,sel,still){const x=el.querySelector(sel);if(!x||calmMotion()){el.innerHTML='';return;}if(x.classList.contains('leaving'))return;x.classList.remove('stay','same');x.classList.add('leaving');clearTimeout(el._lv);el._lv=setTimeout(()=>{if(still())el.innerHTML='';},230);}
-function enterLayer(el,sel,draw){const had=el.querySelector(sel+':not(.leaving)');clearTimeout(el._lv);draw();const x=el.querySelector(sel);if(x&&had)x.classList.add('stay');}
+function leaveLayer(el,sel,still){const x=el.querySelector(sel+':not(.mov-f)');if(!x||Mov.nada()){el.innerHTML='';return;}if(x.classList.contains('leaving'))return;x.classList.remove('stay','same');x.classList.add('leaving');clearTimeout(el._lv);el._lv=setTimeout(()=>{if(still())el.innerHTML='';},230);
+  /* vuelve a la tarjeta o al botón de donde salió. En una microtarea: la pantalla de atrás ya se redibujó y sigue siendo el mismo cuadro */
+  queueMicrotask(()=>{if(!x.isConnected||!still())return;const ms=Mov.cierra(el,x.matches('.mback')?x.querySelector(':scope>.msheet'):x,el.id==='sess'&&!!db.active);
+    if(ms){x.classList.add('mov');clearTimeout(el._lv);el._lv=setTimeout(()=>{if(still())el.innerHTML='';},ms+10);}});}
+function enterLayer(el,sel,draw){const had=el.querySelector(sel+':not(.leaving)');clearTimeout(el._lv);draw();const x=el.querySelector(sel);if(x&&had)x.classList.add('stay');else if(x)Mov.abre(el,x);}
 /* ejercicios dibujados con algo pasajero (la serie recién tildada, la pregunta "¿cuántas más podías?"):
    en el próximo parche se vuelven a dibujar para que no les quede puesto */
 const sessTransient=()=>[S.justDone,S.rirAsk].filter(Boolean).map(k=>+String(k).split(':')[0]);
@@ -879,8 +887,8 @@ function barraPone(b,a){if(!b||!a)return;const l=barraDatos(a),n=l.reduce((t,x)=
 function barraEntreno(el,vieja){const a=db.active,b=el.querySelector('.bl');if(!a||!b)return;let x=b;
   if(vieja&&vieja._f===barraFirma(a)){b.replaceWith(vieja);x=vieja;void x.offsetWidth;}barraPone(x,a);}
 function renderSess(){
-  const el=$('#sess'),blv=el.querySelector('.sess:not(.leaving) .bl');S._sessTr=sessTransient();
-  if(db.active&&S.sessOpen){enterLayer(el,'.sess',()=>keepScroll(el,()=>{el.innerHTML=sessHTML();}));barraEntreno(el,blv);document.body.classList.add('sessopen');}
+  const el=$('#sess'),blv=el.querySelector('.sess:not(.leaving) .bl'),antes=blv&&db.active&&S.sessOpen?Mov.antes(el):null;S._sessTr=sessTransient();
+  if(db.active&&S.sessOpen){enterLayer(el,'.sess',()=>keepScroll(el,()=>{el.innerHTML=sessHTML();}));barraEntreno(el,blv);document.body.classList.add('sessopen');Mov.despues(el,antes);}
   else{leaveLayer(el,'.sess',()=>!(db.active&&S.sessOpen));document.body.classList.remove('sessopen');
     /* si el entreno se cerró por un camino que no pasa por render(), la pestaña de atrás se pone al día ahora */
     if(S.viewDirty)render();}
@@ -901,9 +909,9 @@ function sessPatch(idx){
   const cards=list?[...list.children].filter(c=>c.classList.contains('entry')):[];
   const plan=list?sessPatchPlan(idx,cards.length,!!sh.querySelector('.sess-fin')):null;
   if(!plan){renderSess();return;}
-  const top=sh.scrollTop;
+  const top=sh.scrollTop,antes=Mov.antes(el);
   plan.forEach(i=>{const t=document.createElement('template');t.innerHTML=entryHTML(db.active.entries[i],i);const nc=t.content.querySelector('.card.entry');if(nc)cards[i].replaceWith(nc);});
-  sh.scrollTop=top;barraPone(sh.querySelector('.bl'),db.active);
+  sh.scrollTop=top;barraPone(sh.querySelector('.bl'),db.active);Mov.despues(el,antes);
 }
 function renderPill(){
   const el=$('#pill');
@@ -920,13 +928,13 @@ function renderPicker(){
   const el=$('#picker');syncLayers();
   if(!S.picker){leaveLayer(el,'.pick',()=>!S.picker);return;}
   /* un ejercicio abierto: su figura, su nivel y todo lo que sabemos de él, con "Elegir este" a mano */
-  if(S.picker.view){const ex=exById(S.picker.view);if(ex){const had0=el.querySelector('.pick:not(.leaving)');/* qa SW-11 B1: si se vuelve a dibujar la misma vista (al cerrar el visor, el agarre o una marca), el scroll queda donde estaba */const pv0=el.querySelector('.pick.pk-view:not(.leaving)');el._pst=pv0?pv0.scrollTop:0;clearTimeout(el._lv);const lbl=pickCtx()?'Elegir este':'Agregar';
+  if(S.picker.view){const ex=exById(S.picker.view);if(ex){const had0=Mov.guarda(el.querySelector('.pick:not(.leaving)'));/* qa SW-11 B1: si se vuelve a dibujar la misma vista (al cerrar el visor, el agarre o una marca), el scroll queda donde estaba */const pv0=el.querySelector('.pick.pk-view:not(.leaving)');el._pst=pv0?pv0.scrollTop:0;if(had0&&!pv0)el._ls=had0.scrollTop;clearTimeout(el._lv);const lbl=pickCtx()?'Elegir este':'Agregar';
     el.innerHTML='<div class="pick pk-view'+(S.picker.target==='gen'?' ptop':'')+(had0?' stay':'')+'"><div class="pick-in"><div class="pick-top"><div class="row"><button class="ib" data-a="pickBack" aria-label="Volver a la lista">'+ic('left',20)+'</button><h2 class="grow" style="font:800 22px var(--f-d)">'+esc(ex.n)+'</h2><button class="btn pri sm" data-a="pickAdd" data-v="'+ex.id+'">'+lbl+'</button></div></div><div class="pk-body">'+exDetail(ex.id)+'</div></div></div>';
-    const pk=el.querySelector('.pick');if(pk)pk.scrollTop=pv0&&el._pv===S.picker.view?el._pst||0:0;el._pv=S.picker.view;return;}S.picker.view=null;}
-  const had=el.querySelector('.pick:not(.leaving)');clearTimeout(el._lv);el._pv=null;
+    const pk=el.querySelector('.pick');if(pk)pk.scrollTop=pv0&&el._pv===S.picker.view?el._pst||0:0;const otra=el._pv!==S.picker.view;el._pv=S.picker.view;if(!had0)Mov.abre(el,pk);else if(!pv0)Mov.relevo(el,had0,pk);else if(otra)Mov.entra(pk.querySelector('.pk-body')||pk,1);return;}S.picker.view=null;}
+  const had=Mov.guarda(el.querySelector('.pick:not(.leaving)')),deFicha=!!had&&had.matches('.pk-view');clearTimeout(el._lv);el._pv=null;if(deFicha)el._ls=el._ls||0;else if(!had)el._ls=0;
   keepScroll(el,()=>{el.innerHTML='<div class="pick'+(S.picker.target==='gen'?' ptop':'')+'"><div class="pick-in"><div class="pick-top"><div class="row"><h2 class="grow" style="font:800 24px var(--f-d)">'+(pickCtx()?'Cambiar ejercicio':'Elegir ejercicios')+'</h2><button class="btn pri sm" data-a="pickDone">Listo</button></div>'+
    '<div class="field"><input id="pq" type="search" placeholder="Buscar ejercicio" value="'+esc(S.picker.q)+'" data-i="pq" aria-label="Buscar ejercicio"></div><div class="scroll-x" id="pg">'+pickChips()+'</div></div>'+pickSimilar()+'<div class="gap" id="pres">'+pickResults()+'</div>'+(S.picker.target==='gen'||S.picker.target==='rswap'?'':'<button class="btn wide" style="margin-top:14px" data-a="newEx">'+ic('plus',18)+' Crear ejercicio propio</button>')+'</div></div>';});
-  if(had){const x=el.querySelector('.pick');if(x)x.classList.add('stay');}
+  {const x=el.querySelector('.pick');const y=!had?0:deFicha?el._ls:had._st||0;/* si la lista estaba bajada hace falta entera para volver al mismo lugar */restoEx($('#pres'),filaPick,y>300);if(x&&had){x.classList.add('stay');if(!deFicha&&y)x.scrollTop=y;/* al volver de una ficha, la lista queda donde estaba */if(deFicha){x.scrollTop=el._ls;Mov.relevo(el,had,x,true);}}else if(x)Mov.abre(el,x);}
 }
 function pickChips(){return GROUP_TABS().map(g=>'<button class="chip '+((S.picker.g||'Todos')===g?'on':'')+'" data-a="pgrp" data-v="'+g+'">'+g+'</button>').join('');}
 function pickCtx(){const P=S.picker;if(!P)return null;
@@ -937,7 +945,8 @@ function pickCtx(){const P=S.picker;if(!P)return null;
 function pickSimilar(){const c=pickCtx();if(!c)return '';const src=exById(c.id),l=similarEx(c.id,c);if(!src||!l.length)return '';
   return '<div class="psim"><h3>Trabajan lo mismo que '+esc(src.n)+'</h3><span class="mut sm-t">Mismos músculos y movimiento, con lo que tenés a mano</span><div class="gap" style="margin-top:10px">'+
     l.map((e,i)=>exRow(e,'pickView',(i===0?'<span class="tag rec">Recomendado</span>':'')+'<span class="chip on" data-a="pickAdd" data-v="'+e.id+'" role="button" aria-label="Elegir '+esc(e.n)+'">'+ic('swap',14)+'</span>')).join('')+'</div><h3 style="margin-top:18px">Todos los ejercicios</h3></div>';}
-function pickResults(){const l=filterEx(S.picker.q,S.picker.g);return l.length?l.map(e=>exRow(e,'pickView','<span class="chip on" data-a="pickAdd" data-v="'+e.id+'" role="button" aria-label="Agregar '+esc(e.n)+'">'+ic('plus',14)+'</span>')).join(''):'<div class="empty">Ningún ejercicio coincide.</div>';}
+const filaPick=e=>exRow(e,'pickView','<span class="chip on" data-a="pickAdd" data-v="'+e.id+'" role="button" aria-label="Agregar '+esc(e.n)+'">'+ic('plus',14)+'</span>');
+function pickResults(){const l=filterEx(S.picker.q,S.picker.g);return l.length?listaEx(l,filaPick):'<div class="empty">Ningún ejercicio coincide.</div>';}
 
 /* ============ Render principal ============ */
 const SUBV={rutinas:viewRutinas,cal:viewCal};
@@ -952,7 +961,7 @@ function prefsCard(){
   return '<div class="card"><div class="hd"><div><h3>Preferencias</h3><span class="mut sm-t">Cómo se siente la app</span></div></div>'+
     row('haptics','Vibración','Al marcar series, terminar el descanso y subir de rango',s.haptics!==false)+
     row('oneHand','Modo una mano','Guardar y terminar quedan fijos abajo, al alcance del pulgar',s.oneHand!==false)+
-    row('calm','Menos animaciones','Para celulares lentos o si te marean. Los ejercicios se siguen moviendo',!!s.calm)+'<button class="btn wide" style="margin-top:12px" data-a="tourOpen">'+ic('spark',16)+' Ver el tutorial</button></div>';
+    row('calm','Menos animaciones','Para celulares lentos o si te marean. Los ejercicios se siguen moviendo',!!s.calm)+(Mov.poco()?'<p class="mut sm-t" style="margin-top:10px">Tu celu tiene prendido «Reducir movimiento», por eso ves menos animaciones. En el iPhone se cambia en Configuración, Accesibilidad, Movimiento.</p>':'')+'<button class="btn wide" style="margin-top:12px" data-a="tourOpen">'+ic('spark',16)+' Ver el tutorial</button></div>';
 }
 function applyPrefs(){const r=document.documentElement,s=db.settings||{};r.classList.toggle('oneh',s.oneHand!==false);r.classList.toggle('calm',!!s.calm);}
 function viewPerfil(){
@@ -997,12 +1006,16 @@ function render0(){
      queda marcada y se rearma cuando el entreno se cierra o termina */
   if(db.active&&S.sessOpen&&!changed&&S.viewOk){S.viewDirty=true;}
   else{S.viewDirty=false;S.viewOk=true;
-  try{keepX(v,()=>{v.innerHTML=VIEWS[S.tab]();},changed);syncTopSeg(v);}
-  catch(err){console.error(err);S.lastErr=String(err&&err.message||err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, contanos qué estabas haciendo.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="contactOpen" data-v="bug">Reportar</button><button class="btn pri" data-a="reload">Recargar</button></div><button class="btn line wide" style="margin-top:8px" data-a="export">Bajar una copia de mis datos</button></div>';}
+  const rt=S.tab==='entrenar'?S.rtab:'',sec=S.tab+'/'+(S.tab==='niveles'?S.ntab||'res':rt),sec0=S.lastSec,otraSec=!changed&&sec0!==sec,antes=changed?null:Mov.antes(v),piso=otraSec?Mov.piso(v):null;
+  /* si la pantalla de atrás quedó igual (abrir o cerrar una ventana), no se vuelve a armar: era lo que más frenaba cada toque */
+  let igual=false;
+  try{const h=VIEWS[S.tab]();igual=!changed&&!otraSec&&v._h===h&&!!v.firstElementChild;if(!igual){keepX(v,()=>{v.innerHTML=h;},changed);v._h=h;syncTopSeg(v);if(S.tab==='entrenar')restoEx($('#exres'),filaEx,false);}}
+  catch(err){v._h=null;console.error(err);S.lastErr=String(err&&err.message||err);v.innerHTML='<div class="card"><h3>Algo falló en esta pantalla</h3><p class="mut sm-t" style="margin-top:6px">Tus datos siguen guardados. Probá recargar; si vuelve a pasar, contanos qué estabas haciendo.</p><div class="g2" style="margin-top:12px"><button class="btn" data-a="contactOpen" data-v="bug">Reportar</button><button class="btn pri" data-a="reload">Recargar</button></div><button class="btn line wide" style="margin-top:8px" data-a="export">Bajar una copia de mis datos</button></div>';}
   revealSoon(v);
-  if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);countUp(v);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
-  /* al cambiar de sección dentro de Nivel, el contenido aparece fundido */
-  const sec=S.tab+'/'+(S.tab==='niveles'?S.ntab||'res':'');if(!changed&&S.lastSec!==sec){v.classList.remove('enter','funde');void v.offsetWidth;v.classList.add('funde');countUp(v);}else if(changed)v.classList.remove('funde');S.lastSec=sec;
+  if(changed){v.classList.remove('enter','fwd','back');void v.offsetWidth;v.classList.add('enter',dir);Mov.entra(v,0);countUp(v);clearTimeout(S.enterT);S.enterT=setTimeout(()=>v.classList.remove('enter'),1400);}
+  /* otra sección de la misma pantalla (Rutinas y Ejercicios, las de Nivel): entra desde el lado hacia donde se fue. Si es la misma, se corre lo que cambió */
+  if(otraSec){const nv=S.tab==='niveles',l=nv?[...document.querySelectorAll('.nv-seg button')].map(b=>'niveles/'+b.dataset.v):['entrenar/rut','entrenar/ej'],dr=l.indexOf(sec)<l.indexOf(sec0)?-1:1;v.classList.remove('enter');Mov.sale(piso,dr);Mov.entra(v,dr);countUp(v);Mov.marcas(antes&&antes.s);}
+  else if(!changed&&!igual)Mov.despues(v,antes);S.lastSec=sec;
   }
   applyTheme();ajustaAlto();applyPrefs();renderModal();renderSess();renderPicker();renderPill();renderRest();syncLayers();
   /* el fondo toma el color de tu rango general */

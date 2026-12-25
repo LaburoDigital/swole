@@ -308,7 +308,7 @@ function chipsMus(ex){return ex.p.map(k=>'<span class="chip on">'+MUSC[k]+'</spa
 function exRow(ex,act,extra){
   const b=db.profile&&hasRank(ex)?bestE1(ex.id):null;
   const L=b?levelIdx(ex,b.e):null;
-  return '<button class="ex" data-a="'+(act||'exInfo')+'" data-v="'+ex.id+'">'+miniMap(mapOf(ex))+
+  return '<button class="ex" data-k="'+ex.id+'" data-a="'+(act||'exInfo')+'" data-v="'+ex.id+'">'+miniMap(mapOf(ex))+
    '<span class="grow"><h4>'+esc(ex.n)+'</h4><span class="mut sm-t">'+esc(ex.eq)+' · '+esc(ex.sk?'Calistenia':groupOf(ex))+'</span></span>'+(extra||'')+
    (b?badge(L,40):'')+'</button>';
 }
@@ -347,7 +347,7 @@ function newrHTML(){
 }
 function routineCard(r){
   const days=(r.days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DIAS3[d]).join(', ').replace(/, ([^,]*)$/,' y $1');
-  return '<div class="card"><div class="row top-a">'+miniMap(mapOfRoutine(r))+'<div class="grow"><h3>'+esc(r.name)+'</h3><p class="mut sm-t" style="margin:4px 0 8px">'+(r.gen?'<span class="tag" style="color:var(--acc)">A medida</span> ':'')+(r.pl?'<span class="tag pl-tag">Powerlifting · semana '+(plWeek(r)+1)+(plWeek(r)===4?' liviana':'')+'</span> ':'')+(blockWeek(r)?'<span class="tag'+(blockWeek(r).deload?' dl':'')+'">'+blockTxt(blockWeek(r))+'</span> ':'')+r.items.length+' ejercicios · ~'+routineMinutes(r)+' min'+(days?', cada '+days:'')+'</p>'+
+  return '<div class="card" data-k="r'+r.id+'"><div class="row top-a">'+miniMap(mapOfRoutine(r))+'<div class="grow"><h3>'+esc(r.name)+'</h3><p class="mut sm-t" style="margin:4px 0 8px">'+(r.gen?'<span class="tag" style="color:var(--acc)">A medida</span> ':'')+(r.pl?'<span class="tag pl-tag">Powerlifting · semana '+(plWeek(r)+1)+(plWeek(r)===4?' liviana':'')+'</span> ':'')+(blockWeek(r)?'<span class="tag'+(blockWeek(r).deload?' dl':'')+'">'+blockTxt(blockWeek(r))+'</span> ':'')+r.items.length+' ejercicios · ~'+routineMinutes(r)+' min'+(days?', cada '+days:'')+'</p>'+
    '<p class="sm-t mut">'+r.items.slice(0,4).map(i=>{const e=exById(i.ex);return e?esc(e.n):'';}).filter(Boolean).join(', ')+(r.items.length>4?'…':'')+'</p>'+(r.note?'<p class="rnote">'+ic('spark',13)+' '+esc(r.note)+'</p>':'')+'</div></div>'+
    '<div class="row r-acts" style="margin-top:14px"><button class="btn sm grow" data-a="startR" data-v="'+r.id+'">'+ic('play',16)+' Empezar</button><button class="btn sm grow" data-a="editR" data-v="'+r.id+'">'+ic('edit',16)+' Editar</button>'+(r.skill||r.pl?'':'<button class="btn sm'+(dlOn(r)?' on':'')+'" data-a="rLight" data-v="'+r.id+'" aria-pressed="'+dlOn(r)+'" aria-label="Semana liviana">'+ic('moon',16)+'</button>')+'<button class="btn sm" data-a="shareR" data-v="'+r.id+'" aria-label="Compartir rutina">'+ic('share',16)+'</button></div></div>';
 }
@@ -355,7 +355,7 @@ function viewRutinas(){
   let h='<h1 class="pg">Rutinas</h1><div class="seg" style="margin-bottom:16px"><button class="'+(S.rtab==='rut'?'on':'')+'" data-a="rtab" data-v="rut">Mis rutinas</button><button class="'+(S.rtab==='ej'?'on':'')+'" data-a="rtab" data-v="ej">Ejercicios</button></div>';
   if(S.rtab==='rut'){
     h+=empezarHTML();
-    if(db.routines.length)h+='<div class="sec-h"><h3>'+plu(db.routines.length,'rutina','rutinas')+'</h3><button class="btn sm" data-a="newrOpen">'+ic('plus',16)+' Nueva</button></div>'+db.routines.map(routineCard).join('');
+    if(db.routines.length)h+='<div class="sec-h"><h3><span data-n="1">'+db.routines.length+'</span>'+plu(db.routines.length,'rutina','rutinas').replace(/^\d+/,'')+'</h3><button class="btn sm" data-a="newrOpen">'+ic('plus',16)+' Nueva</button></div>'+db.routines.map(routineCard).join('');
     else h+='<div class="card empty">'+emptyArt()+'<b>Todavía no tenés rutinas</b>Te armo una según tu objetivo, tu tiempo y tus días.<button class="btn wide e-cta" data-a="genOpen">'+ic('bolt',16)+' Armame una rutina</button><button class="btn line wide" data-a="newrOpen">Otras formas</button></div>';
   }else{
     h+='<div class="field" style="margin-bottom:10px"><input id="exq" type="search" placeholder="Buscar ejercicio" value="'+esc(S.q)+'" data-i="q" aria-label="Buscar ejercicio"></div>'+
@@ -390,7 +390,16 @@ function filterEx(q,g){
     let s=0;tk.forEach(t=>{if(n.startsWith(t))s+=8;else if(n.includes(' '+t))s+=6;else if(n.includes(t))s+=4;else if(kw.includes(t))s+=3;else if(mp.includes(t))s+=2;else if(fnorm(e.eq).includes(t))s+=1;});
     return{e,s,i};}).filter(Boolean).sort((a,b)=>b.s-a.s||a.i-b.i).map(o=>o.e);
 }
-function exResults(){const l=filterEx(S.q,S.grp);return l.length?l.map(e=>exRow(e)).join(''):'<div class="empty">Ningún ejercicio coincide con la búsqueda.</div>';}
+/* las listas largas dibujan primero lo que entra en la pantalla; el resto se suma de a tandas cuando terminó la animación (los 154 ejercicios
+   juntos frenaban el celu justo cuando la pantalla se tenía que mover). El resto queda anotado en data-resto: id de cada uno */
+const EX_1=14;
+function listaEx(l,fila){return l.slice(0,EX_1).map(fila).join('')+(l.length>EX_1?'<i class="ex-resto" data-resto="'+l.slice(EX_1).map(e=>e.id).join(' ')+'" hidden></i>':'');}
+function restoEx(cont,fila,ya){const m=cont&&cont.querySelector&&cont.querySelector('.ex-resto');if(!m||!m.dataset||!m.isConnected)return;clearTimeout(cont._rs);
+  const ids=String(m.dataset.resto).split(' '),n=ya?ids.length:24,h=ids.slice(0,n).map(exById).filter(Boolean).map(fila).join('');
+  const sigue=()=>{if(!m.isConnected)return;m.insertAdjacentHTML('beforebegin',h);if(ids.length>n){m.dataset.resto=ids.slice(n).join(' ');restoEx(cont,fila,false);}else m.remove();};
+  if(ya)sigue();else cont._rs=setTimeout(sigue,m._ya?30:480);m._ya=1;}
+const filaEx=e=>exRow(e);
+function exResults(){const l=filterEx(S.q,S.grp);return l.length?listaEx(l,filaEx):'<div class="empty">Ningún ejercicio coincide con la búsqueda.</div>';}
 
 /* ============ Vista: Calendario ============ */
 function monthGrid(m,cell){

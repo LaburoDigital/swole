@@ -609,7 +609,7 @@ const ACTIONS={
     toast('Agregado: '+ex.n);
   },
   pickDone(){S.picker=null;renderPicker();},
-  pgrp(v){S.picker.g=v;$('#pg').innerHTML=pickChips();$('#pres').innerHTML=pickResults();},
+  pgrp(v){S.picker.g=v;Mov.cambia($('#picker'),()=>{$('#pg').innerHTML=pickChips();$('#pres').innerHTML=pickResults();});restoEx($('#pres'),filaPick,false);},
   rtab(v){S.rtab=v;render();},
   grp(v){S.grp=v==='Todos'?'':v;render();},
   /* un solo lugar para crear rutinas */
@@ -730,8 +730,8 @@ document.addEventListener('input',e=>{
   const el=e.target,i=el.dataset&&el.dataset.i;
   if(!i)return;
   const f=el.dataset.f;
-  if(i==='q'){S.q=el.value;const r=$('#exres');if(r)r.innerHTML=exResults();}
-  else if(i==='pq'){S.picker.q=el.value;const r=$('#pres');if(r)r.innerHTML=pickResults();}
+  if(i==='q'){S.q=el.value;const r=$('#exres');if(r){Mov.cambia(r,()=>{r.innerHTML=exResults();});restoEx(r,filaEx,false);}}
+  else if(i==='pq'){S.picker.q=el.value;const r=$('#pres');if(r){Mov.cambia(r,()=>{r.innerHTML=pickResults();});restoEx(r,filaPick,false);}}
   else if(i==='set'){const s=db.active.entries[+el.dataset.e].sets[+el.dataset.s],mx=f==='kg'?600:900;
     /* un dedo de más (600 en vez de 60) no puede inventar un récord */
     if(+el.value<0)el.value='';else if(+el.value>mx){el.value=mx;toast(f==='kg'?'Máximo 600 kg':'Máximo 900');}

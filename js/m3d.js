@@ -39,13 +39,14 @@ const M3D=(()=>{
     else if(!s.querySelector('svg.tq'))s.insertAdjacentHTML('afterbegin',techSVG(techOf(exById(id))));}
   /* el lugar donde va: el visor si está abierto; si no, la ficha de la capa de más arriba. Las que se están cerrando no cuentan */
   const busca=()=>[...document.querySelectorAll('[data-m3d]')].filter(s=>!s.closest('.leaving')).pop()||null;
-  function buscar(){A.bus=0;const s=busca();repone();if(s===A.slot&&(!s||A.ln.parentNode===s&&A.id===s.dataset.m3d)){correr();return;}
+  function buscar(){A.bus=0;if(Mov.falta()>0){pedir();return;}const s=busca();repone();if(s===A.slot&&(!s||A.ln.parentNode===s&&A.id===s.dataset.m3d)){correr();return;}
     if(!s){suelta();return;}const id=s.dataset.m3d;if(s.dataset.dib)return;if(!espera(id)){if(s.querySelector('.m3d-esp'))dibujada(s,id);return;}
     if(A.m&&A.m.tiene(id)){poner(s,id);return;}
     /* con mala conexión no queda esperando: a los 6 segundos va la figura dibujada, y ya no cambia hasta volver a entrar */
     if(!s.dataset.esp){s.dataset.esp='1';setTimeout(()=>{if(s.isConnected&&s.querySelector('.m3d-esp'))dibujada(s,id);},6000);}
     cargar(id).then(()=>{if(s.isConnected&&busca()===s&&A.m&&!s.dataset.dib)poner(s,id);else pedir();}).catch(()=>{FALLO.set(id,Date.now());if(s.isConnected&&!s.dataset.dib)dibujada(s,id);});}
-  function pedir(){if(!A.bus&&typeof requestAnimationFrame==='function')A.bus=requestAnimationFrame(buscar);}
+  /* mientras la ventana crece no se arma el muñeco: trababa la animación */
+  function pedir(){const w=Mov.falta();if(w>0){if(!A.tm)A.tm=setTimeout(()=>{A.tm=0;pedir();},w);return;}if(!A.bus&&typeof requestAnimationFrame==='function')A.bus=requestAnimationFrame(buscar);}
   /* el lugar que se deja conserva su lienzo con el último cuadro */
   function suelta(){if(!A.slot)return;if(!A.vis)A.xf=A.x||0;A.slot=null;cancelAnimationFrame(A.raf);A.raf=0;}
   /* si la ficha se volvió a dibujar (al abrir el visor encima), recupera su lienzo: nunca queda vacía ni muestra otra cosa */
@@ -81,7 +82,7 @@ const M3D=(()=>{
   return{hay,musc,pedir,espera,A,
     enVisor:()=>!!(A.slot&&A.vis&&A.slot.isConnected&&A.id===VIS.id),
     /* si ya está cargado, se pone en el momento, antes de que la pantalla se vea */
-    ya(){if(A.m)buscar();else pedir();},
+    ya(){if(A.m&&!Mov.falta())buscar();else pedir();},
     visor(){const t=performance.now();if(VIS.play&&!VIS.rot&&!VIS.drag&&t-par<28)return;par=t;ritmo(t);if(!A.slot)return;pinta(momento(VIS.tl,VIS.t),Object.assign({},VIS.cam||A.m.vista(A.id),{zoom:A.zoom}));},
     quieto(){A.ult=0;A.ms=[];},vista:id=>A.m.vista(id)};
 })();

@@ -2,7 +2,7 @@
 /* v125: movimiento. Una sola familia de curvas, salidas más cortas que las entradas, nada que se repita solo, la barra del entreno
    y el historial que no se cruza al cerrar una ventana y tocar una pestaña enseguida. */
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { appConPerfil } = require('./cargar.js');
+const { appConPerfil, cargarApp } = require('./cargar.js');
 const R = path.join(__dirname, '..'), css = fs.readFileSync(R + '/app.css', 'utf8'), lee = f => fs.readFileSync(R + '/js/' + f, 'utf8');
 
 test('v125: las curvas salen de las variables (menos la caída de los papelitos)', () => {
@@ -37,4 +37,47 @@ test('v125: mientras un "volver" está en camino no se suma otro paso al histori
   const p = lee('pantallas.js'), i = p.indexOf('function syncLayers()'), f = p.slice(i, p.indexOf("window.addEventListener('popstate'", i));
   const corte = f.indexOf('if(ignorePop>0)return;'); assert.ok(corte > 0 && corte < f.indexOf('history.pushState') && corte < f.indexOf('history.go('));
   assert.match(p, /if\(ignorePop>0\)\{ignorePop=0;clearTimeout\(popT\);syncLayers\(\);return;\}/);
+});
+
+/* un elemento de mentira que anota lo que se le anima */
+function pieza(reg) {
+  return { children: [], style: {}, dataset: {}, offsetWidth: 300, animate(k, o) { reg.push({ k, o }); return { cancel() {} }; }, matches: () => false, closest: () => null,
+    querySelectorAll: () => [], getAnimations: () => [], getBoundingClientRect: () => ({ left: 0, top: 100, width: 300, height: 400, bottom: 500 }), parentElement: { matches: () => false } };
+}
+const conAjuste = (reduce, calm) => {
+  const { g, ctx } = cargarApp({ antes(sb) { sb.matchMedia = q => ({ matches: reduce && /reduce/.test(q), addEventListener() {}, addListener() {} }); } });
+  require('node:vm').runInContext('db.settings.calm=' + !!calm, ctx); return g('Mov');
+};
+
+test('v125: el motor de movimiento va en index.html y en la copia sin red, con las curvas de app.css', () => {
+  const m = lee('movimiento.js'), html = fs.readFileSync(R + '/index.html', 'utf8'), sw = fs.readFileSync(R + '/sw.js', 'utf8');
+  assert.ok(html.indexOf('js/movimiento.js') > 0 && html.indexOf('js/movimiento.js') < html.indexOf('js/pantallas.js')); assert.match(sw, /movimiento/);
+  assert.ok(!/cubic-bezier/.test(m));
+  for (const c of ['out', 'sheet', 'salto']) { assert.ok(m.includes("'" + c + "'"), c); assert.ok(css.includes('--e-' + c + ':'), '--e-' + c + ' en app.css'); }
+  for (const p of m.match(/\b(?:width|height|top|left|margin|padding):\s*(?:0|\[)/g) || []) assert.fail('solo se animan transform, opacidad y recorte: ' + p);
+});
+
+test('v125: con «Menos animaciones» no se mueve nada y con «Reducir movimiento» solo hay fundidos', () => {
+  const abre = (reduce, calm) => { const reg = [], M = conAjuste(reduce, calm); M.abre({}, pieza(reg)); return reg; };
+  assert.equal(abre(false, true).length, 0); assert.equal(abre(true, true).length, 0, 'manda el ajuste de la app');
+  const r = abre(true, false); assert.equal(r.length, 1);
+  for (const { k, o } of r) { assert.ok(o.duration <= 200); for (const f of k) assert.deepEqual(Object.keys(f), ['opacity']); }
+  const reg = [], M = conAjuste(true, false); assert.ok(M.cierra({}, pieza(reg)) <= 200); for (const { k } of reg) for (const f of k) assert.deepEqual(Object.keys(f), ['opacity']);
+  assert.equal(conAjuste(false, true).cierra({}, pieza([])), 0, 'sin animación no se espera');
+});
+
+test('v125: cambiar una lista corre el cambio una sola vez, se anime o no', () => {
+  for (const [r, c] of [[false, false], [true, false], [false, true]]) { let n = 0; conAjuste(r, c).cambia(Object.assign(pieza([]), { id: 'picker' }), () => { n++; }); assert.equal(n, 1); }
+});
+
+test('v125: la lista de ejercicios sale por tandas y no pierde ni repite ninguno', () => {
+  const { g } = appConPerfil(), l = g('filterEx')('', 'Todos'), h = g('exResults')();
+  const filas = [...h.matchAll(/data-a="exInfo"[^>]*data-v="([^"]+)"|data-v="([^"]+)"[^>]*data-a="exInfo"/g)].map(m => m[1] || m[2]), resto = h.match(/data-resto="([^"]*)"/)[1].split(' ');
+  assert.equal(filas.length, g('EX_1')); assert.ok(l.length > 100);
+  assert.deepEqual([...filas, ...resto], [...l].map(e => e.id));
+});
+
+test('v125: las tarjetas que crecen existen en la pantalla que las abre', () => {
+  const m = lee('movimiento.js').match(/SUBE=\{([^}]+)\}/)[1], todo = ['pantallas.js', 'entreno.js', 'extras.js'].map(lee).join('');
+  for (const [, a] of m.matchAll(/(\w+):'/g)) assert.ok(todo.includes('data-a="' + a + '"'), a);
 });

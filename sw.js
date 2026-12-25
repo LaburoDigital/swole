@@ -8,7 +8,7 @@ const IMG = 'swole-img-1';
 // huella (?h=…): si cambia, se baja el nuevo y se tira el viejo.
 const M3D = 'swole-m3d-1';
 const PICS = 'basquet cali ciclismo combate dep fuerza futbol grasa hip hockey natacion rugby running salud tenis voley'.split(' ').map(k => './img/' + k + '.jpg');
-const APP = ['app.css'].concat('datos entreno progreso extras esqueleto macaco macaco-ej macaco3d macaco3d-ej camino pantallas acciones visor m3d tour sync'.split(' ').map(k => 'js/' + k + '.js')).map(f => './' + f + '?v=' + V);
+const APP = ['app.css'].concat('datos entreno progreso extras esqueleto macaco macaco-ej macaco3d macaco3d-ej camino movimiento pantallas acciones visor m3d tour sync'.split(' ').map(k => 'js/' + k + '.js')).map(f => './' + f + '?v=' + V);
 const CORE = ['./', './index.html'].concat(APP, ['./data/comida-ia.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png?v=2', './icons/logo.svg']);
 
 self.addEventListener('install', e => {
