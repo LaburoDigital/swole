@@ -24,6 +24,9 @@ Probá vos primero; no le pidas a Juan que encuentre los errores.
 Herramientas en `tools/pantallas/` (la primera vez, `npm i` ahí adentro):
 ```
 WK=1 node movimiento.js 390 664 out/m dark ficha   una hoja con los cuadros de cada animación, en el motor de Safari (RM=1: con "Reducir movimiento")
+WK=1 node recorrido.js 390 664 out/r                 toca todo como una persona: ficha, visor, rutinas, entreno, tema, Perfil
+WK=1 node recorrido.js 390 664 munecos 0/2           cada ejercicio con su dibujo, ficha y visor (después 1/2)
+node copia.js <carpeta>                              arma la copia privada para que Juan pruebe
 SAFARI=1 node capturas.js 390 664 out/a 0 dark       todas las pantallas a tamaño real + auditoría (out/a/rep.json)
 SAFARI=1 node capturas.js 390 664 out/b 1 light '^z_'  de largo entero, solo las que empiezan con z_
 WK=1 node capturas.js 390 664 out/w 0 light          con el motor de Safari
@@ -40,7 +43,7 @@ Al probar no crees cuentas, torneos ni reportes reales: simulá `Social` y `Sync
 - `index.html` carga `app.css` y los `js/` en orden; son globales compartidos: `db` (datos guardados), `S` (estado de la pantalla), `ACTIONS` (lo que hace cada botón), `render()` y `renderModal()`.
 - Botones: `data-a="acción" data-v="valor"`. Campos: `data-i`. Ventanas de abajo: `sheet(título, cuerpo)`; `S.modal` es el primer nivel y `S.m2` el segundo.
 - Qué hay en cada archivo: `datos` (ejercicios, alimentos, guardado), `entreno` (rutinas, generador), `progreso` (niveles, amigos, temporada), `extras` (buscador, retos, plan), `camino` (próximo rango), `pantallas` (las vistas), `movimiento` (todas las animaciones), `acciones`, `tour`, `sync` (Supabase). La figura dibujada son `macaco*` y `esqueleto`; `visor` es la ventana que la muestra en grande.
-- El muñeco 3D (`m3d`) reemplaza a la figura en los ejercicios de `M3D_EJ`; si el celu no puede, queda la figura. Los movimientos se hacen y se revisan en el repo `LaburoDigital/swole-3d`. Para traerlos: `cd tools/m3d && npm install`, y desde la raíz `node tools/m3d/hornear.js <carpeta de swole-3d>`. Eso reescribe `m3d/` y la lista de `js/m3d.js`: no los edites a mano. El archivo `.glb` del maniquí no va en este repo (ver `TERCEROS.md`).
+- Los muñecos son los dibujados (`macaco*`) en los 154 ejercicios. El robot 3D está en pausa en la rama `munecos-robot`: no lo mezcles en `main` sin que Juan lo pida. El `.glb` del maniquí no se sube nunca (licencia).
 - Lo que escribe una persona pasa siempre por `esc()` antes de ir al HTML.
 - `localStorage` y las cajas del service worker se comparten con las otras apps de laburodigital.github.io: usá siempre claves `swole…` y borrá solo lo propio.
 
@@ -50,8 +53,12 @@ Sobrio, sin emojis, íconos con `ic()`, un solo color de acento, colores por var
 ## Ejercicios
 Investigá cada uno antes de entregarlo: qué músculos trabaja de verdad, el agarre, el recorrido y el error común, con fuentes. La figura tiene que mostrar esa técnica; los tests la controlan, pero no reemplazan mirarla.
 
+## Ramas
+`main` es lo publicado. Lo que está en curso va en una rama con nombre claro, sale de `main`, y se borra cuando se publica. `munecos-robot` guarda el robot. Cada versión publicada lleva su etiqueta (`v125`).
+
 ## Publicar (solo con el OK de Juan)
 1. `node tools/version.js N` cambia `sw.js` y los `?v=` de `index.html`. Sin eso los celulares se quedan con la versión vieja.
 2. Actualizá `DONDE-QUEDE.md` y la tabla de versiones de `PLAN.md`.
 3. `npm test` en verde, commit y push a `main`.
-4. Esperá un minuto y confirmá en la web publicada, en vista iPhone, que diga la versión nueva.
+4. Etiquetá la versión (`git tag vN`) y subí la etiqueta.
+5. Esperá un minuto y confirmá en la web publicada, en vista iPhone, que diga la versión nueva.

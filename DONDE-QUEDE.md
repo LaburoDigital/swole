@@ -2,10 +2,18 @@
 Actualizado el 25/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v122 (look nuevo) en https://laburodigital.github.io/swole/ (24/12/2026).
-- **Listas, sin publicar:** v123 (colores con más vida y barra al borde, diseño aprobado por Juan), v124 (niveles, ejercicios y árbol corregidos) y v125 (movimiento), las tres en la rama `escala-elite`. Falta el OK de Juan para publicar. Para publicarla: pasar la rama a `main`, `npm test` en verde y push. Se publican juntas.
-- **Volver atrás, si después de publicarla no gusta:** en `main`, `git revert --no-edit v124..v125` (saca solo el movimiento), `git revert --no-edit v123..v125` (deja los colores y vuelve a los niveles de antes) o `git revert --no-edit v122..v125` (vuelve a la v122), después `node tools/version.js 126`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no cambian ni se pierden: el nivel se calcula de nuevo con las mismas marcas.
+- **Publicada:** v125 en https://laburodigital.github.io/swole/ (25/12/2026, con el OK de Juan: "Sí, publicala"). Incluye la v123 y la v124. No hay nada a medias.
+- **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
+- **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
+- **Sigue:** el primer video, que se arranca aparte.
+
+## Ramas
+- `main`: lo publicado. Etiquetas `v121` a `v125`.
+- `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.
+
+## Volver atrás, si algo no gusta
+En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js 126`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
 
 ## Qué trae la v125 (movimiento)
 - **Curvas y tiempos:** todas las animaciones usan las variables `--e-out`, `--e-mov`, `--e-sheet`, `--e-in` y `--e-salto` (`app.css`). Las hojas entran en 0,4 s y salen en 0,22 s. No agregar curvas sueltas: lo controla `tests/v125.test.js`.
@@ -32,42 +40,10 @@ Juan pidió que la información sea correcta. La escala la aprobó él: Élite e
 - **Dónde se toca:** de quién sale cada habilidad, en `PADRES` y `BROTE` (`js/progreso.js`); su lugar en el dibujo, en `ARBOL` (`js/extras.js`).
 - **Orden:** la pistol a cajón va antes que la shrimp, y el muscle-up más abajo que la dominada arquero. La seudo plancha va camino a la planche, no después de la de un brazo.
 - **Lo que WINGS tiene y Swole no**, porque falta crear el ejercicio con su figura: dragon flag, dominada escapular y al pecho, un brazo asistida, half lay, maltese, vertical a un brazo.
-- **Pendiente en `swole-3d`:** ahí la sentadilla todavía lista los isquios. La app lo corrige en `js/m3d.js`, afuera del bloque horneado.
 - **Sin confirmar:** los músculos secundarios del face pull. No hay estudio con electrodos del back lever.
 - **Visor de los ejercicios (Juan lo probó en el iPhone):** el texto de abajo ya no es una caja con scroll propio; la hoja se mueve entera, primero las claves de cada fase y después las generales y el error común. El botón del agarre pasó a la fila de los controles (tapaba el disco).
-- **Imagen fantasma:** el dibujo viejo ya no aparece mientras carga el muñeco 3D (queda solo si el 3D no puede), cada ventana tiene su propio lienzo y las ventanas entran enteras, sin transparentarse.
+- **Ventanas:** entran enteras, sin transparentarse, para que no se vea la de atrás.
 - **Dibujos corregidos:** banco Scott, press de pecho y de hombros en máquina, dominadas asistidas, Pallof, rotación externa, sentadilla española, soga, balón medicinal, tríceps sobre la cabeza, fondos en banco, saltos al cajón, curl de muñeca, crunch en polea y gemelos de pie.
-
-## Qué trae la v123 (colores con vida y barra al borde)
-Juan dijo que la v122 "parece muerta" y eligió la versión 3 de tres muestras, cuidando que los colores no saturen.
-- **Cada dato tiene su color:** músculos en rojo (los que ayudan, en rosa), agua celeste, sueño violeta, creatina rosa, calorías naranja, series hechas y progreso en verde, récords dorado. El fondo sigue tranquilo.
-- **Tarjetas llenas, solo tres:** la rutina de hoy (violeta), la temporada (naranja) y el progreso de fuerza (verde).
-- **Barra de abajo pegada al borde**, de lado a lado. Debajo de los botones queda solo lo que reserva el celu: `env(safe-area-inset-bottom)` en Android y 13 px menos en iPhone, justo arriba de la rayita de inicio. Está en `--nb`, en `app.css`.
-- **iPhone que deja una franja abajo** (`ios-corto`, falla de iOS con apps instaladas): la franja toma el color de lo que toca el borde (`colorBorde()`, en `js/extras.js`).
-
-## Qué trae la v122 (look nuevo)
-La pidió Juan después de ver la muestra de Inicio y Entrenar. Cambia cómo se ve, no lo que hace.
-- **Colores planos:** sin degradés ni luces de fondo. Violeta noche en la barra de abajo y en lo elegido; durazno con texto oscuro solo en el botón principal; violeta en músculos y progreso. (La v123 cambió los colores de los datos.)
-- **Letra:** Manrope en todo y una palabra en cursiva (Instrument Serif) en el título de cada pantalla.
-- **Tarjetas** más redondas, sin borde y con sombra suave; botones píldora.
-- **Animaciones cortas:** las tarjetas entran una atrás de otra, los números de calorías, rango y récords giran hasta su valor y las secciones de Nivel aparecen fundidas. Con "Menos animaciones" o "Reducir movimiento" no hay ninguna.
-- **Se quedan con brillo:** el logo, las medallas, la carta y la pantalla de subir de rango. La página de presentación (`info/`) no se tocó.
-- Los colores están una vez por tema arriba de `app.css`; la capa del look va al final.
-
-## Qué trae la v121 (muñeco 3D, etapa 1)
-La pidió Juan: es la excepción a la regla de no sumar funciones.
-- El muñeco 3D aparece en 6 ejercicios: sentadilla, sentadilla frontal, press plano, press inclinado, dominadas y dominadas supinas. Se mueve en la ficha, entrenando y al elegir ejercicio; al tocarlo se abre grande y se gira. Los otros 148 siguen con su figura.
-- Se baja recién al abrir uno de esos ejercicios (unos 310 KB la primera vez, de 3 a 10 KB cada uno de los demás) y después anda sin conexión.
-- Sus músculos salen de la lista revisada en `swole-3d`. El volumen semanal y el rango siguen con las listas de siempre: falta decidir si se unifican.
-- **Falta:** probarlo en un iPhone real antes de sumar más ejercicios. La primera vez que se abre, la pantalla se traba cerca de un segundo en la compu de prueba.
-
-## Qué trae la v120
-Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjddpRw3h25Ki (se abre con la cuenta de Juan).
-- **Errores:** al actualizarse, Swole borraba lo guardado sin conexión de las otras apps de la misma dirección; el brillo Élite no se veía; el botón principal se leía mal; no se podía hacer zoom; en tema claro, la X del resumen semanal era blanca sobre blanco; la barra del entreno en curso tapaba "Continuar" en Inicio.
-- **Inicio:** hoy, tu rango, temporada y tu día (sueño, agua, creatina). Lo demás, en "Ver más".
-- **Entrenar:** "Empezar ahora" arriba y un solo "Nueva" para crear rutinas.
-- **Se fue:** la conexión con Spotify, el selector de color y el código VIP del celu. Las misiones ahora son los "Retos de la semana" de la Temporada; los puntos ganados siguen.
-- **Nuevo:** "Reportar un problema" en Perfil, en el buscador y en la pantalla de error.
 
 ## Qué falta para darla por sólida
 **Depende de Juan**
@@ -83,11 +59,16 @@ Sale de la revisión externa de la v119: https://claude.ai/artifact/FA3AoXhkyTjd
 - Texto con el color del rango (Oro, Platino, Diamante, Élite): se lee poco, entre 2 y 3 de contraste.
 - Lo que ve un menor en Amigos y en Nutrición: comentarios y calorías.
 - Ordenar `app.css`: tiene capas de estilo una encima de otra (Etapa 6 de `PLAN.md`).
-- Figuras viejas que ya no se usan si el 3D las cubre. Coordinar con `swole-3d`.
 - El espacio que ocupa lo guardado en el celu cuando hay años de entrenos.
 
 **Con dominio propio se arreglan juntas:** el mail de recuperar contraseña y compartir dirección con las otras apps (la de jarvis todavía puede borrar lo guardado sin conexión de Swole al actualizarse).
 
+## Versiones anteriores, en corto
+- **v123, colores con vida:** cada dato tiene su color (músculos rojo, agua celeste, sueño violeta, creatina rosa, calorías naranja, progreso verde, récords dorado). Solo tres tarjetas llenas. Barra de abajo pegada al borde con `--nb` (`app.css`); en el iPhone que deja una franja (`ios-corto`), la franja toma el color de lo que toca (`colorBorde()`, en `js/extras.js`).
+- **v122, look nuevo:** colores planos, durazno solo en el botón principal, Manrope y una palabra en cursiva por título. Los colores están una vez por tema arriba de `app.css`; la capa del look va al final. Se quedan con brillo el logo, las medallas, la carta y la subida de rango.
+- **v121, robot 3D en 6 ejercicios:** salió en la v125.
+- **v120, revisión externa** (https://claude.ai/artifact/FA3AoXhkyTjddpRw3h25Ki): Inicio y Entrenar más simples, "Reportar un problema", y el service worker borra solo lo de Swole. Se fueron Spotify, el selector de color y el código VIP del celu.
+
 ## Sin verificar
-- iPhone real: la v122 y la v123 se probaron en Edge con medidas de iPhone y Android y con el motor de Safari para compu, no en un teléfono.
+- iPhone y Android reales: la v125 publicada se probó en esta compu con el motor de Safari y con Edge, en medidas de celular. Juan probó la copia privada ("quedó hermoso, 10 de 10"), cuando todavía tenía el robot.
 - Copias de seguridad de Supabase: con el plan gratis, la exportación desde Perfil es el único respaldo seguro.
