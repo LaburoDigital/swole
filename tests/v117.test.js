@@ -52,7 +52,7 @@ test('v117: cambiar de ventana o de paso arranca de arriba; redibujar la misma c
 });
 
 test('v117: al terminar el descanso se vuelve a medir lo que tapa la barra flotante', () => {
-  assert.match(leer('js/pantallas.js'), /function endRest\(alarm\)\{[^\n]*\$\('#restbar'\)\.innerHTML='';ajustaDock\(\);/);
+  assert.match(leer('js/pantallas.js'), /function endRest\(alarm\)\{[^\n]*Mov\.flota\(\$\('#restbar'\),''\);ajustaDock\(\);/);
 });
 
 test('v117: el título de la carta no queda pegado encima de la carta al bajar', () => {

@@ -113,3 +113,10 @@ test('v125: abrir una ventana no rearma la pantalla de atrás: dos dibujos igual
   for (const t of ['inicio', 'entrenar', 'niveles', 'nutri', 'perfil']) assert.equal(n(V[t]()), n(V[t]()), t);
   assert.ok(lee('pantallas.js').includes("hh=h.replace(/\\b(b[ms]x)\\d+/g,'$1')"));
 });
+
+test('v125: el mapita de las filas lejanas se dibuja después, y sin IntersectionObserver sale siempre', () => {
+  const { g, ctx } = appConPerfil(), run = c => require('node:vm').runInContext(c, ctx), ex = "exById('bench')";
+  assert.match(run('exRow(' + ex + ')'), /<div class="mini"><svg/);
+  assert.match(run('MAPA_LUEGO=true;var __h=exRow(' + ex + ');MAPA_LUEGO=false;__h'), /<div class="mini" data-mm="bench"><\/div>/);
+  assert.match(lee('entreno.js'), /luego='IntersectionObserver' in window/); assert.match(css, /\.mini\[data-mm\]\{aspect-ratio:/); g('exRow');
+});

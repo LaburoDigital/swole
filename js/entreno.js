@@ -307,10 +307,14 @@ function applyTheme(){const t=db.settings.theme;if(t==='auto')delete document.do
 function esqHTML(n,c){return '<div class="esq'+(c?' '+c:'')+'" role="status" aria-label="Cargando">'+'<i><u></u><b></b><s></s></i>'.repeat(n||3)+'</div>';}
 function miniMap(I){return '<div class="mini">'+bodyMap(I)+'</div>';}
 function chipsMus(ex){return ex.p.map(k=>'<span class="chip on">'+MUSC[k]+'</span>').join('')+ex.s.map(k=>'<span class="chip">'+MUSC[k]+'</span>').join('');}
+/* cada mapita son decenas de trazos: en las filas que todavía no se ven queda el lugar y se dibuja al acercarse.
+   Con los 154 armados, abrir una ventana encima tardaba el doble en Safari */
+let MAPA_LUEGO=false;
+function vigila(cont){if(cont._mo)cont._mo.disconnect();cont._mo=new IntersectionObserver((l,o)=>l.forEach(x=>{if(!x.isIntersecting)return;o.unobserve(x.target);const m=x.target.querySelector('[data-mm]'),e=m&&exById(m.dataset.mm);if(!e)return;m.innerHTML=bodyMap(mapOf(e));delete m.dataset.mm;}),{root:cont.closest('.pick')||SC(),rootMargin:'700px 0px'});}
 function exRow(ex,act,extra){
   const b=db.profile&&hasRank(ex)?bestE1(ex.id):null;
   const L=b?levelIdx(ex,b.e):null;
-  return '<button class="ex" data-k="'+ex.id+'" data-a="'+(act||'exInfo')+'" data-v="'+ex.id+'">'+miniMap(mapOf(ex))+
+  return '<button class="ex" data-k="'+ex.id+'" data-a="'+(act||'exInfo')+'" data-v="'+ex.id+'">'+(MAPA_LUEGO?'<div class="mini" data-mm="'+ex.id+'"></div>':miniMap(mapOf(ex)))+
    '<span class="grow"><h4>'+esc(ex.n)+'</h4><span class="mut sm-t">'+esc(ex.eq)+' · '+esc(ex.sk?'Calistenia':groupOf(ex))+'</span></span>'+(extra||'')+
    (b?badge(L,40):'')+'</button>';
 }
@@ -397,8 +401,9 @@ function filterEx(q,g){
 const EX_1=14;
 function listaEx(l,fila){return l.slice(0,EX_1).map(fila).join('')+(l.length>EX_1?'<i class="ex-resto" data-resto="'+l.slice(EX_1).map(e=>e.id).join(' ')+'" hidden></i>':'');}
 function restoEx(cont,fila,ya){const m=cont&&cont.querySelector&&cont.querySelector('.ex-resto');if(!m||!m.dataset||!m.isConnected)return;clearTimeout(cont._rs);
-  const ids=String(m.dataset.resto).split(' '),n=ya?ids.length:12,h=ids.slice(0,n).map(exById).filter(Boolean).map(fila).join('');
-  const sigue=()=>{if(!m.isConnected)return;m.insertAdjacentHTML('beforebegin',h);if(ids.length>n){m.dataset.resto=ids.slice(n).join(' ');restoEx(cont,fila,false);}else m.remove();};
+  const luego='IntersectionObserver' in window,ids=String(m.dataset.resto).split(' '),n=ya?ids.length:24;if(luego&&!m._ya)vigila(cont);
+  MAPA_LUEGO=luego;let h='';try{h=ids.slice(0,n).map(exById).filter(Boolean).map(fila).join('');}finally{MAPA_LUEGO=false;}
+  const sigue=()=>{if(!m.isConnected)return;m.insertAdjacentHTML('beforebegin',h);if(luego)cont.querySelectorAll('[data-mm]').forEach(x=>cont._mo.observe(x.closest('.ex')));if(ids.length>n){m.dataset.resto=ids.slice(n).join(' ');restoEx(cont,fila,false);}else m.remove();};
   if(ya)sigue();else cont._rs=setTimeout(sigue,m._ya?30:480);m._ya=1;}
 const filaEx=e=>exRow(e);
 function exResults(){const l=filterEx(S.q,S.grp);return l.length?listaEx(l,filaEx):'<div class="empty">Ningún ejercicio coincide con la búsqueda.</div>';}

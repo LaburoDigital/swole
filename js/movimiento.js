@@ -44,6 +44,8 @@ const Mov=(()=>{
     c.querySelectorAll('[id],[data-a],[data-m3d]').forEach(x=>{x.removeAttribute('id');x.removeAttribute('data-a');x.removeAttribute('data-m3d');});
     c.style.cssText+=';left:'+r.x+'px;width:'+r.w+'px;height:'+r.h+'px;border-radius:'+(rd||'20px')+(bg&&bg!=='rgba(0, 0, 0, 0)'?';background-color:'+bg:'');return c;}
   const recorte=(f,r,rd)=>'inset(0px '+Math.max(0,f.x+f.w-r.x-r.w).toFixed(1)+'px '+Math.max(0,f.h-r.h).toFixed(1)+'px '+Math.max(0,r.x-f.x).toFixed(1)+'px round '+(rd||'20px')+')';
+  /* la fila que quedó a medias debajo de la cabecera o de la barra de abajo: la copia se corta justo ahí, si no la tapa y al final salta */
+  function tapado(v,r){if(!v.closest('#view'))return[0,0];const c=document.getElementById('cab'),n=document.getElementById('nav');return[c?Math.max(0,recta(c).bottom-r.y):0,n?Math.max(0,r.b-recta(n).top):0].map(x=>Math.min(x,r.h*.9));}
   const llano=h=>{const b=getComputedStyle(h);return 'inset(0px 0px 0px 0px round '+[b.borderTopLeftRadius,b.borderTopRightRadius,b.borderBottomRightRadius,b.borderBottomLeftRadius].join(' ')+')';};
   const APARTE='.cmd,.carta-sheet',FONDO='.onb,.wel,.recap,.carta-back';
 
@@ -71,12 +73,12 @@ const Mov=(()=>{
     const v=sesion?['#pill','#view','#nav'].map(q=>document.querySelector(q+' [data-a="sessOpen"]')).find(x=>x&&visible(caja(x))):vuelve(k);
     if(!v)return 0;const r=caja(v);if(!visible(r))return 0;
     const cs=getComputedStyle(h),de={transform:cs.transform==='none'?'translateY(0px)':cs.transform,clipPath:cs.clipPath&&cs.clipPath!=='none'?cs.clipPath:llano(h)},st=getComputedStyle(v),ms=300;
-    h.getAnimations().forEach(a=>a.cancel());capa.querySelectorAll('.mov-c').forEach(x=>x.remove());h.style.animation='none';const f=caja(h),dy=r.y-f.y;
-    anima(h,[de,{transform:'translateY('+dy+'px)',clipPath:recorte(f,r,st.borderTopLeftRadius)}],ms,'sheet',{fill:'both'});
+    h.getAnimations().forEach(a=>a.cancel());capa.querySelectorAll('.mov-c').forEach(x=>x.remove());h.style.animation='none';const f=caja(h),dy=r.y-f.y,[ar,ab]=tapado(v,r);
+    anima(h,[de,{transform:'translateY('+dy+'px)',clipPath:recorte(f,{x:r.x,w:r.w,h:r.h-ab},st.borderTopLeftRadius).replace('inset(0px','inset('+ar.toFixed(1)+'px')}],ms,'sheet',{fill:'both'});
     [...h.children].forEach(x=>anima(x,[{opacity:1},{opacity:0,offset:.18},{opacity:0}],ms,'out',{fill:'both',easing:'linear'}));
     const fondo=h.parentElement;if(fondo.matches('.mback.full'))anima(fondo,[{backgroundColor:'transparent'},{backgroundColor:'transparent'}],ms,'out',{fill:'both'});
     const c=copia(v,r,st.backgroundColor,st.borderTopLeftRadius);c.style.top=r.y+'px';capa.appendChild(c);
-    anima(c,[{transform:'translateY('+(-dy)+'px)'},{transform:'none'}],ms,'sheet',{fill:'both'});
+    anima(c,[{transform:'translateY('+(-dy)+'px)',clipPath:'inset(0px 0px 0px 0px)'},{transform:'none',clipPath:ar||ab?'inset('+ar.toFixed(1)+'px 0px '+ab.toFixed(1)+'px 0px)':'inset(0px 0px 0px 0px)'}],ms,'sheet',{fill:'both'});
     /* primero se va lo de la ventana y recién ahí aparece la tarjeta: nunca los dos textos encimados */
     anima(c,[{opacity:0},{opacity:0,offset:.16},{opacity:1,offset:.4},{opacity:1}],ms,'out',{fill:'both',easing:'linear'});
     anima(v,[{opacity:0},{opacity:0}],ms);return ms;}
