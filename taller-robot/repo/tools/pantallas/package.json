@@ -1,0 +1,6 @@
+{
+  "name": "swole-pantallas",
+  "private": true,
+  "description": "Capturas y auditoría de todas las pantallas de Swole. La app no lo usa.",
+  "dependencies": { "playwright-core": "^1.66.1" }
+}

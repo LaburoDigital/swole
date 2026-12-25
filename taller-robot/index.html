@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1020">
+<meta name="robots" content="noindex">
+<title>Swole · muñeco 3D (prototipo)</title>
+<script>window.__glb=fetch("xbot.glb").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()});window.__glb.catch(function(){});</script>
+<link rel="modulepreload" href="app.js">
+<style>
+  :root{--bg:#0D1020;--card:#161a2e;--line:#272c47;--ink:#eef0fa;--mut:#9aa0bd;--acc:#7A66FF;--suave:#B4A9FF;
+    font-family:system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#1b1840 0%,var(--bg) 60%) fixed;color:var(--ink);min-height:100%}
+  main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+  .kick{font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:6px 0 6px}
+  h1{font:800 28px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+  .seg button{appearance:none;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 6px;min-height:44px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#2a2556;color:#fff;box-shadow:inset 0 0 0 1px #4b40a8}
+  .vars{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .vars button{appearance:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px;min-height:40px;cursor:pointer}
+  .vars button[aria-pressed=true]{border-color:var(--acc);color:#fff;background:#7a66ff22}
+  #visor{position:relative;height:min(62vh,520px);min-height:340px;border-radius:22px;background:linear-gradient(180deg,#1a1e36 0%,#121528 100%);border:1px solid var(--line);overflow:hidden}
+  #lienzo{display:block;width:100%;height:100%;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none;cursor:grab;opacity:0;transition:opacity .35s}
+  #visor.girando #lienzo{cursor:grabbing}
+  #visor.listo #lienzo{opacity:1}
+  #estado{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font:500 14px system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none;transition:opacity .3s}
+  #visor.listo #estado{opacity:0}
+  #estado::before{content:"";width:34px;height:34px;border-radius:50%;border:3px solid #2f3560;border-top-color:var(--acc);animation:g 1s linear infinite;margin-bottom:46px;grid-area:1/1}
+  #estado span{grid-area:1/1;margin-top:30px}
+  #visor.error #estado::before{display:none}
+  @keyframes g{to{transform:rotate(1turn)}}
+  .pista{position:absolute;left:14px;bottom:12px;display:flex;gap:6px;align-items:center;color:var(--mut);font:500 13px system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}
+  #play{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px #7a66ff55}
+  #play svg{width:20px;height:20px}
+  #play[data-on="1"] .p-play,#play[data-on="0"] .p-pausa{display:none}
+  #lienzo:focus-visible,button:focus-visible{outline:2px solid var(--suave);outline-offset:2px}
+  .card{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+  .mus{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+  .mus i{flex:none;width:28px;height:10px;border-radius:6px;margin-top:5px}
+  .mus .p{background:var(--acc);box-shadow:0 0 10px #7a66ff99}
+  .mus .s{background:var(--suave);opacity:.78}
+  .mus .e{background:var(--suave);opacity:.38}
+  #recentrar{position:absolute;right:12px;top:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#161a2ecc;color:var(--mut);font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;gap:6px;align-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:color .2s,border-color .2s}
+  #visor.pleno{position:fixed;inset:0;height:auto;min-height:0;border-radius:0;border:0;z-index:50;background:none}
+  #visor.pleno #lienzo{touch-action:none;cursor:grab}
+  /* en WebKit cualquier fondo en el visor fijo (o en el lienzo) tapa el dibujo: en 360° el fondo es el de la página y se esconde el resto */
+  html.bloqueado main>:not(#visor){visibility:hidden}
+  html.bloqueado,html.bloqueado body{overflow:hidden;overscroll-behavior:none}
+  .boton-visor{position:absolute;top:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#161a2ecc;color:var(--mut);font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;gap:6px;align-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .boton-visor[hidden]{display:none}
+  #abrir360,#cerrar360{left:12px}
+  #cerrar360{color:#fff;border-color:#4b40a8}
+  #visor.pleno #recentrar,#visor.pleno .boton-visor{top:calc(12px + env(safe-area-inset-top))}
+  #visor.pleno #play{bottom:calc(16px + env(safe-area-inset-bottom))}
+  #visor.pleno .pista{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .pista .p360{display:none}
+  #visor.pleno .pista .p360{display:inline}
+  #visor.pleno .pista .pnormal{display:none}
+  #visor.movida #recentrar{color:#fff;border-color:var(--acc)}
+  h2{font:700 13px system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 8px}
+  dl{margin:0}
+  dt{font:700 15px system-ui,-apple-system,"Segoe UI",sans-serif;margin-top:10px}
+  dt:first-child{margin-top:0}
+  dd{margin:2px 0 0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#d6d9ea}
+  .porque{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#d6d9ea}
+  .fuentes{margin:10px 0 0;padding-left:18px;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--mut)}
+  .fuentes a{color:var(--suave);overflow-wrap:anywhere}
+  .mus b{display:block;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  .mus span{font:500 16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .nota{color:var(--mut);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:14px 2px 0}
+</style>
+</head>
+<body>
+<main>
+  <p class="kick">Swole · prototipo</p>
+  <h1 id="titulo">Sentadilla trasera</h1>
+  <div class="seg" role="group" aria-label="Ejercicio">
+    <button type="button" data-grupo="sentadilla" aria-pressed="true">Sentadilla</button>
+    <button type="button" data-grupo="banca" aria-pressed="false">Banca</button>
+    <button type="button" data-grupo="dominadas" aria-pressed="false">Dominadas</button>
+  </div>
+  <div class="vars" id="variantes" role="group" aria-label="Variante"></div>
+  <div id="visor">
+    <canvas id="lienzo" role="img" tabindex="0" aria-label="Muñeco 3D del ejercicio"></canvas>
+    <div id="estado"><span>Cargando el muñeco…</span></div>
+    <button type="button" id="abrir360" class="boton-visor" aria-label="Ver en 360 grados, a pantalla completa">360°</button>
+    <button type="button" id="cerrar360" class="boton-visor" hidden>Cerrar</button>
+    <button type="button" id="recentrar" aria-label="Recentrar la vista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Recentrar</button>
+    <div class="pista" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7 3 11l4 4M17 7l4 4-4 4M3 11h18"/></svg><span class="pnormal">Deslizá de costado · tocá para 360°</span><span class="p360">Arrastrá para girar · pellizcá para acercar</span></div>
+    <button type="button" id="play" data-on="1" aria-label="Pausa">
+      <svg class="p-pausa" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+      <svg class="p-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+    </button>
+  </div>
+  <div class="card">
+    <div class="mus"><i class="p"></i><div><b>Trabaja más</b><span id="prin"></span></div></div>
+    <div class="mus"><i class="s"></i><div><b>También ayuda</b><span id="secu"></span></div></div>
+    <div class="mus"><i class="e"></i><div><b>Sostiene (trabaja quieto)</b><span id="esta"></span></div></div>
+  </div>
+  <div class="card"><h2>Cómo se hace</h2><dl id="tecnica"></dl></div>
+  <div class="card"><h2>Por qué esos músculos</h2><p class="porque" id="porque"></p><ul class="fuentes" id="fuentes"></ul></div>
+  <p class="nota">Prototipo (piloto de 3 ejercicios): maniquí X Bot (Mixamo) con las poses de la app. No cambia nada de Swole.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

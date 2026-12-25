@@ -1,0 +1,16 @@
+[
+ [[['pullup',.45,1]],{yaw:160,pitch:-4,alto:3.2,c:[0,1.5,0]},{}],
+ [[['pushup',.1,1]],{yaw:55,pitch:6,alto:3.4,c:[0,.5,.8]},{}],
+ [[['freehspu',.0,1]],{yaw:35,pitch:0,alto:3,c:[0,1.05,0]},{}],
+ [[['fullpl',.0,1]],{yaw:60,pitch:6,alto:3,c:[0,.4,0]},{}],
+ [[['squat',.45,1]],{yaw:35,pitch:4,alto:3,c:[0,.9,0]},{}],
+ [[['fullfl',.0,1]],{yaw:60,pitch:0,alto:3.6,c:[0,1.5,-.4]},{}],
+ [[['parado',.0,1]],{yaw:25,pitch:3,alto:2.6,c:[0,.95,0]},{ropa:['#FF9A63','#29166F']}],
+ [[['pushup',.1,.5],['freehspu',0,.5]],{yaw:45,pitch:4,alto:3.2,c:[0,.8,.4]},{}],
+ [[['sentado',.1,1]],{yaw:50,pitch:6,alto:2.2,c:[0,.5,.2]},{gris:1}],
+ [[['dormido',.1,1]],{yaw:60,pitch:12,alto:2.6,c:[0,.3,0]},{gris:.6}],
+ [[['levanta',.2,1]],{yaw:50,pitch:5,alto:2.6,c:[0,.8,.1]},{}],
+ [[['pistol',.45,1]],{yaw:60,pitch:4,alto:2.4,c:[0,.7,.1]},{}],
+ [[['bench',.45,1]],{yaw:120,pitch:14,alto:2.6,c:[0,.6,-.3]},{}],
+ [[['pullup',.45,1]],{yaw:200,pitch:6,alto:1.5,c:[0,2.1,0]},{ropa:['#3AD78C','#0B4528'],musc:0}]
+]
