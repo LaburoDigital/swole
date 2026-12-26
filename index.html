@@ -1,99 +1,28 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Seguridad (CSP): la página solo puede cargar y hablar con lo que la app usa. Si se suma un servicio nuevo, hay que agregarlo acá.
-     script: los js/ propios + jsdelivr (ZXing y transformers.js) + WebAssembly del modelo de la foto. Sin scripts inline ni eval.
-       blob: lo necesita el motor del modelo (ONNX) para cargar su propio WebAssembly; un blob: solo lo crea código que ya corre acá.
-     style: 'unsafe-inline' porque la app usa style="" en el HTML que arma (no ejecuta código).
-     connect: Supabase del proyecto, Open Food Facts, jsdelivr y Hugging Face (el modelo de la foto de comida).
-       data:/blob: porque el modelo lee la foto del plato (una data: del canvas) con fetch; no salen a la red. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://couuuvckplstgksanzgr.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>Swole</title>
-<meta name="description" content="Registrá tus entrenamientos, mirá tu nivel de fuerza y controlá nutrición, agua y creatina.">
-<meta name="theme-color" content="#F3F0FB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D0A19" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
-<link rel="alternate icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=125">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/apple-touch-icon.png?v=125">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Swole">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=125">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0A18">
+<link rel="canonical" href="https://swole-app.github.io/swole/">
+<title>Swole se mudó</title>
+<script>
+/* misma ruta, misma búsqueda y mismo #: así siguen andando los links viejos de rutinas, invitaciones y contraseña */
+var NUEVA='https://swole-app.github.io'+(/^\/swole(\/|$)/.test(location.pathname)?location.pathname.replace(/^\/swole$/,'/swole/'):'/swole/')+location.search+location.hash;
+/* saca lo que la app vieja dejó para abrir sin internet; los datos guardados en el celu no se tocan */
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.unregister();}).catch(function(){});
+location.replace(NUEVA);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://swole-app.github.io/swole/"></noscript>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;box-sizing:border-box;background:#0B0A18;color:#fff;font:400 18px/1.5 system-ui,sans-serif;text-align:center}
+a{display:block;padding:16px 28px;border-radius:999px;background:#FF9B62;color:#1B1020;font-weight:600;text-decoration:none}
+</style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A78FF"/><stop offset=".5" stop-color="#B05BE0"/><stop offset="1" stop-color="#FF4F93"/></linearGradient>
-<linearGradient id="sppk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8DBA"/><stop offset=".45" stop-color="#FF4F93"/><stop offset="1" stop-color="#C21F63"/></linearGradient>
-<linearGradient id="sppv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A99BFF"/><stop offset=".45" stop-color="#7A66FF"/><stop offset="1" stop-color="#4A33CF"/></linearGradient></defs><path class="lbar" d="M80 24 H50 C35 24 28 31 28 39.5 C28 48 38 50 50 50 C62 50 72 52 72 60.5 C72 69 65 76 50 76 H20" fill="none" stroke="url(#spg)" stroke-width="12" stroke-linecap="round"/><path d="M80 24 H50 C35 24 28 31 28 39.5 C28 48 38 50 50 50 C62 50 72 52 72 60.5 C72 69 65 76 50 76 H20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" transform="translate(-.6 -1.6)"/><g class="lpl a"><rect x="76" y="19.5" width="3.5" height="9" rx="1.2" fill="#3A2A7A"/><rect x="79.5" y="11" width="10" height="26" rx="3.5" fill="url(#sppk)"/><rect x="80.7" y="13.5" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><rect x="90.5" y="15" width="6" height="18" rx="2.3076923076923075" fill="url(#sppk)"/><rect x="91.7" y="17.5" width="1.6" height="13" rx=".8" fill="#fff" opacity=".45"/></g><g class="lpl b"><rect x="20.5" y="71.5" width="3.5" height="9" rx="1.2" fill="#3A2A7A"/><rect x="10.5" y="63" width="10" height="26" rx="3.5" fill="url(#sppv)"/><rect x="11.7" y="65.5" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><rect x="3.5" y="67" width="6" height="18" rx="2.3076923076923075" fill="url(#sppv)"/><rect x="4.7" y="69.5" width="1.6" height="13" rx=".8" fill="#fff" opacity=".45"/></g></svg><b><span class="wm">sw<svg class="o-plate" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="spoo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A78FF"/><stop offset="1" stop-color="#FF4F93"/></linearGradient></defs><circle cx="20" cy="20" r="15" fill="none" stroke="url(#spoo)" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.4" stroke-dasharray="18 80" transform="rotate(200 20 20)"/><circle cx="20" cy="20" r="3.2" fill="url(#spoo)"/></svg>le</span></b></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="gt0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8AA78"/><stop offset="1" stop-color="#A5622C"/></linearGradient>
-    <linearGradient id="gt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF1F8"/><stop offset="1" stop-color="#8795AD"/></linearGradient>
-    <linearGradient id="gt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDC78"/><stop offset="1" stop-color="#CC8508"/></linearGradient>
-    <linearGradient id="gt3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F3E6"/><stop offset="1" stop-color="#26A097"/></linearGradient>
-    <linearGradient id="gt4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97CCFF"/><stop offset="1" stop-color="#2A68DC"/></linearGradient>
-    <linearGradient id="gt5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DBA9FF"/><stop offset="1" stop-color="#7430D4"/></linearGradient>
-    <linearGradient id="bm0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9B48A"/><stop offset=".38" stop-color="#B87A4B"/><stop offset=".72" stop-color="#6A3E1F"/><stop offset="1" stop-color="#C98C5C"/></linearGradient>
-    <linearGradient id="bm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F7FB"/><stop offset=".38" stop-color="#B9C3D1"/><stop offset=".72" stop-color="#6E7A8C"/><stop offset="1" stop-color="#D7DEE8"/></linearGradient>
-    <linearGradient id="bm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".38" stop-color="#D9A83B"/><stop offset=".72" stop-color="#8C6012"/><stop offset="1" stop-color="#F0C766"/></linearGradient>
-    <linearGradient id="bm3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9FFF6"/><stop offset=".38" stop-color="#5FD3C2"/><stop offset=".72" stop-color="#1C6E66"/><stop offset="1" stop-color="#8EEBDD"/></linearGradient>
-    <linearGradient id="bm4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6EAFF"/><stop offset=".38" stop-color="#6FA9FF"/><stop offset=".72" stop-color="#1E4FB0"/><stop offset="1" stop-color="#A8CCFF"/></linearGradient>
-    <linearGradient id="bm5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBDDFF"/><stop offset=".38" stop-color="#A77BFF"/><stop offset=".72" stop-color="#4B2398"/><stop offset="1" stop-color="#C9A8FF"/></linearGradient>
-    <linearGradient id="bm6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD1DB"/><stop offset=".38" stop-color="#FF5A7E"/><stop offset=".72" stop-color="#8A0F2E"/><stop offset="1" stop-color="#FF9CB0"/></linearGradient>
-    <linearGradient id="gt6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF93AD"/><stop offset="1" stop-color="#D0113A"/></linearGradient>
-  </defs>
-</svg>
-<div id="app">
-<div class="cab" id="cab">
-  <header class="top">
-    <button class="mark" data-a="tab" data-v="hoy" aria-label="Swole, ir a Hoy"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A78FF"/><stop offset=".5" stop-color="#B05BE0"/><stop offset="1" stop-color="#FF4F93"/></linearGradient>
-<linearGradient id="lhpk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8DBA"/><stop offset=".45" stop-color="#FF4F93"/><stop offset="1" stop-color="#C21F63"/></linearGradient>
-<linearGradient id="lhpv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A99BFF"/><stop offset=".45" stop-color="#7A66FF"/><stop offset="1" stop-color="#4A33CF"/></linearGradient></defs><path class="lbar" d="M80 24 H50 C35 24 28 31 28 39.5 C28 48 38 50 50 50 C62 50 72 52 72 60.5 C72 69 65 76 50 76 H20" fill="none" stroke="url(#lhg)" stroke-width="12" stroke-linecap="round"/><path d="M80 24 H50 C35 24 28 31 28 39.5 C28 48 38 50 50 50 C62 50 72 52 72 60.5 C72 69 65 76 50 76 H20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" transform="translate(-.6 -1.6)"/><g class="lpl a"><rect x="76" y="19.5" width="3.5" height="9" rx="1.2" fill="#3A2A7A"/><rect x="79.5" y="11" width="10" height="26" rx="3.5" fill="url(#lhpk)"/><rect x="80.7" y="13.5" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><rect x="90.5" y="15" width="6" height="18" rx="2.3076923076923075" fill="url(#lhpk)"/><rect x="91.7" y="17.5" width="1.6" height="13" rx=".8" fill="#fff" opacity=".45"/></g><g class="lpl b"><rect x="20.5" y="71.5" width="3.5" height="9" rx="1.2" fill="#3A2A7A"/><rect x="10.5" y="63" width="10" height="26" rx="3.5" fill="url(#lhpv)"/><rect x="11.7" y="65.5" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><rect x="3.5" y="67" width="6" height="18" rx="2.3076923076923075" fill="url(#lhpv)"/><rect x="4.7" y="69.5" width="1.6" height="13" rx=".8" fill="#fff" opacity=".45"/></g></svg><span class="wm">sw<svg class="o-plate" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lhoo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A78FF"/><stop offset="1" stop-color="#FF4F93"/></linearGradient></defs><circle cx="20" cy="20" r="15" fill="none" stroke="url(#lhoo)" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.4" stroke-dasharray="18 80" transform="rotate(200 20 20)"/><circle cx="20" cy="20" r="3.2" fill="url(#lhoo)"/></svg>le</span></button>
-    <span class="top-t" id="topT" aria-hidden="true"></span>
-    <div class="tools">
-      <button class="ib notif-b" data-a="notifOpen" id="notifBtn" hidden aria-label="Avisos"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
-      <button class="ib" data-a="cmdOpen" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-      <button class="ib" data-a="socOpen" data-v="auto" id="socBtn" aria-label="Amigos" title="Amigos"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.2-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17.8 14.7c2 .5 3.3 2 3.8 4.6"/></svg></button>
-      <button class="ib" data-a="theme" id="themeBtn" aria-label="Cambiar tema"></button>
-      <span id="avatarSlot"></span>
-    </div>
-  </header>
-  <div class="top-seg" id="topSeg"></div>
-</div>
-<div class="main" id="scroller">
-  <main class="wrap" id="view"></main>
-</div>
-<nav class="nav" id="nav" aria-label="Secciones"></nav>
-</div>
-<div class="dock" id="dock"><div id="pill"></div><div id="restbar"></div></div>
-<div id="sess"></div>
-<div id="picker"></div>
-<div id="modal"></div>
-<div id="modal2"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/datos.js?v=125"></script>
-<script src="js/entreno.js?v=125"></script>
-<script src="js/progreso.js?v=125"></script>
-<script src="js/extras.js?v=125"></script>
-<script src="js/esqueleto.js?v=125"></script>
-<script src="js/macaco.js?v=125"></script>
-<script src="js/macaco-ej.js?v=125"></script>
-<script src="js/macaco3d.js?v=125"></script>
-<script src="js/macaco3d-ej.js?v=125"></script>
-<script src="js/camino.js?v=125"></script>
-<script src="js/movimiento.js?v=125"></script>
-<script src="js/pantallas.js?v=125"></script>
-<script src="js/acciones.js?v=125"></script>
-<script src="js/visor.js?v=125"></script>
-<script src="js/tour.js?v=125"></script>
-<script src="js/sync.js?v=125"></script>
+<p>Swole se mudó.</p>
+<a id="ir" href="https://swole-app.github.io/swole/">Tocá acá para ir a la nueva</a>
+<script>document.getElementById('ir').href=NUEVA;</script>
 </body>
 </html>
